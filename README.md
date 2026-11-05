@@ -525,6 +525,8 @@ sample/
 
 ### 6.4.0 [핵심 경고] Pro 모델(`pro_round0`~`pro_round2`, 46쪽) 및 Flash 모델 5회(`flash_round1`~`flash_round5`, 100쪽) 실측 결과 · 8대 실험 한계 · 19대 예외 전수 기록
 
+> **최종 실험 종합 보고서**: 전체 8개 라운드(146쪽 · 750회 VLM 호출)의 통합 성적표, 최종 승자(`gemini-3.8-flash` + `방식 A`) 판정 근거 및 실험 종료 로드맵은 [`sample/FINAL_EXPERIMENT_REPORT.md`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/sample/FINAL_EXPERIMENT_REPORT.md)에 별도 독립 보고서로 정리되어 있습니다.
+
 단일 고정 Pro 모델(**`gemini-3.1-pro-preview`**, 실행기 [`exp_round0_pro.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/exp_round0_pro.py))로 3개 라운드(`pro_round0`~`pro_round2`, 총 46쪽·250회 호출 — 250번째 호출에서 유료 Tier 1 일일 한도 `250 RPD` 도달)를 구동하고, 이어서 기존 소스코드를 수정하지 않고 모델명만 바꾼 복사본 스크립트([`exp_round0_flash.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/exp_round0_flash.py))로 단일 고정 Flash 모델(**`gemini-3.8-flash`**) **5개 라운드(`flash_round1`~`flash_round5`, 라운드당 20쪽 × 5회 = 총 100쪽·500회 호출, API 오류 0건)** 를 완주한 전수 결과입니다.
 
 #### (1-A) Pro 모델(`gemini-3.1-pro-preview`) 라운드별 실측 요약 (`sample/pro_round0` ~ `sample/pro_round2`, 46쪽 · 250회 호출)
