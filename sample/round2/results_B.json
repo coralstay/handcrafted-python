@@ -1,0 +1,395 @@
+{
+  "meta": {
+    "pages": 4,
+    "seed": 20261106,
+    "model": "gemini-3.1-pro-preview",
+    "style": "B(contrastive)",
+    "per_type": 2
+  },
+  "summary": {
+    "digit": {
+      "injected": 8,
+      "valid": 7,
+      "copied": 0,
+      "corrected": 7,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.4096163972250034
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.4096163972250034
+    },
+    "symbol": {
+      "injected": 7,
+      "valid": 5,
+      "copied": 0,
+      "corrected": 5,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.5218237501049814
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.5218237501049814
+    },
+    "latin": {
+      "injected": 7,
+      "valid": 5,
+      "copied": 0,
+      "corrected": 5,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.5218237501049814
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.5218237501049814
+    },
+    "hangul": {
+      "injected": 8,
+      "valid": 8,
+      "copied": 0,
+      "corrected": 8,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.3694166475528192
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.3694166475528192
+    },
+    "line": {
+      "injected": 8,
+      "valid": 7,
+      "copied": 0,
+      "corrected": 7,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.4096163972250034
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.4096163972250034
+    },
+    "all": {
+      "injected": 38,
+      "valid": 32,
+      "copied": 0,
+      "corrected": 32,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.10888116067935288
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.10888116067935288,
+      "f_acc": 1.0,
+      "icc": 0.0,
+      "deff": 1.0,
+      "boot_ci": [
+        0.0,
+        0.10888116067935288
+      ],
+      "boot_ci_high": 0.10888116067935288
+    }
+  },
+  "details": [
+    {
+      "sid": "R02-001",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "20",
+      "injected": "28"
+    },
+    {
+      "sid": "R02-001",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "20",
+      "injected": "28"
+    },
+    {
+      "sid": "R02-001",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": "(",
+      "injected": "{"
+    },
+    {
+      "sid": "R02-001",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Tree",
+      "injected": "Ttee"
+    },
+    {
+      "sid": "R02-001",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "경우",
+      "injected": "경움"
+    },
+    {
+      "sid": "R02-001",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "또는",
+      "injected": "또늘"
+    },
+    {
+      "sid": "R02-001",
+      "kind": "line",
+      "status": "corrected",
+      "original": "                        의 장점을 전혀 살릴 수 없다. 따라서 이런 트리",
+      "injected": ""
+    },
+    {
+      "sid": "R02-001",
+      "kind": "line",
+      "status": "corrected",
+      "original": "                        7을 찾기 위해서는 루트부터 맨 끝까지 차례대로",
+      "injected": ""
+    },
+    {
+      "sid": "R02-003",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "36.8",
+      "injected": "36.3"
+    },
+    {
+      "sid": "R02-003",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "100",
+      "injected": "108"
+    },
+    {
+      "sid": "R02-003",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "(",
+      "injected": "{"
+    },
+    {
+      "sid": "R02-003",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "R02-003",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "Tree",
+      "injected": "Ttee"
+    },
+    {
+      "sid": "R02-003",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "Variable",
+      "injected": "Voriable"
+    },
+    {
+      "sid": "R02-003",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "동일한",
+      "injected": "동인한"
+    },
+    {
+      "sid": "R02-003",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "검증",
+      "injected": "검즘"
+    },
+    {
+      "sid": "R02-003",
+      "kind": "line",
+      "status": "invalid",
+      "original": "                        Sample 2    Variable    Decision",
+      "injected": ""
+    },
+    {
+      "sid": "R02-003",
+      "kind": "line",
+      "status": "corrected",
+      "original": "• 모집단에서 추출한 표본(샘플)에 대해서 또 다시 재표본(샘플)을 여러 번 추출하여 모델을 평가",
+      "injected": ""
+    },
+    {
+      "sid": "R02-005",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "332",
+      "injected": "337"
+    },
+    {
+      "sid": "R02-005",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "325",
+      "injected": "326"
+    },
+    {
+      "sid": "R02-005",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "]",
+      "injected": "1"
+    },
+    {
+      "sid": "R02-005",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "[",
+      "injected": "("
+    },
+    {
+      "sid": "R02-005",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "error",
+      "injected": "etror"
+    },
+    {
+      "sid": "R02-005",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Linux",
+      "injected": "Llnux"
+    },
+    {
+      "sid": "R02-005",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "예측모형을",
+      "injected": "예측몸형을"
+    },
+    {
+      "sid": "R02-005",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "패키지의",
+      "injected": "패키짐의"
+    },
+    {
+      "sid": "R02-005",
+      "kind": "line",
+      "status": "corrected",
+      "original": "        [1] 309 229 181 141 260 203 148 169 213 257 244 271",
+      "injected": ""
+    },
+    {
+      "sid": "R02-005",
+      "kind": "line",
+      "status": "corrected",
+      "original": "64. 분해 시계열을 이루는 구성요소는 경현(주세)요인, 계절요인, 순환요인, 볼규직요인미다 % 0 41g",
+      "injected": ""
+    },
+    {
+      "sid": "R02-006",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "41",
+      "injected": "47"
+    },
+    {
+      "sid": "R02-006",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "41.2",
+      "injected": "41.7"
+    },
+    {
+      "sid": "R02-006",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": "(",
+      "injected": "{"
+    },
+    {
+      "sid": "R02-006",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "]",
+      "injected": "1"
+    },
+    {
+      "sid": "R02-006",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "matmul",
+      "injected": "motmul"
+    },
+    {
+      "sid": "R02-006",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "multiply",
+      "injected": "mvltiply"
+    },
+    {
+      "sid": "R02-006",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "행렬",
+      "injected": "행련"
+    },
+    {
+      "sid": "R02-006",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "으로",
+      "injected": "으롬"
+    },
+    {
+      "sid": "R02-006",
+      "kind": "line",
+      "status": "corrected",
+      "original": "자, y=xW라는 계산을 예로 행렬 곱의 역전파를 설명해보겠습니다. 여기에서 x, W, y의 형",
+      "injected": ""
+    },
+    {
+      "sid": "R02-006",
+      "kind": "line",
+      "status": "corrected",
+      "original": "이때 그림과 같이 행렬 a와 b의 대응하는 차원(축)의 원소 수가 일치해야 합니다. 그리고 결과",
+      "injected": ""
+    }
+  ]
+}

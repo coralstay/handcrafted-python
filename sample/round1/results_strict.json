@@ -1,0 +1,1459 @@
+{
+  "meta": {
+    "pages": 20,
+    "seed": 4566740560295478284,
+    "model": "gemini-3.1-pro-preview",
+    "style": "A(strict)",
+    "per_type": 2
+  },
+  "summary": {
+    "digit": {
+      "injected": 36,
+      "valid": 20,
+      "copied": 0,
+      "corrected": 20,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.1684334709830853
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.1684334709830853
+    },
+    "symbol": {
+      "injected": 36,
+      "valid": 30,
+      "copied": 0,
+      "corrected": 30,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.11570330822202779
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.11570330822202779
+    },
+    "latin": {
+      "injected": 39,
+      "valid": 25,
+      "copied": 0,
+      "corrected": 25,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.13718517153071252
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.13718517153071252
+    },
+    "hangul": {
+      "injected": 40,
+      "valid": 39,
+      "copied": 0,
+      "corrected": 39,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.09025110096033431
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.09025110096033431
+    },
+    "line": {
+      "injected": 39,
+      "valid": 35,
+      "copied": 0,
+      "corrected": 35,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.10003243557210506
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.10003243557210506
+    },
+    "all": {
+      "injected": 190,
+      "valid": 149,
+      "copied": 0,
+      "corrected": 149,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.024453624905590013
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.024453624905590013,
+      "f_acc": 1.0,
+      "icc": 0.0,
+      "deff": 1.0,
+      "boot_ci": [
+        0.0,
+        0.024453624905590013
+      ],
+      "boot_ci_high": 0.024453624905590013
+    }
+  },
+  "details": [
+    {
+      "sid": "R01-001",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "373",
+      "injected": "378"
+    },
+    {
+      "sid": "R01-001",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "13",
+      "injected": "18"
+    },
+    {
+      "sid": "R01-001",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": "=",
+      "injected": "-"
+    },
+    {
+      "sid": "R01-001",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "=",
+      "injected": "-"
+    },
+    {
+      "sid": "R01-001",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "temp",
+      "injected": "tcmp"
+    },
+    {
+      "sid": "R01-001",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "확인할",
+      "injected": "확일할"
+    },
+    {
+      "sid": "R01-001",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "있는데",
+      "injected": "있늘데"
+    },
+    {
+      "sid": "R01-001",
+      "kind": "line",
+      "status": "corrected",
+      "original": "숫자형인 경우, 간단한 덧셈, 뺄셈을 통해 임시 변수 없이 스왑할 수 있는 방법이 있다. 간단한 수학",
+      "injected": ""
+    },
+    {
+      "sid": "R01-001",
+      "kind": "line",
+      "status": "corrected",
+      "original": "하지 않은 좋은 풀이다. 다만, 숫자여야 하는 등 제약사항이 있어 실용적인 면은 다소 부족하다.",
+      "injected": ""
+    },
+    {
+      "sid": "R01-002",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "R01-002",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": ":",
+      "injected": ";"
+    },
+    {
+      "sid": "R01-002",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "range",
+      "injected": "ronge"
+    },
+    {
+      "sid": "R01-002",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "seLf",
+      "injected": "scLf"
+    },
+    {
+      "sid": "R01-002",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "탐색",
+      "injected": "탐샙"
+    },
+    {
+      "sid": "R01-002",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "원래",
+      "injected": "원램"
+    },
+    {
+      "sid": "R01-002",
+      "kind": "line",
+      "status": "corrected",
+      "original": "numIsLands() 함수에서 선언된 변수를 자유롭게 사용 가능하다. 덕분에 grid 변수뿐만",
+      "injected": ""
+    },
+    {
+      "sid": "R01-002",
+      "kind": "line",
+      "status": "corrected",
+      "original": "numisLands() 함수에서만 dfs() 함수 호출이 가능한 제약이 생긴다. 하지만 중첩 함수",
+      "injected": ""
+    },
+    {
+      "sid": "R01-003",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "(",
+      "injected": "{"
+    },
+    {
+      "sid": "R01-003",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "(",
+      "injected": "{"
+    },
+    {
+      "sid": "R01-003",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "aplot",
+      "injected": "ap1ot"
+    },
+    {
+      "sid": "R01-003",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Boxplot",
+      "injected": "B0xplot"
+    },
+    {
+      "sid": "R01-003",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "모든",
+      "injected": "모들"
+    },
+    {
+      "sid": "R01-003",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "입력",
+      "injected": "입렵"
+    },
+    {
+      "sid": "R01-003",
+      "kind": "line",
+      "status": "corrected",
+      "original": "ok    • aplot를 적용하여 막대그래프를 그릴 수 있으며, 그 방법은 아래와 같다.",
+      "injected": ""
+    },
+    {
+      "sid": "R01-004",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "60",
+      "injected": "68"
+    },
+    {
+      "sid": "R01-004",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "02",
+      "injected": "07"
+    },
+    {
+      "sid": "R01-004",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "R01-004",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "R01-004",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "Total",
+      "injected": "T0tal"
+    },
+    {
+      "sid": "R01-004",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "Total",
+      "injected": "T0tal"
+    },
+    {
+      "sid": "R01-004",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "통계량을",
+      "injected": "통계럄을"
+    },
+    {
+      "sid": "R01-004",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "정확히",
+      "injected": "정홥히"
+    },
+    {
+      "sid": "R01-004",
+      "kind": "line",
+      "status": "corrected",
+      "original": "        • 두 변수의 각 범주를 교차하여 데이터의 도수(빈도)를 표 형태로 나타내면 아래와 같다.",
+      "injected": ""
+    },
+    {
+      "sid": "R01-004",
+      "kind": "line",
+      "status": "corrected",
+      "original": "            • 실험 단위를 몇 개의 반복으로 나누어 배치하는 방법이다.",
+      "injected": ""
+    },
+    {
+      "sid": "R01-005",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "16",
+      "injected": "15"
+    },
+    {
+      "sid": "R01-005",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "8.7",
+      "injected": "8.1"
+    },
+    {
+      "sid": "R01-005",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "=",
+      "injected": "-"
+    },
+    {
+      "sid": "R01-005",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "=",
+      "injected": "-"
+    },
+    {
+      "sid": "R01-005",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "setosa",
+      "injected": "sctosa"
+    },
+    {
+      "sid": "R01-005",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "randomforest",
+      "injected": "rondomforest"
+    },
+    {
+      "sid": "R01-005",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "모형",
+      "injected": "모혐"
+    },
+    {
+      "sid": "R01-005",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "계산하기",
+      "injected": "계산함기"
+    },
+    {
+      "sid": "R01-005",
+      "kind": "line",
+      "status": "invalid",
+      "original": "                versicolor &    11    8    ee",
+      "injected": ""
+    },
+    {
+      "sid": "R01-005",
+      "kind": "line",
+      "status": "invalid",
+      "original": "                > varimpPlot(r.f)",
+      "injected": ""
+    },
+    {
+      "sid": "R01-006",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "1.0",
+      "injected": "1.8"
+    },
+    {
+      "sid": "R01-006",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "2.0",
+      "injected": "2.8"
+    },
+    {
+      "sid": "R01-006",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "(",
+      "injected": "{"
+    },
+    {
+      "sid": "R01-006",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "R01-006",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "backward",
+      "injected": "bockward"
+    },
+    {
+      "sid": "R01-006",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "backward",
+      "injected": "bockward"
+    },
+    {
+      "sid": "R01-006",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "스의",
+      "injected": "스읨"
+    },
+    {
+      "sid": "R01-006",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "앞의",
+      "injected": "앞읨"
+    },
+    {
+      "sid": "R01-006",
+      "kind": "line",
+      "status": "corrected",
+      "original": "그러나 많은 경우, 특히 머신러닝에서는 역전파로 구하고 싶은 미분값은 말단 변수(x0, x1)뿐",
+      "injected": ""
+    },
+    {
+      "sid": "R01-006",
+      "kind": "line",
+      "status": "corrected",
+      "original": "                      gys = [output().grad for output in f.outputs]",
+      "injected": ""
+    },
+    {
+      "sid": "R01-007",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "0.00004",
+      "injected": "0.00009"
+    },
+    {
+      "sid": "R01-007",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "10.1",
+      "injected": "10.7"
+    },
+    {
+      "sid": "R01-007",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ":",
+      "injected": ";"
+    },
+    {
+      "sid": "R01-007",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "(",
+      "injected": "{"
+    },
+    {
+      "sid": "R01-007",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "Sofimax",
+      "injected": "S0fimax"
+    },
+    {
+      "sid": "R01-007",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "with",
+      "injected": "wlth"
+    },
+    {
+      "sid": "R01-007",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "반면",
+      "injected": "반멸"
+    },
+    {
+      "sid": "R01-007",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "숫자",
+      "injected": "숫잠"
+    },
+    {
+      "sid": "R01-007",
+      "kind": "line",
+      "status": "corrected",
+      "original": "[그림 5-28]과 같이 Sofitmax 계층은 입력 값을 정규화(출력의 합이 1이 되도록 변형)하여",
+      "injected": ""
+    },
+    {
+      "sid": "R01-007",
+      "kind": "line",
+      "status": "corrected",
+      "original": "              dx = np.dot(dout, self.W.T)",
+      "injected": ""
+    },
+    {
+      "sid": "R01-008",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "10",
+      "injected": "18"
+    },
+    {
+      "sid": "R01-008",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "12.4",
+      "injected": "12.9"
+    },
+    {
+      "sid": "R01-008",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "prohlem",
+      "injected": "ptohlem"
+    },
+    {
+      "sid": "R01-008",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "cmder",
+      "injected": "crnder"
+    },
+    {
+      "sid": "R01-008",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "한다",
+      "injected": "한담"
+    },
+    {
+      "sid": "R01-008",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "이루어",
+      "injected": "이룸어"
+    },
+    {
+      "sid": "R01-008",
+      "kind": "line",
+      "status": "corrected",
+      "original": "예를 들어 제인 그린ane Grecm과 공동 저자들이 발표한 \"경구 골흡수억제제와 식도암, 위암, 그리",
+      "injected": ""
+    },
+    {
+      "sid": "R01-008",
+      "kind": "line",
+      "status": "corrected",
+      "original": "고 직장암의 발생 위험: 영국의 우선 진료 코호트 내 사례통제 분석\"이란 논문을 읽은 후, 매디",
+      "injected": ""
+    },
+    {
+      "sid": "R01-009",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "9.13",
+      "injected": "9.18"
+    },
+    {
+      "sid": "R01-009",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "20",
+      "injected": "28"
+    },
+    {
+      "sid": "R01-009",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "R01-009",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": ",",
+      "injected": "."
+    },
+    {
+      "sid": "R01-009",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "pasta",
+      "injected": "posta"
+    },
+    {
+      "sid": "R01-009",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "colang_content_cooking",
+      "injected": "c0lang_content_cooking"
+    },
+    {
+      "sid": "R01-009",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "것을",
+      "injected": "것은"
+    },
+    {
+      "sid": "R01-009",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "분야",
+      "injected": "분얌"
+    },
+    {
+      "sid": "R01-009",
+      "kind": "line",
+      "status": "corrected",
+      "original": "리에 대해 질문했을 때 응답할 수 없다고 답변하는 흐름을 정의한다③. 새롭게 정의한",
+      "injected": ""
+    },
+    {
+      "sid": "R01-009",
+      "kind": "line",
+      "status": "corrected",
+      "original": "드에서는 사용자가 요리에 대해 묻는 요청을 user ask about cooking으로 정의했다①.",
+      "injected": ""
+    },
+    {
+      "sid": "R01-010",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "4.50",
+      "injected": "4.58"
+    },
+    {
+      "sid": "R01-010",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "999",
+      "injected": "994"
+    },
+    {
+      "sid": "R01-010",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Processing",
+      "injected": "Ptocessing"
+    },
+    {
+      "sid": "R01-010",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Deepspeed",
+      "injected": "Dcepspeed"
+    },
+    {
+      "sid": "R01-010",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "필요한",
+      "injected": "필욤한"
+    },
+    {
+      "sid": "R01-010",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "모델을",
+      "injected": "모덴을"
+    },
+    {
+      "sid": "R01-010",
+      "kind": "line",
+      "status": "corrected",
+      "original": "저 딥러닝 모델의 저장과 연산에 사용하는 데이터 타입에 대해 알아보고, GPU에서 딥",
+      "injected": ""
+    },
+    {
+      "sid": "R01-010",
+      "kind": "line",
+      "status": "corrected",
+      "original": "내용을 시작하기 전에 구글 코랩에서 다음 명령을 실행해 이번 장에서 사용할 라이브러",
+      "injected": ""
+    },
+    {
+      "sid": "R01-011",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "15",
+      "injected": "16"
+    },
+    {
+      "sid": "R01-011",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "3.9",
+      "injected": "3.4"
+    },
+    {
+      "sid": "R01-011",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "]",
+      "injected": "1"
+    },
+    {
+      "sid": "R01-011",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ":",
+      "injected": ";"
+    },
+    {
+      "sid": "R01-011",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "datacLass",
+      "injected": "dotacLass"
+    },
+    {
+      "sid": "R01-011",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "import",
+      "injected": "irnport"
+    },
+    {
+      "sid": "R01-011",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "사용할",
+      "injected": "사욤할"
+    },
+    {
+      "sid": "R01-011",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "않는다는",
+      "injected": "않는담는"
+    },
+    {
+      "sid": "R01-011",
+      "kind": "line",
+      "status": "corrected",
+      "original": "호 표기법을 이용해 리스트 항목의 자료형을 지정하게 해 준다.",
+      "injected": ""
+    },
+    {
+      "sid": "R01-011",
+      "kind": "line",
+      "status": "corrected",
+      "original": "List[str]은 guests가 반드시 모든 항목이 str인 List여야 한다는 점이다. 이렇게 함으로써",
+      "injected": ""
+    },
+    {
+      "sid": "R01-012",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "12",
+      "injected": "17"
+    },
+    {
+      "sid": "R01-012",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "11",
+      "injected": "17"
+    },
+    {
+      "sid": "R01-012",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "(",
+      "injected": "{"
+    },
+    {
+      "sid": "R01-012",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "]",
+      "injected": "1"
+    },
+    {
+      "sid": "R01-012",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "__getattr__",
+      "injected": "__gctattr__"
+    },
+    {
+      "sid": "R01-012",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "__slots__",
+      "injected": "__5lots__"
+    },
+    {
+      "sid": "R01-012",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "전용",
+      "injected": "전욤"
+    },
+    {
+      "sid": "R01-012",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "내용이",
+      "injected": "내욤이"
+    },
+    {
+      "sid": "R01-012",
+      "kind": "line",
+      "status": "corrected",
+      "original": "를 계산했다. 이제는 수천 개의 요소를 처리하게 될 수도 있으므로 튜플 연산에 비용이 너",
+      "injected": ""
+    },
+    {
+      "sid": "R01-012",
+      "kind": "line",
+      "status": "corrected",
+      "original": "() 메서드를 구현하면 Vector 인스턴스가 해시 가능해진다.",
+      "injected": ""
+    },
+    {
+      "sid": "R01-013",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "14",
+      "injected": "19"
+    },
+    {
+      "sid": "R01-013",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "3.7",
+      "injected": "3.1"
+    },
+    {
+      "sid": "R01-013",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "(",
+      "injected": "{"
+    },
+    {
+      "sid": "R01-013",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ",",
+      "injected": "."
+    },
+    {
+      "sid": "R01-013",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "https",
+      "injected": "hftps"
+    },
+    {
+      "sid": "R01-013",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "HTTPServer",
+      "injected": "HTTPScrver"
+    },
+    {
+      "sid": "R01-013",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "있다",
+      "injected": "있담"
+    },
+    {
+      "sid": "R01-013",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "자바도",
+      "injected": "자밤도"
+    },
+    {
+      "sid": "R01-013",
+      "kind": "line",
+      "status": "corrected",
+      "original": "    이 클래스는 HTTPServer와 똑같지만 ThreadingMixin으로 여러 스레드를 이용해 요",
+      "injected": ""
+    },
+    {
+      "sid": "R01-013",
+      "kind": "line",
+      "status": "corrected",
+      "original": "에서 구현된 구상 메서드들에 대해 믹스인 메서드misxin mathod라는 용어를 사용한다. 믹스인 메",
+      "injected": ""
+    },
+    {
+      "sid": "R01-014",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "20",
+      "injected": "28"
+    },
+    {
+      "sid": "R01-014",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "0.7",
+      "injected": "0.1"
+    },
+    {
+      "sid": "R01-014",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ",",
+      "injected": "."
+    },
+    {
+      "sid": "R01-014",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "(",
+      "injected": "{"
+    },
+    {
+      "sid": "R01-014",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "value",
+      "injected": "volue"
+    },
+    {
+      "sid": "R01-014",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "statistic",
+      "injected": "sfatistic"
+    },
+    {
+      "sid": "R01-014",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "있다",
+      "injected": "있담"
+    },
+    {
+      "sid": "R01-014",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "총개수를",
+      "injected": "총개숨를"
+    },
+    {
+      "sid": "R01-014",
+      "kind": "line",
+      "status": "invalid",
+      "original": "stats.chisquare(vall, val2)",
+      "injected": ""
+    },
+    {
+      "sid": "R01-014",
+      "kind": "line",
+      "status": "corrected",
+      "original": "03 카이제곱 검정을 위해 사용할 stats.chisquare0 함수는 파라미터 값으로 리스트 타입을 입력하",
+      "injected": ""
+    },
+    {
+      "sid": "R01-015",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "583731",
+      "injected": "583737"
+    },
+    {
+      "sid": "R01-015",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "10",
+      "injected": "18"
+    },
+    {
+      "sid": "R01-015",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "R01-015",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "[",
+      "injected": "("
+    },
+    {
+      "sid": "R01-015",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "func",
+      "injected": "fvnc"
+    },
+    {
+      "sid": "R01-015",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "funcl",
+      "injected": "fvncl"
+    },
+    {
+      "sid": "R01-015",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "점이",
+      "injected": "점임"
+    },
+    {
+      "sid": "R01-015",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "가능하게",
+      "injected": "가능함게"
+    },
+    {
+      "sid": "R01-015",
+      "kind": "line",
+      "status": "corrected",
+      "original": "자신이 서있는 위치를 알아보기 위해 앞사람에게 확인하는 과정을 함수 호출로 볼 수 있다. 맨",
+      "injected": ""
+    },
+    {
+      "sid": "R01-015",
+      "kind": "line",
+      "status": "corrected",
+      "original": "스택 프레임의 접근과 관리는 CPU의 특정 레지스터에서 저장하고 관리한다. CPU의 많은 레",
+      "injected": ""
+    },
+    {
+      "sid": "R01-016",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "19",
+      "injected": "14"
+    },
+    {
+      "sid": "R01-016",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "15",
+      "injected": "16"
+    },
+    {
+      "sid": "R01-016",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "[",
+      "injected": "("
+    },
+    {
+      "sid": "R01-016",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "]",
+      "injected": "1"
+    },
+    {
+      "sid": "R01-016",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "data",
+      "injected": "dota"
+    },
+    {
+      "sid": "R01-016",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "mystack",
+      "injected": "my5tack"
+    },
+    {
+      "sid": "R01-016",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "명시합니다",
+      "injected": "명시함니다"
+    },
+    {
+      "sid": "R01-016",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "데이터",
+      "injected": "데임터"
+    },
+    {
+      "sid": "R01-016",
+      "kind": "line",
+      "status": "corrected",
+      "original": "빈 리스트를 스택으로 활용할 것이며 이를 mystack으로 둡니다.",
+      "injected": ""
+    },
+    {
+      "sid": "R01-016",
+      "kind": "line",
+      "status": "corrected",
+      "original": "하면서 스택의 상태를 보여주는 코드입니다.",
+      "injected": ""
+    },
+    {
+      "sid": "R01-017",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "250",
+      "injected": "258"
+    },
+    {
+      "sid": "R01-017",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "16",
+      "injected": "15"
+    },
+    {
+      "sid": "R01-017",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "R01-017",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "R01-017",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "markers",
+      "injected": "morkers"
+    },
+    {
+      "sid": "R01-017",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "from",
+      "injected": "ftom"
+    },
+    {
+      "sid": "R01-017",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "가까운",
+      "injected": "가깜운"
+    },
+    {
+      "sid": "R01-017",
+      "kind": "hangul",
+      "status": "invalid",
+      "original": "분포",
+      "injected": "분폼"
+    },
+    {
+      "sid": "R01-017",
+      "kind": "line",
+      "status": "corrected",
+      "original": "13 sns.scatterplot(x='mean radius', y='mean texture', hue='target', data=imb_df,",
+      "injected": ""
+    },
+    {
+      "sid": "R01-017",
+      "kind": "line",
+      "status": "corrected",
+      "original": "11 fig, ax = plt.subplots(1,2, figsize=(10,5))",
+      "injected": ""
+    },
+    {
+      "sid": "R01-018",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "2016",
+      "injected": "2015"
+    },
+    {
+      "sid": "R01-018",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "2011",
+      "injected": "2017"
+    },
+    {
+      "sid": "R01-018",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "[",
+      "injected": "("
+    },
+    {
+      "sid": "R01-018",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": "]",
+      "injected": "1"
+    },
+    {
+      "sid": "R01-018",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "four",
+      "injected": "f0ur"
+    },
+    {
+      "sid": "R01-018",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Year",
+      "injected": "Ycar"
+    },
+    {
+      "sid": "R01-018",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "있는",
+      "injected": "있늘"
+    },
+    {
+      "sid": "R01-018",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "반환",
+      "injected": "반활"
+    },
+    {
+      "sid": "R01-018",
+      "kind": "line",
+      "status": "invalid",
+      "original": "data_df.ixl 'one', 01    • 반환 값: 'Chumin'",
+      "injected": ""
+    },
+    {
+      "sid": "R01-018",
+      "kind": "line",
+      "status": "corrected",
+      "original": "data_df. ix[0, 01    • 반환 값: 'Chulmin'",
+      "injected": ""
+    },
+    {
+      "sid": "R01-019",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "0.1",
+      "injected": "0.7"
+    },
+    {
+      "sid": "R01-019",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "0.1",
+      "injected": "0.7"
+    },
+    {
+      "sid": "R01-019",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": "=",
+      "injected": "-"
+    },
+    {
+      "sid": "R01-019",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "R01-019",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "CrosS_val_score",
+      "injected": "CtosS_val_score"
+    },
+    {
+      "sid": "R01-019",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "alpha",
+      "injected": "a1pha"
+    },
+    {
+      "sid": "R01-019",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "값을",
+      "injected": "값은"
+    },
+    {
+      "sid": "R01-019",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "커질수록",
+      "injected": "커질숨록"
+    },
+    {
+      "sid": "R01-019",
+      "kind": "line",
+      "status": "corrected",
+      "original": "alpha 10 일 때 5 folds 의 평균 RMSE : 5.524",
+      "injected": ""
+    },
+    {
+      "sid": "R01-019",
+      "kind": "line",
+      "status": "corrected",
+      "original": "alpha 0 일 때 5 folds 의 평균 RISE : 5.836",
+      "injected": ""
+    },
+    {
+      "sid": "R01-020",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "0.8",
+      "injected": "0.3"
+    },
+    {
+      "sid": "R01-020",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "180",
+      "injected": "188"
+    },
+    {
+      "sid": "R01-020",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "=",
+      "injected": "-"
+    },
+    {
+      "sid": "R01-020",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "R01-020",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "y_train",
+      "injected": "y_frain"
+    },
+    {
+      "sid": "R01-020",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "clt_over",
+      "injected": "c1t_over"
+    },
+    {
+      "sid": "R01-020",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "불균형",
+      "injected": "불귤형"
+    },
+    {
+      "sid": "R01-020",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "결과를",
+      "injected": "결괌를"
+    },
+    {
+      "sid": "R01-020",
+      "kind": "line",
+      "status": "corrected",
+      "original": "        In [16]:    # train데이터를 넣어 복제함",
+      "injected": ""
+    },
+    {
+      "sid": "R01-020",
+      "kind": "line",
+      "status": "corrected",
+      "original": "          로, 굳이 가상의 데이터를 만들어 예측력을 높이는 오버 샘플링을 적용시킬 필요가 없는 데이터라",
+      "injected": ""
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "handcrafted-python"
+version = "0.1.0"
+description = "Self-contained handcrafted Python practice pipeline"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pytest>=7.0.0",
+    "ruff>=0.1.0",
+]
+
+[project.optional-dependencies]
+ocr = [
+    "rapidfuzz>=3.0.0",  # sample.py eval 편집거리 가속 (없으면 순수 파이썬으로 동작)
+]
+dev = [
+    "pytest>=7.0.0",
+    "ruff>=0.1.0",
+]
+data = [
+    "numpy>=1.24.0",
+    "pandas>=2.0.0",
+    "scipy>=1.10.0",
+    "matplotlib>=3.7.0",
+    "scikit-learn>=1.2.0",
+]
+ml = [
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+]
+web = [
+    "fastapi>=0.100.0",
+    "uvicorn>=0.22.0",
+    "pydantic>=2.0.0",
+    "httpx>=0.24.0",
+    "sqlalchemy>=2.0.0",
+]
+all = [
+    "handcrafted-python[data,ml,web,dev]",
+]
+
+[project.scripts]
+hc = "handcrafted.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "scripts"}
+py-modules = ["sample", "ocr"]
+
+[tool.setuptools.packages.find]
+where = ["scripts"]
+include = ["handcrafted*"]
+
+[tool.pytest.ini_options]
+testpaths = ["scripts/tests", "practice"]
+python_files = ["test_*.py", "*_test.py", "test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+ignore = ["E501"]
