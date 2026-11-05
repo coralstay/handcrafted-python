@@ -55,8 +55,9 @@ where = ["scripts"]
 include = ["handcrafted*"]
 
 [tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
 testpaths = ["scripts/tests", "practice"]
-python_files = ["test_*.py", "*_test.py", "test.py"]
+python_files = ["test_*.py", "*_test.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 

@@ -141,8 +141,15 @@ def test_func_name(item: Item) -> str:
 
 
 _LOAD_MAIN = (
+    "def _is_untouched_stub() -> bool:\n"
+    '    src = (HERE / "main.py").read_text(encoding="utf-8")\n'
+    '    code_lines = [line.strip() for line in src.splitlines() if line.strip() and not line.strip().startswith("#")]\n'
+    '    return code_lines == ["def main() -> None:", "pass", \'if __name__ == "__main__":\', "main()"]\n\n\n'
     "def load_main():\n"
-    '    """같은 폴더의 main.py를 모듈로 동적 로드한다."""\n'
+    '    """같은 폴더의 main.py를 모듈로 동적 로드한다 (미작성 스켈레톤이면 pytest.skip)."""\n'
+    "    if _is_untouched_stub():\n"
+    "        if pytest is not None:\n"
+    '            pytest.skip("TODO: main.py에 목표 코드를 타이핑하여 실습을 완성하세요.")\n'
     '    spec = importlib.util.spec_from_file_location("kata_main", HERE / "main.py")\n'
     "    if spec is None or spec.loader is None:\n"
     '        raise ImportError("main.py를 로드할 수 없습니다.")\n'
@@ -153,9 +160,16 @@ _LOAD_MAIN = (
 
 
 def render_test_stub(book: Book, item: Item, practice_rel: PurePosixPath) -> str:
-    imports = ["import importlib.util", "import pathlib", "import sys"]
+    imports = ["import importlib.util", "import pathlib"]
+    cleaned_test_code = item.test_code.strip() if item.test_code else ""
+    if "runpy." in cleaned_test_code or "import runpy" in cleaned_test_code:
+        imports.append("import runpy")
+        cleaned_test_code = "\n".join(
+            line for line in cleaned_test_code.splitlines() if line.strip() != "import runpy"
+        ).strip()
     if item.cases:
         imports.append("import subprocess")
+    imports.append("import sys")
 
     body = [
         banner(practice_rel, book.citation),
@@ -183,9 +197,9 @@ def render_test_stub(book: Book, item: Item, practice_rel: PurePosixPath) -> str
             '        expected = case_in.with_suffix(".out").read_text(encoding="utf-8")\n'
             "        assert proc.stdout.strip() == expected.strip(), proc.stderr\n\n"
         )
-    elif item.test_code:
+    elif cleaned_test_code:
         body.append(_LOAD_MAIN + "\n\n")
-        body.append(f"# --- 추천 검증 테스트 ---\n{item.test_code}\n")
+        body.append(f"# --- 추천 검증 테스트 ---\n{cleaned_test_code}\n\n")
     else:
         body.append(_LOAD_MAIN + "\n\n")
         body.append(

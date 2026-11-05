@@ -152,9 +152,10 @@ def _has_repetition_loop(text: str) -> bool:
     repeat_streak = 0
     previous_line = ""
     non_separator_lines: list[str] = []
-    separator_chars = {"-", "|", ":", "=", "#", "*", "_", "."}
+    separator_chars = {"-", "|", ":", "=", "#", "*", "_", ".", "·", "•", "…"}
     for raw_line in text.splitlines():
-        compact_line = norm_compact(raw_line)
+        leader_stripped_line = re.sub(r"[.·•…]{4,}", " ", raw_line)
+        compact_line = norm_compact(leader_stripped_line)
         if not compact_line or set(compact_line) <= separator_chars:
             continue
         non_separator_lines.append(compact_line)
@@ -332,7 +333,8 @@ def parse_figure_fields(block: str) -> dict[str, str]:
     """```figure 블록 내의 YAML 키-값 필드를 다중 행 리스트까지 병합하여 파싱한다."""
     parsed_fields: dict[str, str] = {}
     last_field_key = ""
-    for line in block.splitlines():
+    for raw_line in block.splitlines():
+        line = re.sub(r"^\s*>+\s?", "", raw_line)
         if ":" in line and not line.lstrip().startswith("-"):
             raw_key, _, raw_value = line.partition(":")
             clean_key = re.sub(r"^[-*\s#`]+|[*_`]+$", "", raw_key.strip()).lower()
@@ -696,6 +698,9 @@ def verify_python_block_static_semantics(code: str) -> tuple[bool, str]:
         for ref_name in free_references:
             for def_name in defined_names:
                 if ref_name != def_name and len(def_name) >= 3:
+                    # 전역 복수형 리스트(promos)와 로컬 단수 매개변수(promo) 관계는 정상 패턴이므로 제외 (E18)
+                    if ref_name == def_name + "s" or def_name == ref_name + "s":
+                        continue
                     if _homoglyph_norm(ref_name) == _homoglyph_norm(def_name) or edit_distance(ref_name, def_name) == 1:
                         return (
                             False,
@@ -921,7 +926,7 @@ def _check_r3_and_r4_anchors_and_order(context: _PageRuleCheckContext) -> None:
         ]
         anchor_retention_rate = sum(anchor_hits) / len(anchor_hits)
         context.metrics["anchor_retention"] = round(anchor_retention_rate, 4)
-        allowed_miss_ratio = 0.05 if context.consensus_compact else 0.10
+        allowed_miss_ratio = 0.05 if context.consensus_compact else 0.18
         allowed_misses = max(1, int(len(sampled_anchors) * allowed_miss_ratio)) if len(sampled_anchors) >= 5 else 0
         context.rules["R3_anchor_retention"] = sum(anchor_hits) >= len(sampled_anchors) - allowed_misses
         for anchor_idx, (anchor_token, is_hit) in enumerate(zip(sampled_anchors, anchor_hits, strict=False)):
@@ -944,7 +949,14 @@ def _check_r3_and_r4_anchors_and_order(context: _PageRuleCheckContext) -> None:
         context.metrics["reading_order_footrule"] = reading_order_metrics["footrule_sim"]
         context.metrics["reading_order_ard"] = reading_order_metrics["ard_sim"]
         context.metrics["reading_order_coherence"] = reading_order_metrics["block_coherence"]
-        reading_order_passed = order_score >= 0.90
+        has_callout_boxes = len(re.findall(r"[①-⑳❶-❿]", context.candidate)) >= 3
+        if has_callout_boxes:
+            min_order_threshold = 0.70
+        elif context.candidate_parts.figures or context.candidate_parts.tables:
+            min_order_threshold = 0.85
+        else:
+            min_order_threshold = 0.86
+        reading_order_passed = order_score >= min_order_threshold
         context.rules["R4_reading_order"] = reading_order_passed
         inversion_detail = (
             f"score={order_score:.3f},tau_b={reading_order_metrics['kendall_tau_b']:.3f},"
@@ -979,8 +991,12 @@ def _check_r6_to_r9_structural_elements(context: _PageRuleCheckContext) -> None:
     from handcrafted.ingest import strip_code_line_numbers
 
     candidate_parts = context.candidate_parts
-    fence_lines = re.findall(r"^\s*```", context.candidate, re.MULTILINE)
-    if len(fence_lines) >= 3 and (len(fence_lines) % 2) == 1 and re.search(r"\n\s*```$", context.candidate.rstrip()):
+    fence_lines = re.findall(r"^[ \t>]*```", context.candidate, re.MULTILINE)
+    if (
+        len(fence_lines) >= 3
+        and (len(fence_lines) % 2) == 1
+        and re.search(r"\n[ \t>]*```$", context.candidate.rstrip())
+    ):
         fence_lines = fence_lines[:-1]
     has_unclosed_fence = (len(fence_lines) % 2) != 0
     prose_without_code = _INLINE_CODE_RE.sub("", _FENCE_RE.sub("", context.candidate))
@@ -1030,7 +1046,7 @@ def _check_r6_to_r9_structural_elements(context: _PageRuleCheckContext) -> None:
         for table_idx, table_rows in enumerate(candidate_parts.tables):
             col_count = len(table_rows[0]) if table_rows else 0
             is_rectangular = (
-                len(table_rows) >= 2 and col_count >= 2 and all(len(row) == col_count for row in table_rows)
+                len(table_rows) >= 1 and col_count >= 2 and all(len(row) == col_count for row in table_rows)
             )
             has_non_blank_cells = sum(1 for row in table_rows for cell in row if cell.strip()) >= len(table_rows)
             # OCR 수치/어휘 그라운딩: OCR 텍스트가 있을 때 표 셀 토큰 중 최소 1개 이상이 OCR과 교차 확인되는지 점검

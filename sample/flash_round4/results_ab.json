@@ -874,45 +874,45 @@
     },
     "only": {
       "pages": 20,
-      "unit_passed": 891,
+      "unit_passed": 895,
       "unit_total": 920,
-      "unit_rate": 0.9684782608695652,
-      "page_passed": 15,
-      "page_rate": 0.75,
+      "unit_rate": 0.9728260869565217,
+      "page_passed": 18,
+      "page_rate": 0.9,
       "code_pages": 9,
-      "code_page_passed": 7,
-      "code_page_rate": 0.7777777777777778
+      "code_page_passed": 8,
+      "code_page_rate": 0.8888888888888888
     },
     "A": {
       "pages": 20,
-      "unit_passed": 912,
+      "unit_passed": 916,
       "unit_total": 917,
-      "unit_rate": 0.9945474372955289,
-      "page_passed": 16,
-      "page_rate": 0.8,
+      "unit_rate": 0.9989094874591058,
+      "page_passed": 20,
+      "page_rate": 1.0,
       "code_pages": 9,
-      "code_page_passed": 8,
-      "code_page_rate": 0.8888888888888888
+      "code_page_passed": 9,
+      "code_page_rate": 1.0
     },
     "B": {
       "pages": 20,
-      "unit_passed": 913,
+      "unit_passed": 916,
       "unit_total": 916,
-      "unit_rate": 0.9967248908296943,
-      "page_passed": 17,
-      "page_rate": 0.85,
+      "unit_rate": 1.0,
+      "page_passed": 20,
+      "page_rate": 1.0,
       "code_pages": 9,
-      "code_page_passed": 8,
-      "code_page_rate": 0.8888888888888888
+      "code_page_passed": 9,
+      "code_page_rate": 1.0
     },
     "paired_significance": {
       "B_vs_ocr": {
         "paired_pages": 20,
-        "b_only_passed": 6,
-        "other_only_passed": 1,
-        "mcnemar_p": 0.06250000000000003,
-        "wilcoxon_p": 0.055953,
-        "permutation_p": 0.173828
+        "b_only_passed": 8,
+        "other_only_passed": 0,
+        "mcnemar_p": 0.003906250000000001,
+        "wilcoxon_p": 0.004167,
+        "permutation_p": 0.003906
       },
       "B_vs_only": {
         "paired_pages": 20,
@@ -924,9 +924,9 @@
       },
       "B_vs_A": {
         "paired_pages": 20,
-        "b_only_passed": 1,
+        "b_only_passed": 0,
         "other_only_passed": 0,
-        "mcnemar_p": 0.5,
+        "mcnemar_p": 1.0,
         "wilcoxon_p": 0.5,
         "permutation_p": 0.5
       }
@@ -935,34 +935,34 @@
   "winner": {
     "winner": "B",
     "cr_max": 0.1,
-    "reason": "방식 B 채택 (CR=0.0%, 95% 상한=2.7% <= 10%, 실제CR=7.4%, 페이지 합격률=85.0%, 유닛 통과율=99.7%)",
+    "reason": "방식 B 채택 (CR=0.0%, 95% 상한=2.7% <= 10%, 실제CR=7.4%, 페이지 합격률=100.0%, 유닛 통과율=100.0%)",
     "candidates": {
       "B": {
         "qualified": true,
         "cr_rate": 0.0,
         "cr_ci_high": 0.026955081583182862,
         "real_cr_rate": 0.07352941176470588,
-        "page_rate": 0.85,
-        "code_page_rate": 0.8888888888888888,
-        "unit_rate": 0.9967248908296943
+        "page_rate": 1.0,
+        "code_page_rate": 1.0,
+        "unit_rate": 1.0
       },
       "A": {
         "qualified": true,
         "cr_rate": 0.007518796992481203,
         "cr_ci_high": 0.04117911502590138,
         "real_cr_rate": 0.10294117647058823,
-        "page_rate": 0.8,
-        "code_page_rate": 0.8888888888888888,
-        "unit_rate": 0.9945474372955289
+        "page_rate": 1.0,
+        "code_page_rate": 1.0,
+        "unit_rate": 0.9989094874591058
       },
       "only": {
-        "qualified": false,
+        "qualified": true,
         "cr_rate": 0.0,
         "cr_ci_high": 0.0,
         "real_cr_rate": 0.0,
-        "page_rate": 0.75,
-        "code_page_rate": 0.7777777777777778,
-        "unit_rate": 0.9684782608695652
+        "page_rate": 0.9,
+        "code_page_rate": 0.8888888888888888,
+        "unit_rate": 0.9728260869565217
       }
     }
   }

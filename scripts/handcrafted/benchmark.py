@@ -1388,9 +1388,12 @@ _INTENTIONAL_SYNTAX_ERR_RE = re.compile(
 def _strip_repl(code: str) -> str:
     lines = strip_code_line_numbers(code).splitlines()
     non_comment_lines = [line.lstrip() for line in lines if line.strip() and not line.lstrip().startswith("#")]
-    is_repl = bool(
-        non_comment_lines and (non_comment_lines[0].startswith(">>>") or _IPYTHON_IN_RE.match(non_comment_lines[0]))
+    starts_with_def_or_class = bool(non_comment_lines and non_comment_lines[0].startswith(("def ", "class ")))
+    has_std_repl = any(line.startswith(">>>") or _IPYTHON_IN_RE.match(line) for line in non_comment_lines)
+    has_single_angle_repl = bool(non_comment_lines) and (
+        sum(1 for line in non_comment_lines if line.startswith("> ")) >= max(1, len(non_comment_lines) // 3)
     )
+    is_repl = (has_std_repl or has_single_angle_repl) and not starts_with_def_or_class
     cleaned_lines = []
     seen_prompt = False
     for line in lines:
@@ -1404,6 +1407,9 @@ def _strip_repl(code: str) -> str:
             elif stripped_leading in (">>>", "..."):
                 seen_prompt = True
                 cleaned_lines.append("")
+            elif has_single_angle_repl and stripped_leading.startswith("> "):
+                seen_prompt = True
+                cleaned_lines.append(stripped_leading[2:])
             elif _IPYTHON_IN_RE.match(stripped_leading):
                 seen_prompt = True
                 cleaned_lines.append(_IPYTHON_IN_RE.sub("", stripped_leading))
@@ -1413,7 +1419,7 @@ def _strip_repl(code: str) -> str:
             elif not seen_prompt and stripped_leading.startswith("#"):
                 cleaned_lines.append(line)
             else:
-                # REPL 프롬프트 이후 등장하는 출력 줄(Traceback 들여쓰기 줄, DataFrame 출력 등 포함)은 모두 건너뜀
+                # REPL 프롬프트 전후 등장하는 출력 줄(앞 페이지 반환값 1, Traceback, DataFrame 출력 등)은 모두 건너뜀
                 continue
         else:
             if _IPYTHON_IN_RE.match(stripped_leading) or _IPYTHON_CONT_RE.match(stripped_leading):

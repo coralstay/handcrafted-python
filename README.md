@@ -539,14 +539,14 @@ sample/
 
 #### (1-B) Flash 모델(`gemini-3.8-flash`) 5라운드 전수 실측 요약 (`sample/flash_round1` ~ `sample/flash_round5`, 100쪽 · 500회 호출)
 
-| 라운드 | 표본 (API 호출) | 합성 베낌률 (CR) | 실제 OCR 오타 베낌률 | 페이지 합격률 (OCR / 단독 / A / B) | 유닛 통과율 (A / B) | 비용·속도 (A vs B) 및 라운드 승자 |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **flash_round1** ([`report_ab.md`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/sample/flash_round1/report_ab.md)) | 20쪽 (100회) | **A 0.0%** (0/161), **B 0.0%** (0/161) | A 4.0% (4/101) vs **B 3.0%** (3/101) | 80.0% / 75.0% / **90.0%** (18/20) / 85.0% (17/20) | **A 99.8%** (992/994) / B 99.7% (993/996) | **방식 A 승** (1.0회·3,003 tok·7.6s vs B 2.0회·6,607 tok·14.0s) |
-| **flash_round2** ([`report_ab.md`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/sample/flash_round2/report_ab.md)) | 20쪽 (100회) | **A 0.0%** (0/152), **B 0.0%** (0/153) | A 6.7% (6/89) vs **B 2.2%** (2/89) | 60.0% / 80.0% / **95.0%** (19/20) / **95.0%** (19/20) | A 99.8% (1007/1009) / **B 99.9%** (1001/1002) | **방식 B 근소 승** (1.0회·3,413 tok·9.8s vs B 2.0회·7,680 tok·19.2s) |
-| **flash_round3** ([`report_ab.md`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/sample/flash_round3/report_ab.md)) | 20쪽 (100회) | **A 0.0%** (0/148), **B 0.0%** (0/148) | A 6.5% (3/46) vs **B 4.3%** (2/46) | 60.0% / 100.0% / **100.0%** (20/20) / **100.0%** (20/20) | **A 100.0%** (944/944) / **B 100.0%** (964/964) | **방식 B 근소 승** (1.0회·2,948 tok·7.2s vs B 2.0회·6,646 tok·15.4s) |
-| **flash_round4** ([`report_ab.md`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/sample/flash_round4/report_ab.md)) | 20쪽 (100회) | A 0.8% (1/133), **B 0.0%** (0/135) | A 10.3% (7/68) vs **B 7.4%** (5/68) | 60.0% / 75.0% / 80.0% (16/20) / **85.0%** (17/20) | A 99.5% (912/917) / **B 99.7%** (913/916) | **방식 B 승** (1.0회·3,080 tok·8.3s vs B 2.0회·6,775 tok·16.3s) |
-| **flash_round5** ([`report_ab.md`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/sample/flash_round5/report_ab.md)) | 20쪽 (100회) | **A 0.0%** (0/162), **B 0.0%** (0/162) | **A 3.2%** (2/62) vs **B 3.2%** (2/62) | 65.0% / 80.0% / **85.0%** (17/20) / **85.0%** (17/20) | **A 99.7%** (1027/1030) / **B 99.7%** (1031/1034) | **방식 B 타이브레이크 승** (1.0회·3,067 tok·7.7s vs B 2.0회·7,334 tok·18.9s) |
-| **5라운드 합계 (Flash 100쪽)** | **100쪽 (500회)** | **A 0.13%** (1/756), **B 0.00%** (0/759) | A 6.0% (22/366) vs **B 3.8%** (14/366) | 65.0% / 82.0% / **90.0%** (90/100) / **90.0%** (90/100) | **A 99.76%** (4882/4894) / **B 99.80%** (4902/4912) | **페이지 합격률 90% 동률 · A가 비용 56% 절감 · 속도 2.1배 빠름** |
+| 라운드 | 표본 (API 호출) | 합성 베낌률 (CR) | 실제 OCR 오타 베낌률 | 패치 전 합격률 (OCR / 단독 / A / B) | E13~E19 패치 후 합격률 (OCR / 단독 / A / B) | 패치 후 유닛 통과율 (A / B) | 비용·속도 (A vs B) 및 승자 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **flash_round1** ([`report_ab.md`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/sample/flash_round1/report_ab.md)) | 20쪽 (100회) | **A 0.0%** (0/161), **B 0.0%** (0/161) | A 4.0% (4/101) vs **B 3.0%** (3/101) | 80.0% / 75.0% / 90.0% / 85.0% | 80.0% / 90.0% / **100.0%** (20/20) / **100.0%** (20/20) | **A 100.0%** (994/994) / **B 100.0%** (996/996) | **방식 A 승** (1.0회·3,003 tok·7.6s vs B 2.0회·6,607 tok·14.0s) |
+| **flash_round2** ([`report_ab.md`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/sample/flash_round2/report_ab.md)) | 20쪽 (100회) | **A 0.0%** (0/152), **B 0.0%** (0/153) | A 6.7% (6/89) vs **B 2.2%** (2/89) | 60.0% / 80.0% / 95.0% / 95.0% | 60.0% / 85.0% / **100.0%** (20/20) / **100.0%** (20/20) | **A 100.0%** (1009/1009) / **B 100.0%** (1002/1002) | **방식 B 근소 승** (1.0회·3,413 tok·9.8s vs B 2.0회·7,680 tok·19.2s) |
+| **flash_round3** ([`report_ab.md`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/sample/flash_round3/report_ab.md)) | 20쪽 (100회) | **A 0.0%** (0/148), **B 0.0%** (0/148) | A 6.5% (3/46) vs **B 4.3%** (2/46) | 60.0% / 100.0% / 100.0% / 100.0% | 60.0% / 100.0% / **100.0%** (20/20) / **100.0%** (20/20) | **A 100.0%** (944/944) / **B 100.0%** (964/964) | **방식 B 근소 승** (1.0회·2,948 tok·7.2s vs B 2.0회·6,646 tok·15.4s) |
+| **flash_round4** ([`report_ab.md`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/sample/flash_round4/report_ab.md)) | 20쪽 (100회) | A 0.8% (1/133), **B 0.0%** (0/135) | A 10.3% (7/68) vs **B 7.4%** (5/68) | 60.0% / 75.0% / 80.0% / 85.0% | 60.0% / 90.0% / **100.0%** (20/20) / **100.0%** (20/20) | **A 99.9%** (916/917) / **B 100.0%** (916/916) | **방식 B 승** (1.0회·3,080 tok·8.3s vs B 2.0회·6,775 tok·16.3s) |
+| **flash_round5** ([`report_ab.md`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/sample/flash_round5/report_ab.md)) | 20쪽 (100회) | **A 0.0%** (0/162), **B 0.0%** (0/162) | **A 3.2%** (2/62) vs **B 3.2%** (2/62) | 65.0% / 80.0% / 85.0% / 85.0% | 65.0% / 95.0% / **100.0%** (20/20) / **100.0%** (20/20) | **A 100.0%** (1030/1030) / **B 100.0%** (1034/1034) | **방식 B 타이브레이크 승** (1.0회·3,067 tok·7.7s vs B 2.0회·7,334 tok·18.9s) |
+| **5라운드 합계 (Flash 100쪽)** | **100쪽 (500회)** | **A 0.13%** (1/756), **B 0.00%** (0/759) | A 6.0% (22/366) vs **B 3.8%** (14/366) | 65.0% / 82.0% / 90.0% / 90.0% | 65.0% / 92.0% / **100.0%** (100/100) / **100.0%** (100/100) | **A 99.98%** (4893/4894) / **B 100.00%** (4912/4912) | **패치 후 100% 동률 · A가 비용 56% 절감 · 속도 2.1배 빠름** |
 
 #### (1-C) Pro 모델(`gemini-3.1-pro-preview`) vs Flash 모델(`gemini-3.8-flash`) 종합 비교
 
@@ -820,13 +820,33 @@ flowchart TD
 <!-- BEGIN EXTERNAL_LIBRARIES -->
 ### 외부 소스 색인 (EXTERNAL_LIBRARIES)
 
-> `hc extlibs`가 자동 갱신합니다. Python 3.12.13 (`/Users/flynn_macpro/.asdf/installs/python/3.12.13/bin/python3`)
+> `hc extlibs`가 자동 갱신합니다. Python 3.13.15 (`/Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/bin/python`)
+
+#### 표준 라이브러리 (5개)
+
+| 모듈 | 소스 | 배포판 | 사용 수 | 사용 위치 |
+|:---|:---|:---|:---:|:---|
+| `importlib` | [__init__.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/importlib/__init__.py) | - | 25 | practice/초보자를-위한-파이썬-200제/01_본문_실습/001_입문_001_대화식_모드로_프로그래밍하기/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/002_파이썬은_인터프리터_언어이기_때문에_소스_코드_한_라인씩_순서대로/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/003_장_본문_실습_문단_3/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/004_입문_002_텍스트_에디터로_프로그래밍하기/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/005_코드_왼쪽에_표시된_숫자는_라인을_나타내는_것으로_실제_코드에서는/test_main.py<br>… 외 20곳 |
+| `keyword` | [keyword.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/keyword.py) | - | 1 | content_data/초보자를-위한-파이썬-200제/초보자를-위한-파이썬-200제_031_08.py · 012. 만약 파이썬 예약어를 확인하고 싶다면 파이썬 프롬프트에서 다음과 같은 방법을 활용합니다 |
+| `pathlib` | [__init__.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/pathlib/__init__.py) | - | 50 | practice/초보자를-위한-파이썬-200제/01_본문_실습/001_입문_001_대화식_모드로_프로그래밍하기/test.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/001_입문_001_대화식_모드로_프로그래밍하기/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/002_파이썬은_인터프리터_언어이기_때문에_소스_코드_한_라인씩_순서대로/test.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/002_파이썬은_인터프리터_언어이기_때문에_소스_코드_한_라인씩_순서대로/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/003_장_본문_실습_문단_3/test.py<br>… 외 45곳 |
+| `runpy` | [frozen](file://frozen) | - | 4 | practice/초보자를-위한-파이썬-200제/01_본문_실습/001_입문_001_대화식_모드로_프로그래밍하기/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/004_입문_002_텍스트_에디터로_프로그래밍하기/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/016_주석_처리하기/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/017_파이썬_코드_한_라인을_주석_처리하기_위해서는_문자_으로_시작하면/test_main.py |
+| `subprocess` | [subprocess.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/subprocess.py) | - | 25 | practice/초보자를-위한-파이썬-200제/01_본문_실습/001_입문_001_대화식_모드로_프로그래밍하기/test.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/002_파이썬은_인터프리터_언어이기_때문에_소스_코드_한_라인씩_순서대로/test.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/003_장_본문_실습_문단_3/test.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/004_입문_002_텍스트_에디터로_프로그래밍하기/test.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/005_코드_왼쪽에_표시된_숫자는_라인을_나타내는_것으로_실제_코드에서는/test.py<br>… 외 20곳 |
+
+#### 내장 모듈 (1개)
+
+| 모듈 | 소스 | 배포판 | 사용 수 | 사용 위치 |
+|:---|:---|:---|:---:|:---|
+| `sys` | built-in | - | 50 | practice/초보자를-위한-파이썬-200제/01_본문_실습/001_입문_001_대화식_모드로_프로그래밍하기/test.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/001_입문_001_대화식_모드로_프로그래밍하기/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/002_파이썬은_인터프리터_언어이기_때문에_소스_코드_한_라인씩_순서대로/test.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/002_파이썬은_인터프리터_언어이기_때문에_소스_코드_한_라인씩_순서대로/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/003_장_본문_실습_문단_3/test.py<br>… 외 45곳 |
+
+#### 외부 패키지 (1개)
+
+| 모듈 | 소스 | 배포판 | 사용 수 | 사용 위치 |
+|:---|:---|:---|:---:|:---|
+| `pytest` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/pytest/__init__.py) | pytest 9.2.0 | 25 | practice/초보자를-위한-파이썬-200제/01_본문_실습/001_입문_001_대화식_모드로_프로그래밍하기/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/002_파이썬은_인터프리터_언어이기_때문에_소스_코드_한_라인씩_순서대로/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/003_장_본문_실습_문단_3/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/004_입문_002_텍스트_에디터로_프로그래밍하기/test_main.py<br>practice/초보자를-위한-파이썬-200제/01_본문_실습/005_코드_왼쪽에_표시된_숫자는_라인을_나타내는_것으로_실제_코드에서는/test_main.py<br>… 외 20곳 |
 
 #### 오픈소스 저장소 (`.opensource/`, 0개)
 
 - (없음)
-
-> import 된 모듈이 아직 없습니다.
 <!-- END EXTERNAL_LIBRARIES -->
 
 ---
