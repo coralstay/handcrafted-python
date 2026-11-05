@@ -199,12 +199,14 @@ def _derive_unit_title(prose_lines: list[str], fallback: str) -> str:
 
 
 def _try_exec_python(code: str) -> tuple[bool, str]:
-    """주어진 파이썬 코드가 독립 실행 가능한지 확인하고 표준 출력을 반환한다."""
+    """주어진 파이썬 코드가 독립 실행 가능하고 결정론적(Deterministic) 출력을 내는지 확인한다."""
     if not code.strip() or not code_parses(code, allow_fragment=False):
         return False, ""
+    if re.search(r"\b(?:input\s*\(|plt\.show\s*\(|time\.sleep\s*\(|urllib|requests\.|socket\.)", code):
+        return False, ""
     try:
-        completed_process = subprocess.run(
-            [sys.executable, "-I", "-c", code],
+        proc1 = subprocess.run(
+            [sys.executable, "-c", code],
             input="",
             capture_output=True,
             text=True,
@@ -212,9 +214,25 @@ def _try_exec_python(code: str) -> tuple[bool, str]:
         )
     except Exception:
         return False, ""
-    if completed_process.returncode != 0:
+    if proc1.returncode != 0:
         return False, ""
-    return True, completed_process.stdout.strip()
+    out1 = proc1.stdout.strip()
+    if re.search(r"0x[0-9a-fA-F]{6,}", out1):
+        return False, ""
+    if re.search(r"\b(?:random|time|datetime|uuid|urandom|randn|randint)\b", code):
+        try:
+            proc2 = subprocess.run(
+                [sys.executable, "-c", code],
+                input="",
+                capture_output=True,
+                text=True,
+                timeout=3,
+            )
+            if proc2.returncode != 0 or proc2.stdout.strip() != out1:
+                return False, ""
+        except Exception:
+            return False, ""
+    return True, out1
 
 
 def _parse_table_cells(table_md: str) -> list[list[str]]:
@@ -250,6 +268,7 @@ class SynthesizedUnitCode:
 
 def _synthesize_target_code(unit: ParagraphUnit) -> SynthesizedUnitCode:
     """문단 단위의 코드·R코드·수식·표·도해·본문을 바탕으로 SynthesizedUnitCode를 생성한다."""
+    unit.title = " ".join(unit.title.splitlines()).strip() or "핵심 개념"
     joined_text = "\n".join(unit.prose_lines + unit.r_blocks)
     r_code = "\n\n".join(unit.r_blocks).strip()
     if not r_code and ADP_R_CODE_RE.search(joined_text):
@@ -278,16 +297,18 @@ def _synthesize_target_code(unit: ParagraphUnit) -> SynthesizedUnitCode:
                 test_code=test_code,
             )
         if execution_succeeded and not stdout_text:
-            # 함수나 변수 정의만 있고 출력이 없는 경우 실행 확인 래퍼 추가
-            target_code = combined_python_code + '\n\n\nif __name__ == "__main__":\n' + f"    print({unit.title!r})\n"
-            expected_output = unit.title
-            test_code = "def test_module_loads():\n    mod = load_main()\n    assert mod is not None\n"
-            return SynthesizedUnitCode(
-                r_code=r_code,
-                target_code=target_code,
-                expected_output=expected_output,
-                test_code=test_code,
-            )
+            # 함수나 변수 정의만 있고 출력이 없는 경우 실행 확인 래퍼 추가 후 결정론적 출력 재검증
+            candidate_code = combined_python_code + '\n\n\nif __name__ == "__main__":\n' + f"    print({unit.title!r})\n"
+            ok_wrap, out_wrap = _try_exec_python(candidate_code)
+            if ok_wrap and out_wrap == unit.title:
+                expected_output = unit.title
+                test_code = "def test_module_loads():\n    mod = load_main()\n    assert mod is not None\n"
+                return SynthesizedUnitCode(
+                    r_code=r_code,
+                    target_code=candidate_code,
+                    expected_output=expected_output,
+                    test_code=test_code,
+                )
         # 독립 실행이 불가능한 코드 조각(외부 데이터 의존 등)도 본문 해설에 원문 그대로 보존
         if combined_python_code:
             unit.prose_lines.append(f"```python\n{combined_python_code}\n```")
@@ -295,12 +316,14 @@ def _synthesize_target_code(unit: ParagraphUnit) -> SynthesizedUnitCode:
     # 2. R 코드가 포함된 문단인 경우: 원서 R 코드 보존 + 파이썬 해석·변환 코드 생성
     if r_code:
         target_code, expected_output, test_code = translate_r_to_python(r_code)
-        return SynthesizedUnitCode(
-            r_code=r_code,
-            target_code=target_code,
-            expected_output=expected_output,
-            test_code=test_code,
-        )
+        ok_r, out_r = _try_exec_python(target_code)
+        if ok_r and out_r == expected_output.strip():
+            return SynthesizedUnitCode(
+                r_code=r_code,
+                target_code=target_code,
+                expected_output=expected_output,
+                test_code=test_code,
+            )
 
     # 3. 표(Table)가 포함된 문단인 경우: 표 데이터를 파이썬 자료구조로 표현·집계하는 코드 생성
     if unit.tables:
@@ -327,7 +350,7 @@ def _synthesize_target_code(unit: ParagraphUnit) -> SynthesizedUnitCode:
                 f"    assert row_count == {len(data_rows)}\n"
             )
             return SynthesizedUnitCode(
-                r_code="",
+                r_code=r_code,
                 target_code=target_code,
                 expected_output=expected_output,
                 test_code=test_code,
@@ -357,7 +380,7 @@ def _synthesize_target_code(unit: ParagraphUnit) -> SynthesizedUnitCode:
             f"    assert total == {expected_sum!r}\n"
         )
         return SynthesizedUnitCode(
-            r_code="",
+            r_code=r_code,
             target_code=target_code,
             expected_output=expected_output,
             test_code=test_code,
@@ -389,7 +412,7 @@ def _synthesize_target_code(unit: ParagraphUnit) -> SynthesizedUnitCode:
         f'    assert len(info["keywords"]) == {len(keywords)}\n'
     )
     return SynthesizedUnitCode(
-        r_code="",
+        r_code=r_code,
         target_code=target_code,
         expected_output=expected_output,
         test_code=test_code,
@@ -763,6 +786,19 @@ def build_content_data_from_pages(
     data_dir, _ = create_book(layout, book_rel_path)
     scripts_dir = layout.scripts / book_name
     scripts_dir.mkdir(parents=True, exist_ok=True)
+
+    if force and start <= 1 and end <= 0:
+        for old_data in data_dir.glob(f"{book_name}_*.py"):
+            old_data.unlink()
+        for old_script in scripts_dir.glob(f"{book_name}_*.py"):
+            old_script.unlink()
+        practice_book_dir = layout.practice / book_name
+        if generate_practice and practice_book_dir.is_dir():
+            import shutil
+
+            for child in practice_book_dir.iterdir():
+                if child.is_dir():
+                    shutil.rmtree(child)
 
     units = parse_pages_into_units(selected_pages)
     # 페이지 번호(page)별로 같은 페이지에 속한 여러 문단(ParagraphUnit)이 덮어써지지 않도록 line 번호 충돌 방지
