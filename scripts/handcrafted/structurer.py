@@ -265,8 +265,8 @@ def _synthesize_target_code(unit: ParagraphUnit) -> SynthesizedUnitCode:
         if execution_succeeded and stdout_text:
             target_code = combined_python_code + "\n"
             test_code = (
-                "import runpy\n\n"
                 "def test_execution(capsys):\n"
+                "    load_main()\n"
                 '    runpy.run_path(str(HERE / "main.py"), run_name="__main__")\n'
                 "    captured = capsys.readouterr().out.strip()\n"
                 f"    assert captured == {stdout_text!r}\n"

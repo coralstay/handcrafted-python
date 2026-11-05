@@ -31,9 +31,9 @@ WATERMARK_RE = re.compile(
     r"^\s*===\s*PAGE\s+\d+[^\n]*===\s*$|"
     r"^\s*(?:1080|691|Bcel|Ecod|Eee|rel|KYOB[O0G6L!]*|62년)\s*$|"
     r"[ \t]{3,}(?:1080|691|6221|83731)\s*$|"
-    r"(?:K\s*Y\s*[O0]\s*[B8R]\s*[O06GcdebL!]*|Y\s*[O0o]\s*[B8]\s*[O0o]?|K\s*Y\s*[O0]\s*0|KiroBo|KroBo|K1080|1080\s*년\s*E|[cCeE][B8E][oO0][cCeEkl0dr]+|역\.\s*300\w*|일보한\d*기)(?:[\s:&._,-]*[eEcC]?[B8b]?[oO0]{0,2}[kKaldtn0-9]*)?|"
-    r"[*:)(\s]*\b(?:62210583731|[013568]?22105\d*|6221\d{1,7}|\d*05837\d*|\d*58373[17]|83731|13731)\b:?|"
-    r"\b(?:[12]\d[.,:]\d{2}[.,:]\d{1,2}|[12]\d[.,:]\d{4}|2609[.,]\d{2}|16[.,]0912|26[.,]09|09[.,]1[12]|3,\.20|2077-92-12)\b[)/]?"
+    r"(?:[8mI(cCkK]?\s*Y\s*[O0Qo]\s*[B8R]\s*[O06GcdebL!o0]*|cvoBo\w*|KYOD\w*|KiroBo|KroBo|K1080|1080\s*년\s*E|[cCeE][B8E][oO0][cCeEkl0drA]+|\bEook\b|역\.\s*300\w*|일보한\d*기)(?:[\s:&._,-]*[eEcC]?[B8b]?[oO0]{0,2}[kKaldtn0-9]*)?|"
+    r"[*:)(\s]*\b(?:62210583731|[013568]?2210[356]\d*|6221\d{1,7}|\d*05[68]37\d*|\d*58373[17]|83731|13731|22731)\b:?|"
+    r"\b(?:(?:20\d{2}|16|26)[.,]\d{2}[.,]\d{1,2}|(?:16|26)[.,]0912|2609[.,]\d{2}|26[.,]09|09[.,]1[12]|3,\.20|2077-92-12)\b[)/]?"
     r")",
     re.IGNORECASE | re.MULTILINE,
 )
@@ -164,8 +164,13 @@ def ocr_output_dir(layout: Layout, rel: PurePosixPath, pdf: Path) -> Path:
 
 
 def resolve_book_pdf(layout: Layout, book_query: str) -> tuple[PurePosixPath, Path]:
-    """도서 이름이나 경로를 받아 (도서 rel, PDF 경로)를 찾아 반환한다."""
-    normalized_query = book_query.strip().strip("/")
+    """도서 이름이나 경로를 받아 (도서 rel, PDF 경로)를 찾아 반환한다 (macOS NFD/NFC 호환)."""
+    import unicodedata
+
+    def _nfc(text: str) -> str:
+        return unicodedata.normalize("NFC", text)
+
+    normalized_query = _nfc(book_query.strip().strip("/"))
     for prefix in ("contents/", "content_data/", "practice/"):
         normalized_query = normalized_query.removeprefix(prefix)
 
@@ -174,23 +179,25 @@ def resolve_book_pdf(layout: Layout, book_query: str) -> tuple[PurePosixPath, Pa
     if book_dir.is_dir():
         pdfs = sorted(book_dir.glob("*.pdf"))
         if pdfs:
-            return PurePosixPath(normalized_query), pdfs[0]
+            return PurePosixPath(_nfc(normalized_query)), pdfs[0]
 
     # 2. contents/ 바로 아래 놓인 <normalized_query>.pdf 또는 <normalized_query>
     flat_pdf = layout.contents / f"{normalized_query}.pdf"
     if flat_pdf.is_file():
-        return PurePosixPath(normalized_query), flat_pdf
+        return PurePosixPath(_nfc(normalized_query)), flat_pdf
 
-    # 3. 부분 검색
+    # 3. 부분 검색 (NFC 정규화 비교)
     for candidate in sorted(layout.contents.glob("*.pdf")):
-        if normalized_query.lower() in candidate.stem.lower():
-            return PurePosixPath(candidate.stem), candidate
+        cand_stem_nfc = _nfc(candidate.stem)
+        if normalized_query.lower() in cand_stem_nfc.lower():
+            return PurePosixPath(cand_stem_nfc), candidate
 
     for subdir in sorted(entry for entry in layout.contents.iterdir() if entry.is_dir()):
-        if normalized_query.lower() in subdir.name.lower():
+        subdir_nfc = _nfc(subdir.name)
+        if normalized_query.lower() in subdir_nfc.lower():
             pdfs = sorted(subdir.glob("*.pdf"))
             if pdfs:
-                return PurePosixPath(subdir.name), pdfs[0]
+                return PurePosixPath(subdir_nfc), pdfs[0]
 
     raise OcrError(f"'{book_query}'에 해당하는 PDF를 contents/ 에서 찾을 수 없습니다.")
 

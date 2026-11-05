@@ -250,9 +250,9 @@ def cmd_sync(layout: Layout, args: argparse.Namespace) -> int:
 
 
 def cmd_ocr(layout: Layout, args: argparse.Namespace) -> int:
-    book = find_book(layout, args.book)
-    print(f"🔍 OCR: {book.rel}")
-    out_dir = ingest.ocr_book(layout, str(book.rel), start=args.start, end=args.end, mode="ocr", force=args.force)
+    book_rel, _pdf_path = ingest.resolve_book_pdf(layout, args.book)
+    print(f"🔍 OCR: {book_rel}")
+    out_dir = ingest.ocr_book(layout, str(book_rel), start=args.start, end=args.end, mode="ocr", force=args.force)
     pages_done = len(list(out_dir.glob("page_*.txt")))
     print(f"✨ {pages_done}개 페이지 텍스트 추출 완료: {layout.rel(out_dir)}/")
     return 0
@@ -470,14 +470,14 @@ def build_parser() -> argparse.ArgumentParser:
     ocr_parser.set_defaults(func=cmd_ocr)
 
     vlm_parser = subparsers.add_parser(
-        "vlm", help="VLM 대조형 정밀 전사 + 9대 무인 규칙 검증 + 1회 자기교정 + 불합격 격리"
+        "vlm", help="VLM 보조형(방식 A)/대조형(방식 B) 정밀 전사 + 9대 무인 규칙 검증 + 1회 자기교정 + 불합격 격리"
     )
     vlm_parser.add_argument("book", help="도서명 또는 PDF 경로")
     vlm_parser.add_argument("--start", type=int, default=None)
     vlm_parser.add_argument("--end", type=int, default=None)
-    vlm_parser.add_argument("--method", choices=["B", "A", "only"], default="B")
+    vlm_parser.add_argument("--method", choices=["A", "B", "only"], default="A")
     vlm_parser.add_argument("--provider", choices=["gemini", "vllm"], default="gemini")
-    vlm_parser.add_argument("--model", default="gemini-2.5-pro")
+    vlm_parser.add_argument("--model", default="gemini-3.8-flash")
     vlm_parser.add_argument("--no-self-correct", action="store_true")
     vlm_parser.add_argument("--force", action="store_true")
     vlm_parser.set_defaults(func=cmd_vlm)

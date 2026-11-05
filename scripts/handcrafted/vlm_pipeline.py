@@ -70,9 +70,9 @@ def transcribe_book_pages(
     *,
     start: int | None = None,
     end: int | None = None,
-    method: str = "B",
+    method: str = "A",
     provider: str = "gemini",
-    model: str = "gemini-2.5-pro",
+    model: str = "gemini-3.8-flash",
     no_self_correct: bool = False,
     force: bool = False,
 ) -> int:

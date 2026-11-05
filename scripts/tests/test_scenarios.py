@@ -322,21 +322,25 @@ class ScenarioSuiteTest(unittest.TestCase):
         broken_md = CLEAN_VALID_MD.replace("x = np.array([10, 20, 30])", "def broken_syntax(:")
         call_pno = [0]
 
-        def fake_contrastive(_self, _img, _hint, max_items=30, **_kw):
+        def fake_transcribe(_self, _img, _hint="", **_kw):
             call_pno[0] += 1
             md = CLEAN_VALID_MD if call_pno[0] == 1 else broken_md
-            res = VlmResult(text=md, model="gemini-2.5-pro", provider="gemini", tokens=100, seconds=0.3)
+            return VlmResult(text=md, model="gemini-3.8-flash", provider="gemini", tokens=100, seconds=0.3)
+
+        def fake_contrastive(_self, _img, _hint, max_items=30, **_kw):
+            res = fake_transcribe(_self, _img, _hint, max_items=max_items, **_kw)
             return ContrastiveResult(draft=res, final=res, disagreements=[], second_call=False)
 
         def fake_self_correct(_self, _img, _prev_md, _failed_rules):
             # p.2(call_pno==2)는 교정 성공, p.3(call_pno==3)은 여전히 실패
             md = CLEAN_VALID_MD if call_pno[0] == 2 else broken_md
-            return VlmResult(text=md, model="gemini-2.5-pro", provider="gemini", tokens=90, seconds=0.3)
+            return VlmResult(text=md, model="gemini-3.8-flash", provider="gemini", tokens=90, seconds=0.3)
 
         with (
             patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}),
             patch("handcrafted.ingest.ocr_book", side_effect=fake_ocr_book),
             patch("handcrafted.sampling.render_pages", side_effect=fake_render_pages),
+            patch("handcrafted.vlm.Vlm.transcribe", new=fake_transcribe),
             patch("handcrafted.vlm.Vlm.transcribe_contrastive", new=fake_contrastive),
             patch("handcrafted.vlm.Vlm.transcribe_self_correct", new=fake_self_correct),
         ):
