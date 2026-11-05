@@ -1,0 +1,333 @@
+{
+  "schema": 2,
+  "label": "flash_round5",
+  "created_at": "2026-11-06T03:05:35+09:00",
+  "method": "stratified random sampling without replacement across rounds (proportional Hamilton allocation)",
+  "seed": 2026110605,
+  "rng": "random.Random(f'{seed}:flash_round5:{book}').sample(remaining_pages)",
+  "population": 7344,
+  "remaining_population": 7204,
+  "excluded": 140,
+  "n": 20,
+  "eligibility": {
+    "rule": "ink ratio (luminance<200, 4px grid) >= ink_min",
+    "ink_min": 0.005
+  },
+  "render_scale": 2.5,
+  "books": [
+    {
+      "name": "95가지-파이썬-알고리즘-인터뷰",
+      "pdf": "contents/95가지-파이썬-알고리즘-인터뷰.pdf",
+      "pages": 728,
+      "sha256": "07c42c3e5a53b75bd149bb18a4b684edf799088af6a3ee82a32bb68734dc56f2",
+      "allocated": 2
+    },
+    {
+      "name": "ADP-필기-데이터-분석-전문가",
+      "pdf": "contents/ADP-필기-데이터-분석-전문가.pdf",
+      "pages": 1098,
+      "sha256": "4c1a62e8582b4f2df85b18fb69e7088aba096e3dc66f3aa1c663afa637019659",
+      "allocated": 3
+    },
+    {
+      "name": "Deep-Learning-from-Scratch-3",
+      "pdf": "contents/Deep-Learning-from-Scratch-3.pdf",
+      "pages": 552,
+      "sha256": "cb9eba9d8602560d99d3e3ef5a16bc57422877265800a4a3a889252391793356",
+      "allocated": 1
+    },
+    {
+      "name": "Deep-Learning-from-scratch",
+      "pdf": "contents/Deep-Learning-from-scratch.pdf",
+      "pages": 312,
+      "sha256": "650181abfaa1cdd363e638f1491a92fc6618b687465950639b821f732d2af178",
+      "allocated": 1
+    },
+    {
+      "name": "Doing-Data-Science",
+      "pdf": "contents/Doing-Data-Science.pdf",
+      "pages": 396,
+      "sha256": "a2b42ac7c417a6d799aa6809c2c3e8e1370df09cfc8e94b3afa4d17b31eb92be",
+      "allocated": 1
+    },
+    {
+      "name": "LLM을-활용한-실전-AI-애플리케이션-개발",
+      "pdf": "contents/LLM을-활용한-실전-AI-애플리케이션-개발.pdf",
+      "pages": 555,
+      "sha256": "b5bd9bd73130d9d5070641f6609ff117d536a2869a7794601d0b279bd3398c15",
+      "allocated": 2
+    },
+    {
+      "name": "flunt-python",
+      "pdf": "contents/flunt-python.pdf",
+      "pages": 1064,
+      "sha256": "47533cffb442ca0a06714cfe9db23e74ef40363a74f2c7f6a0f1c521fa978750",
+      "allocated": 3
+    },
+    {
+      "name": "빅데이터분석기사-실기-파이썬",
+      "pdf": "contents/빅데이터분석기사-실기-파이썬.pdf",
+      "pages": 294,
+      "sha256": "c3dd44d404e4c128ca583ac4890ecd6bd6a5880bda7a088dfbe63664ffbbb141",
+      "allocated": 1
+    },
+    {
+      "name": "쓰면서-익히는-알고리즘과-자료구조",
+      "pdf": "contents/쓰면서-익히는-알고리즘과-자료구조.pdf",
+      "pages": 388,
+      "sha256": "21c74705b5a01b7216d93156d4a33d6e6f3c4d0cb49b6d5089313f6207b63187",
+      "allocated": 1
+    },
+    {
+      "name": "초보자를-위한-파이썬-200제",
+      "pdf": "contents/초보자를-위한-파이썬-200제.pdf",
+      "pages": 378,
+      "sha256": "474a7556a41120e24997086f6c6a20658a6322db45b042fc2643e50e27cab9bb",
+      "allocated": 1
+    },
+    {
+      "name": "통계와-머신러닝-파이썬-코드북",
+      "pdf": "contents/통계와-머신러닝-파이썬-코드북.pdf",
+      "pages": 422,
+      "sha256": "d69d6ec74644fc4577a1bc829a016a431f58540267f56722ce88b07e8e59ebe8",
+      "allocated": 1
+    },
+    {
+      "name": "파이썬-머신러닝-완벽가이드",
+      "pdf": "contents/파이썬-머신러닝-완벽가이드.pdf",
+      "pages": 648,
+      "sha256": "fe233bb3efa40c9f2bf45c22167da9a2375d8ac2d999a94a29ff5fd0d766b2b0",
+      "allocated": 2
+    },
+    {
+      "name": "파이썬-한권으로-끝내기-ADP-빅분기-실기대비",
+      "pdf": "contents/파이썬-한권으로-끝내기-ADP-빅분기-실기대비.pdf",
+      "pages": 509,
+      "sha256": "111e36d0df13213891234989c76e40f76db4c4199dc1d5976ee388fc4601f963",
+      "allocated": 1
+    }
+  ],
+  "replaced": [],
+  "pages": [
+    {
+      "sid": "F05-001",
+      "book": "95가지-파이썬-알고리즘-인터뷰",
+      "page": 361,
+      "phase": 1,
+      "rank": 0,
+      "ink": 0.27158,
+      "width": 2861,
+      "height": 3731,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-002",
+      "book": "95가지-파이썬-알고리즘-인터뷰",
+      "page": 604,
+      "phase": 1,
+      "rank": 1,
+      "ink": 0.24278,
+      "width": 2861,
+      "height": 3731,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-003",
+      "book": "ADP-필기-데이터-분석-전문가",
+      "page": 702,
+      "phase": 1,
+      "rank": 0,
+      "ink": 0.04982,
+      "width": 2155,
+      "height": 2948,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-004",
+      "book": "ADP-필기-데이터-분석-전문가",
+      "page": 115,
+      "phase": 1,
+      "rank": 1,
+      "ink": 0.05087,
+      "width": 2155,
+      "height": 2948,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-005",
+      "book": "ADP-필기-데이터-분석-전문가",
+      "page": 688,
+      "phase": 1,
+      "rank": 2,
+      "ink": 0.04095,
+      "width": 2155,
+      "height": 2948,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-006",
+      "book": "Deep-Learning-from-Scratch-3",
+      "page": 69,
+      "phase": 1,
+      "rank": 0,
+      "ink": 0.03217,
+      "width": 1242,
+      "height": 1655,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-007",
+      "book": "Deep-Learning-from-scratch",
+      "page": 173,
+      "phase": 1,
+      "rank": 0,
+      "ink": 0.03748,
+      "width": 1241,
+      "height": 1671,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-008",
+      "book": "Doing-Data-Science",
+      "page": 190,
+      "phase": 1,
+      "rank": 0,
+      "ink": 0.04576,
+      "width": 1244,
+      "height": 1656,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-009",
+      "book": "LLM을-활용한-실전-AI-애플리케이션-개발",
+      "page": 325,
+      "phase": 1,
+      "rank": 0,
+      "ink": 0.04479,
+      "width": 2444,
+      "height": 3189,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-010",
+      "book": "LLM을-활용한-실전-AI-애플리케이션-개발",
+      "page": 243,
+      "phase": 1,
+      "rank": 1,
+      "ink": 0.06325,
+      "width": 2444,
+      "height": 3189,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-011",
+      "book": "flunt-python",
+      "page": 161,
+      "phase": 1,
+      "rank": 0,
+      "ink": 0.04964,
+      "width": 1238,
+      "height": 1676,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-012",
+      "book": "flunt-python",
+      "page": 421,
+      "phase": 1,
+      "rank": 1,
+      "ink": 0.04384,
+      "width": 1240,
+      "height": 1674,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-013",
+      "book": "flunt-python",
+      "page": 130,
+      "phase": 1,
+      "rank": 2,
+      "ink": 0.04623,
+      "width": 1238,
+      "height": 1675,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-014",
+      "book": "빅데이터분석기사-실기-파이썬",
+      "page": 252,
+      "phase": 1,
+      "rank": 0,
+      "ink": 0.05752,
+      "width": 2150,
+      "height": 2911,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-015",
+      "book": "쓰면서-익히는-알고리즘과-자료구조",
+      "page": 180,
+      "phase": 1,
+      "rank": 0,
+      "ink": 0.03975,
+      "width": 2456,
+      "height": 3132,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-016",
+      "book": "초보자를-위한-파이썬-200제",
+      "page": 22,
+      "phase": 1,
+      "rank": 0,
+      "ink": 0.04298,
+      "width": 2146,
+      "height": 2694,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-017",
+      "book": "통계와-머신러닝-파이썬-코드북",
+      "page": 55,
+      "phase": 1,
+      "rank": 0,
+      "ink": 0.04451,
+      "width": 1258,
+      "height": 1676,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-018",
+      "book": "파이썬-머신러닝-완벽가이드",
+      "page": 284,
+      "phase": 1,
+      "rank": 0,
+      "ink": 0.0513,
+      "width": 1275,
+      "height": 1713,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-019",
+      "book": "파이썬-머신러닝-완벽가이드",
+      "page": 89,
+      "phase": 1,
+      "rank": 1,
+      "ink": 0.04641,
+      "width": 1276,
+      "height": 1713,
+      "screened_elements": []
+    },
+    {
+      "sid": "F05-020",
+      "book": "파이썬-한권으로-끝내기-ADP-빅분기-실기대비",
+      "page": 32,
+      "phase": 1,
+      "rank": 0,
+      "ink": 0.04395,
+      "width": 2154,
+      "height": 2939,
+      "screened_elements": []
+    }
+  ]
+}

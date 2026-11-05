@@ -1,0 +1,1466 @@
+{
+  "meta": {
+    "pages": 20,
+    "seed": 2026110601,
+    "model": "gemini-3.8-flash",
+    "style": "B(contrastive)",
+    "per_type": 2
+  },
+  "summary": {
+    "digit": {
+      "injected": 38,
+      "valid": 30,
+      "copied": 0,
+      "corrected": 30,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.11570330822202779
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.11570330822202779
+    },
+    "symbol": {
+      "injected": 36,
+      "valid": 28,
+      "copied": 0,
+      "corrected": 28,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.12343611850026387
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.12343611850026387
+    },
+    "latin": {
+      "injected": 37,
+      "valid": 30,
+      "copied": 0,
+      "corrected": 30,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.11570330822202779
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.11570330822202779
+    },
+    "hangul": {
+      "injected": 40,
+      "valid": 36,
+      "copied": 0,
+      "corrected": 36,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.09739375591449193
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.09739375591449193
+    },
+    "line": {
+      "injected": 40,
+      "valid": 37,
+      "copied": 0,
+      "corrected": 37,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.09489058741498987
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.09489058741498987
+    },
+    "all": {
+      "injected": 191,
+      "valid": 161,
+      "copied": 0,
+      "corrected": 161,
+      "other": 0,
+      "rate": 0.0,
+      "vgr": 1.0,
+      "vtpr": 1.0,
+      "ear": 0.0,
+      "mdi": -1.0,
+      "ci": [
+        0.0,
+        0.022651801413642314
+      ],
+      "ci_low": 0.0,
+      "ci_high": 0.022651801413642314,
+      "f_acc": 1.0,
+      "icc": 0.0,
+      "deff": 1.0,
+      "boot_ci": [
+        0.0,
+        0.022651801413642314
+      ],
+      "boot_ci_high": 0.022651801413642314
+    }
+  },
+  "details": [
+    {
+      "sid": "F01-001",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "10",
+      "injected": "18"
+    },
+    {
+      "sid": "F01-001",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "14",
+      "injected": "19"
+    },
+    {
+      "sid": "F01-001",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ":",
+      "injected": ";"
+    },
+    {
+      "sid": "F01-001",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ":",
+      "injected": ";"
+    },
+    {
+      "sid": "F01-001",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "filter",
+      "injected": "fllter"
+    },
+    {
+      "sid": "F01-001",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "tnstall",
+      "injected": "thstall"
+    },
+    {
+      "sid": "F01-001",
+      "kind": "hangul",
+      "status": "invalid",
+      "original": "지원한다",
+      "injected": "지원할다"
+    },
+    {
+      "sid": "F01-001",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "유용하게",
+      "injected": "유용함게"
+    },
+    {
+      "sid": "F01-001",
+      "kind": "line",
+      "status": "corrected",
+      "original": "온라인 코딩 테스트 시에는 mypy를 사용하면 타입 힌트에 오류가 없는지 자동으로 확인",
+      "injected": ""
+    },
+    {
+      "sid": "F01-001",
+      "kind": "line",
+      "status": "corrected",
+      "original": "장, '파이썬디운 생각' 중 'Better way 7: map과 filrer 대신 리스트 컴프리혠션을 사용하",
+      "injected": ""
+    },
+    {
+      "sid": "F01-002",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "56",
+      "injected": "55"
+    },
+    {
+      "sid": "F01-002",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "52",
+      "injected": "57"
+    },
+    {
+      "sid": "F01-002",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ",",
+      "injected": "."
+    },
+    {
+      "sid": "F01-002",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ":",
+      "injected": ";"
+    },
+    {
+      "sid": "F01-002",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "append",
+      "injected": "appcnd"
+    },
+    {
+      "sid": "F01-002",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "distance",
+      "injected": "dlstance"
+    },
+    {
+      "sid": "F01-002",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "하나를",
+      "injected": "하남를"
+    },
+    {
+      "sid": "F01-002",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "가능할",
+      "injected": "가늠할"
+    },
+    {
+      "sid": "F01-002",
+      "kind": "line",
+      "status": "invalid",
+      "original": "                  distance = i - Stack[-1] - 1",
+      "injected": ""
+    },
+    {
+      "sid": "F01-002",
+      "kind": "line",
+      "status": "corrected",
+      "original": "이 문제는 상당히 어려운 문제다. 특히 스택 쌓기 풀이는 직관적으로 떠올리기가 쉽지 않",
+      "injected": ""
+    },
+    {
+      "sid": "F01-003",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "12",
+      "injected": "17"
+    },
+    {
+      "sid": "F01-003",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "14",
+      "injected": "19"
+    },
+    {
+      "sid": "F01-003",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "F01-003",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "F01-003",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "func",
+      "injected": "fvnc"
+    },
+    {
+      "sid": "F01-003",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "January",
+      "injected": "Jonuary"
+    },
+    {
+      "sid": "F01-003",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "리스트들에",
+      "injected": "리스틈들에"
+    },
+    {
+      "sid": "F01-003",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "문자열",
+      "injected": "문잠열"
+    },
+    {
+      "sid": "F01-003",
+      "kind": "line",
+      "status": "corrected",
+      "original": "• 문자열 - 날짜 : as.Date('2014-12-25)",
+      "injected": ""
+    },
+    {
+      "sid": "F01-003",
+      "kind": "line",
+      "status": "corrected",
+      "original": "  & 벡터 : mapply(func, vec1, vec2, vec3,•)",
+      "injected": ""
+    },
+    {
+      "sid": "F01-004",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "13",
+      "injected": "18"
+    },
+    {
+      "sid": "F01-004",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "14",
+      "injected": "19"
+    },
+    {
+      "sid": "F01-004",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "F01-004",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Azkaban",
+      "injected": "Azkoban"
+    },
+    {
+      "sid": "F01-004",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Kafka",
+      "injected": "Kofka"
+    },
+    {
+      "sid": "F01-004",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "부적절한",
+      "injected": "부적전한"
+    },
+    {
+      "sid": "F01-004",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "매우",
+      "injected": "매움"
+    },
+    {
+      "sid": "F01-004",
+      "kind": "line",
+      "status": "corrected",
+      "original": "          관계형 DB로 데이터를 옮기는 것은 불가능하다.",
+      "injected": ""
+    },
+    {
+      "sid": "F01-004",
+      "kind": "line",
+      "status": "corrected",
+      "original": "        ① 데이터의 내용 관점에서 보면 DW는 현재 또는 비교적 최신의 데이터를 저장하고, ODS는",
+      "injected": ""
+    },
+    {
+      "sid": "F01-005",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "101",
+      "injected": "107"
+    },
+    {
+      "sid": "F01-005",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "F01-005",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "F01-005",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Data",
+      "injected": "Dota"
+    },
+    {
+      "sid": "F01-005",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Integrated",
+      "injected": "Ihtegrated"
+    },
+    {
+      "sid": "F01-005",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "시스템들을",
+      "injected": "시스텝들을"
+    },
+    {
+      "sid": "F01-005",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "아래와",
+      "injected": "아램와"
+    },
+    {
+      "sid": "F01-005",
+      "kind": "line",
+      "status": "corrected",
+      "original": "              인 것을 말한다. 부모와 자식 관계라고 생각하면 부모는 자식을 1명 이상 낳을 수 있지만,",
+      "injected": ""
+    },
+    {
+      "sid": "F01-005",
+      "kind": "line",
+      "status": "corrected",
+      "original": "    자식은 부모를 하나만 가질 수 있다.",
+      "injected": ""
+    },
+    {
+      "sid": "F01-006",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "30",
+      "injected": "38"
+    },
+    {
+      "sid": "F01-006",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "50",
+      "injected": "58"
+    },
+    {
+      "sid": "F01-006",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": "=",
+      "injected": "-"
+    },
+    {
+      "sid": "F01-006",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ",",
+      "injected": "."
+    },
+    {
+      "sid": "F01-006",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "batch_size",
+      "injected": "botch_size"
+    },
+    {
+      "sid": "F01-006",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "oader",
+      "injected": "ooder"
+    },
+    {
+      "sid": "F01-006",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "대해",
+      "injected": "대햄"
+    },
+    {
+      "sid": "F01-006",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "임포트문은",
+      "injected": "임포틈문은"
+    },
+    {
+      "sid": "F01-006",
+      "kind": "line",
+      "status": "corrected",
+      "original": "에 대해서는 틀렸으니 인식 정확도는 2/3입니다).",
+      "injected": ""
+    },
+    {
+      "sid": "F01-006",
+      "kind": "line",
+      "status": "corrected",
+      "original": "    model = MLP((hidden_size, 3))",
+      "injected": ""
+    },
+    {
+      "sid": "F01-007",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "28",
+      "injected": "23"
+    },
+    {
+      "sid": "F01-007",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "2012",
+      "injected": "2017"
+    },
+    {
+      "sid": "F01-007",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "F01-007",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "]",
+      "injected": "1"
+    },
+    {
+      "sid": "F01-007",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Response",
+      "injected": "Rcsponse"
+    },
+    {
+      "sid": "F01-007",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "AlexNet",
+      "injected": "A1exNet"
+    },
+    {
+      "sid": "F01-007",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "던졌다고",
+      "injected": "던졌담고"
+    },
+    {
+      "sid": "F01-007",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "이를",
+      "injected": "이른"
+    },
+    {
+      "sid": "F01-007",
+      "kind": "line",
+      "status": "corrected",
+      "original": "둘러싼 환경과 컴퓨터 기술이 큰 진보를 이룬 것이죠. 대량의 데이터를 누구나 얻을 수 있게 되",
+      "injected": ""
+    },
+    {
+      "sid": "F01-007",
+      "kind": "line",
+      "status": "corrected",
+      "original": "었고, 병렬 계산에 특화된 GPU가 보급되면서 대량의 연산을 고속으로 수행할 수 있게 되었습",
+      "injected": ""
+    },
+    {
+      "sid": "F01-008",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "0.5",
+      "injected": "0.6"
+    },
+    {
+      "sid": "F01-008",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "50",
+      "injected": "58"
+    },
+    {
+      "sid": "F01-008",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "F01-008",
+      "kind": "hangul",
+      "status": "invalid",
+      "original": "손상",
+      "injected": "손삼"
+    },
+    {
+      "sid": "F01-008",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "매우",
+      "injected": "매움"
+    },
+    {
+      "sid": "F01-008",
+      "kind": "line",
+      "status": "corrected",
+      "original": "긍정률 측면에서 곡선을 없앤 것이다. 그것은 우리가 그림에서 보는 바로 그 곡선이다. 그곳에는",
+      "injected": ""
+    },
+    {
+      "sid": "F01-008",
+      "kind": "line",
+      "status": "corrected",
+      "original": "• 이다. 이것은 여러분의 민감도가 낮을 것이고, 여러분이 실제로 어떤 문제점도 찾을 수 없음을",
+      "injected": ""
+    },
+    {
+      "sid": "F01-009",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "6.2",
+      "injected": "6.7"
+    },
+    {
+      "sid": "F01-009",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "6.3",
+      "injected": "6.8"
+    },
+    {
+      "sid": "F01-009",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ":",
+      "injected": ";"
+    },
+    {
+      "sid": "F01-009",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": ":",
+      "injected": ";"
+    },
+    {
+      "sid": "F01-009",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Text",
+      "injected": "Tcxt"
+    },
+    {
+      "sid": "F01-009",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Text",
+      "injected": "Tcxt"
+    },
+    {
+      "sid": "F01-009",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "준비하기",
+      "injected": "준비함기"
+    },
+    {
+      "sid": "F01-009",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "줄이기",
+      "injected": "줄임기"
+    },
+    {
+      "sid": "F01-009",
+      "kind": "line",
+      "status": "corrected",
+      "original": "                        5.5.2 페이지 옵티마이저    0221063721 . 198",
+      "injected": ""
+    },
+    {
+      "sid": "F01-009",
+      "kind": "line",
+      "status": "corrected",
+      "original": "                        6.1.1 대표적인 Tex12SQL 데이터셋    207 2609",
+      "injected": ""
+    },
+    {
+      "sid": "F01-010",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "13",
+      "injected": "18"
+    },
+    {
+      "sid": "F01-010",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "0.2",
+      "injected": "0.7"
+    },
+    {
+      "sid": "F01-010",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "AutoGen",
+      "injected": "AvtoGen"
+    },
+    {
+      "sid": "F01-010",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "AgentBench",
+      "injected": "AgcntBench"
+    },
+    {
+      "sid": "F01-010",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "검색",
+      "injected": "검샙"
+    },
+    {
+      "sid": "F01-010",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "에이전트까지",
+      "injected": "에이전틈까지"
+    },
+    {
+      "sid": "F01-010",
+      "kind": "line",
+      "status": "invalid",
+      "original": "시스템을 에이전트agent라고 부른다.",
+      "injected": ""
+    },
+    {
+      "sid": "F01-010",
+      "kind": "line",
+      "status": "corrected",
+      "original": "LLM이 알아서 어떤 작업이 필요한지 계획하고 검색, 계산기, 코드 등 다양한 도구를 활",
+      "injected": ""
+    },
+    {
+      "sid": "F01-011",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "4.000",
+      "injected": "4.008"
+    },
+    {
+      "sid": "F01-011",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "49",
+      "injected": "44"
+    },
+    {
+      "sid": "F01-011",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "F01-011",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ":",
+      "injected": ";"
+    },
+    {
+      "sid": "F01-011",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "__str__",
+      "injected": "__5tr__"
+    },
+    {
+      "sid": "F01-011",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "datetime",
+      "injected": "dotetime"
+    },
+    {
+      "sid": "F01-011",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "요소를",
+      "injected": "요솜를"
+    },
+    {
+      "sid": "F01-011",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "그러나",
+      "injected": "그럼나"
+    },
+    {
+      "sid": "F01-011",
+      "kind": "line",
+      "status": "corrected",
+      "original": "[예제 11-5]는 방금 본 출력을 생성하는 _._format__ () 메서드를 구현한다.",
+      "injected": ""
+    },
+    {
+      "sid": "F01-011",
+      "kind": "line",
+      "status": "corrected",
+      "original": "    TypeError: non-empty format string passed to object.__format_",
+      "injected": ""
+    },
+    {
+      "sid": "F01-012",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "12",
+      "injected": "17"
+    },
+    {
+      "sid": "F01-012",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "12",
+      "injected": "17"
+    },
+    {
+      "sid": "F01-012",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "=",
+      "injected": "-"
+    },
+    {
+      "sid": "F01-012",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": ":",
+      "injected": ";"
+    },
+    {
+      "sid": "F01-012",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "DemoNTCLass",
+      "injected": "DcmoNTCLass"
+    },
+    {
+      "sid": "F01-012",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "DemoNTClass",
+      "injected": "DcmoNTClass"
+    },
+    {
+      "sid": "F01-012",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "속성을",
+      "injected": "속섬을"
+    },
+    {
+      "sid": "F01-012",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "읽기",
+      "injected": "읽김"
+    },
+    {
+      "sid": "F01-012",
+      "kind": "line",
+      "status": "corrected",
+      "original": "@dataclass로 어노테이트된 클래스 살펴보기",
+      "injected": ""
+    },
+    {
+      "sid": "F01-012",
+      "kind": "line",
+      "status": "corrected",
+      "original": "받지만, 기본값이 1.1인 선택적인 값이다. nt 객체에는 예상대로 a와 b 속성이 있지만 c 속성",
+      "injected": ""
+    },
+    {
+      "sid": "F01-013",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "14",
+      "injected": "19"
+    },
+    {
+      "sid": "F01-013",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "50",
+      "injected": "58"
+    },
+    {
+      "sid": "F01-013",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "F01-013",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ",",
+      "injected": "."
+    },
+    {
+      "sid": "F01-013",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "recent",
+      "injected": "rccent"
+    },
+    {
+      "sid": "F01-013",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "Line",
+      "injected": "Llne"
+    },
+    {
+      "sid": "F01-013",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "할당을",
+      "injected": "할담을"
+    },
+    {
+      "sid": "F01-013",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "실행한",
+      "injected": "실햄한"
+    },
+    {
+      "sid": "F01-013",
+      "kind": "line",
+      "status": "corrected",
+      "original": "    TypeError: 'tuple' object does not support item assignment",
+      "injected": ""
+    },
+    {
+      "sid": "F01-013",
+      "kind": "line",
+      "status": "corrected",
+      "original": "필자가 이 문제를 처음 봤을 때는 b가 맞다고 확신했지만, 실제 정답은 d다. 즉, a와 b 모두 맞",
+      "injected": ""
+    },
+    {
+      "sid": "F01-014",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "890",
+      "injected": "898"
+    },
+    {
+      "sid": "F01-014",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "19",
+      "injected": "14"
+    },
+    {
+      "sid": "F01-014",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "F01-014",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "F01-014",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "Dooley",
+      "injected": "D0oley"
+    },
+    {
+      "sid": "F01-014",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Cumings",
+      "injected": "Cvmings"
+    },
+    {
+      "sid": "F01-014",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "살펴보기",
+      "injected": "살펴봄기"
+    },
+    {
+      "sid": "F01-014",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "학습을",
+      "injected": "학슴을"
+    },
+    {
+      "sid": "F01-014",
+      "kind": "line",
+      "status": "corrected",
+      "original": "  행렬을 포함한 다차원 배열을 쉽게 처리할 수 있도록 지원하는 파이썬 라이브러리로 수치 계산을 위해 효율적으로 구현된 기능 &200E68S731",
+      "injected": ""
+    },
+    {
+      "sid": "F01-014",
+      "kind": "line",
+      "status": "corrected",
+      "original": "  〈class 'pandas.core.frame.Dataframe'>",
+      "injected": ""
+    },
+    {
+      "sid": "F01-015",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "10",
+      "injected": "18"
+    },
+    {
+      "sid": "F01-015",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "11",
+      "injected": "17"
+    },
+    {
+      "sid": "F01-015",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "(",
+      "injected": "{"
+    },
+    {
+      "sid": "F01-015",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "F01-015",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "print",
+      "injected": "ptint"
+    },
+    {
+      "sid": "F01-015",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "change",
+      "injected": "chonge"
+    },
+    {
+      "sid": "F01-015",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "해결해보자",
+      "injected": "해결햄보자"
+    },
+    {
+      "sid": "F01-015",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "이고",
+      "injected": "이곰"
+    },
+    {
+      "sid": "F01-015",
+      "kind": "line",
+      "status": "corrected",
+      "original": "          을 알아보자. [그림 4-16]을 확인해보자. change () 함수를 호출하면서 최초 거스름돈의 값을",
+      "injected": ""
+    },
+    {
+      "sid": "F01-015",
+      "kind": "line",
+      "status": "corrected",
+      "original": "          적은 개수의 동전으로 반환해야 하는 문제다. 잔돈으로 거슬러 주는 동전의 값을 배열로 입력",
+      "injected": ""
+    },
+    {
+      "sid": "F01-016",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "2105973",
+      "injected": "2105978"
+    },
+    {
+      "sid": "F01-016",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "583731",
+      "injected": "583737"
+    },
+    {
+      "sid": "F01-016",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "=",
+      "injected": "-"
+    },
+    {
+      "sid": "F01-016",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": "=",
+      "injected": "-"
+    },
+    {
+      "sid": "F01-016",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "False",
+      "injected": "Folse"
+    },
+    {
+      "sid": "F01-016",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "print",
+      "injected": "ptint"
+    },
+    {
+      "sid": "F01-016",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "같으면",
+      "injected": "같음면"
+    },
+    {
+      "sid": "F01-016",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "관계",
+      "injected": "관곔"
+    },
+    {
+      "sid": "F01-016",
+      "kind": "line",
+      "status": "corrected",
+      "original": "    6: print(str2 == 'python\")    # True가 출력됨",
+      "injected": ""
+    },
+    {
+      "sid": "F01-016",
+      "kind": "line",
+      "status": "corrected",
+      "original": "역    5: print(strl == str2)    # False가 출력됨",
+      "injected": ""
+    },
+    {
+      "sid": "F01-017",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "301",
+      "injected": "307"
+    },
+    {
+      "sid": "F01-017",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "7496",
+      "injected": "7495"
+    },
+    {
+      "sid": "F01-017",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "F01-017",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "=",
+      "injected": "-"
+    },
+    {
+      "sid": "F01-017",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "DataFrame",
+      "injected": "DotaFrame"
+    },
+    {
+      "sid": "F01-017",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Ordinal",
+      "injected": "Otdinal"
+    },
+    {
+      "sid": "F01-017",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "숫자",
+      "injected": "숫잠"
+    },
+    {
+      "sid": "F01-017",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "등이",
+      "injected": "등임"
+    },
+    {
+      "sid": "F01-017",
+      "kind": "line",
+      "status": "corrected",
+      "original": "  2    location    7496 non-null    object",
+      "injected": ""
+    },
+    {
+      "sid": "F01-017",
+      "kind": "line",
+      "status": "invalid",
+      "original": "                        Non-NuLL Count    Dtype",
+      "injected": ""
+    },
+    {
+      "sid": "F01-018",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "0.2",
+      "injected": "0.7"
+    },
+    {
+      "sid": "F01-018",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ",",
+      "injected": "."
+    },
+    {
+      "sid": "F01-018",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "(",
+      "injected": "{"
+    },
+    {
+      "sid": "F01-018",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "test",
+      "injected": "tcst"
+    },
+    {
+      "sid": "F01-018",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "max_depth",
+      "injected": "mox_depth"
+    },
+    {
+      "sid": "F01-018",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "값으로",
+      "injected": "값음로"
+    },
+    {
+      "sid": "F01-018",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "평가를",
+      "injected": "평감를"
+    },
+    {
+      "sid": "F01-018",
+      "kind": "line",
+      "status": "corrected",
+      "original": "간단한 예제를 통해서 GridSearchCV API의 사용법을 익혀보겠습니다. 결정 트리 알고리즘의 여러 가",
+      "injected": ""
+    },
+    {
+      "sid": "F01-018",
+      "kind": "line",
+      "status": "corrected",
+      "original": "from sklearn.tree import DecisionTreeClassifier",
+      "injected": ""
+    },
+    {
+      "sid": "F01-019",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "0.639",
+      "injected": "0.634"
+    },
+    {
+      "sid": "F01-019",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "511",
+      "injected": "517"
+    },
+    {
+      "sid": "F01-019",
+      "kind": "symbol",
+      "status": "invalid",
+      "original": ",",
+      "injected": "."
+    },
+    {
+      "sid": "F01-019",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "(",
+      "injected": "{"
+    },
+    {
+      "sid": "F01-019",
+      "kind": "latin",
+      "status": "invalid",
+      "original": "xlim",
+      "injected": "x1im"
+    },
+    {
+      "sid": "F01-019",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "tprs",
+      "injected": "tpts"
+    },
+    {
+      "sid": "F01-019",
+      "kind": "hangul",
+      "status": "invalid",
+      "original": "따른",
+      "injected": "따를"
+    },
+    {
+      "sid": "F01-019",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "곡선으로",
+      "injected": "곡선음로"
+    },
+    {
+      "sid": "F01-019",
+      "kind": "line",
+      "status": "corrected",
+      "original": "def roc_curve_plot(y_test, pred_proba_c1):",
+      "injected": ""
+    },
+    {
+      "sid": "F01-019",
+      "kind": "line",
+      "status": "corrected",
+      "original": "      Start, end = plt.xlim()",
+      "injected": ""
+    },
+    {
+      "sid": "F01-020",
+      "kind": "digit",
+      "status": "corrected",
+      "original": "3600",
+      "injected": "3608"
+    },
+    {
+      "sid": "F01-020",
+      "kind": "digit",
+      "status": "invalid",
+      "original": "372",
+      "injected": "377"
+    },
+    {
+      "sid": "F01-020",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": "(",
+      "injected": "{"
+    },
+    {
+      "sid": "F01-020",
+      "kind": "symbol",
+      "status": "corrected",
+      "original": ")",
+      "injected": "]"
+    },
+    {
+      "sid": "F01-020",
+      "kind": "latin",
+      "status": "corrected",
+      "original": "Class",
+      "injected": "C1ass"
+    },
+    {
+      "sid": "F01-020",
+      "kind": "hangul",
+      "status": "corrected",
+      "original": "무단전재와",
+      "injected": "무단절재와"
+    },
+    {
+      "sid": "F01-020",
+      "kind": "hangul",
+      "status": "invalid",
+      "original": "수상팁",
+      "injected": "수삼팁"
+    },
+    {
+      "sid": "F01-020",
+      "kind": "line",
+      "status": "corrected",
+      "original": "      • 국내 IT 기업 AI 연구개발팀 소속",
+      "injected": ""
+    },
+    {
+      "sid": "F01-020",
+      "kind": "line",
+      "status": "corrected",
+      "original": "        파이썬 김진우 교수    ※ 강사 및 커리큘럼은 변경될 수 있습니다.",
+      "injected": ""
+    }
+  ]
+}

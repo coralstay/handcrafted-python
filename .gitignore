@@ -13,6 +13,8 @@ audit_report.txt
 *.egg-info/
 /sample/pages/
 /sample/round*/pages/
+/sample/pro_round*/pages/
+/sample/flash_round*/pages/
 /sample/.screen/
 .env
 .env.*
