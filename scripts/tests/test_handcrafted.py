@@ -125,10 +125,10 @@ class ProjectCase(unittest.TestCase):
 class NamingAndPathsTest(ProjectCase):
     def test_item_filename_format(self) -> None:
         fname = self.layout.make_item_filename("머신러닝", 38, 12)
-        self.assertEqual(fname, "머신러닝_038_12.py")
-        parsed = self.layout.parse_item_filename("머신러닝_038_12.py")
-        self.assertIsNotNone(parsed)
-        self.assertEqual(parsed, ("머신러닝", 38, 12))
+        self.assertEqual(fname, "머신러닝_038_12.txt")
+        self.assertEqual(self.layout.make_item_filename("머신러닝", 38, 12, ext=".py"), "머신러닝_038_12.py")
+        self.assertEqual(self.layout.parse_item_filename("머신러닝_038_12.txt"), ("머신러닝", 38, 12))
+        self.assertEqual(self.layout.parse_item_filename("머신러닝_038_12.py"), ("머신러닝", 38, 12))
 
     def test_single_item_auto_page_line(self) -> None:
         item_data = textwrap.dedent("""
@@ -363,7 +363,7 @@ class NewContentAndEntryScriptsTest(ProjectCase):
         data_f, script_f = create_item(self.layout, PurePosixPath("새책"), 38, 12, item_title="새 예제")
         self.assertTrue(data_f.is_file())
         self.assertTrue(script_f.is_file())
-        self.assertEqual(data_f.name, "새책_038_12.py")
+        self.assertEqual(data_f.name, "새책_038_12.txt")
         self.assertEqual(script_f.name, "새책_038_12.py")
         self.assertIn("038_12.py", script_f.read_text(encoding="utf-8"))
 
@@ -378,7 +378,8 @@ class NewContentAndEntryScriptsTest(ProjectCase):
             item_title="의사결정나무 ctree 파이썬 변환",
             r_code=r_snippet,
         )
-        self.assertIn('"r_code":', data_f.read_text(encoding="utf-8"))
+        self.assertEqual(data_f.suffix, ".txt")
+        self.assertIn("=== R_CODE ===", data_f.read_text(encoding="utf-8"))
         code, out = self.cli("validate", BOOK, "--run")
         self.assertEqual(code, 0, out)
         self.generate(force=True)
@@ -492,6 +493,28 @@ class OcrEngineTest(ProjectCase):
         self.assertIn("## Page 38", exported)
         self.assertIn("verified_vlm_keyword", exported)
         self.assertNotIn("quarantined_keyword", exported)
+
+        # 신규 .ocr.txt 및 Stage 1-B .vlm.txt 우선순위 + === HEADER === 무손실 .txt IR 왕복 검증
+        (ocr_dir / "page_0040.ocr.txt").write_text("p40 raw_ocr\n", encoding="utf-8")
+        (ocr_dir / "page_0040.vlm.txt").write_text("p40 verified_vlm_plain\n", encoding="utf-8")
+        self.assertEqual(len(ingest.search_ocr(self.layout, BOOK, "verified_vlm_plain")), 1)
+        self.assertEqual(len(ingest.search_ocr(self.layout, BOOK, "raw_ocr")), 0)
+
+        from handcrafted.loader import format_items_txt, parse_items_txt
+
+        raw_ir = {
+            "section_dir": "01_기초",
+            "section_title": "1장. 기초",
+            "num": "01",
+            "title": "충돌방지",
+            "concept": "설명\n=== TARGET_CODE ===\n=== CONCEPT ===\n위험줄",
+            "target_code": "x = 1\n",
+            "tables": ["| a | b |\n|---|---|\n| 1 | 2 |"],
+            "advice": [{"author": "A", "quote": "Q", "source": "S", "url": "https://example.com"}],
+        }
+        dumped = format_items_txt([raw_ir], header_comment="IR roundtrip test")
+        parsed_back = parse_items_txt(dumped)
+        self.assertEqual(parsed_back, [raw_ir])
 
 
 class SampleStatsTest(unittest.TestCase):
@@ -782,7 +805,6 @@ class BenchmarkScoringTest(unittest.TestCase):
 
         from handcrafted import cli, copyrisk
         from handcrafted.atomic import (
-            EXIT_OK,
             EXIT_PRECONDITION,
             atomic_write_json,
             atomic_write_text,
@@ -825,17 +847,23 @@ class BenchmarkScoringTest(unittest.TestCase):
         )
         self.assertIsNone(win_fail["winner"])
 
-        # Round 0 draw & prepare idempotency via unified CLI (`hc sample`)
-        self.assertEqual(cli.main(["sample", "copyrisk", "draw", "--n", "20"]), EXIT_OK)
-        self.assertEqual(cli.main(["sample", "copyrisk", "prepare", "--per-type", "2"]), EXIT_OK)
-
-        # Precondition failure (Exit Code 2) when GEMINI_API_KEY is missing
-        with (
-            patch.dict(os.environ, {}, clear=True),
-            patch("handcrafted.vlm._load_dotenv", lambda: None),
-        ):
-            rc = cli.main(["sample", "copyrisk", "run", "--provider", "gemini"])
-            self.assertEqual(rc, EXIT_PRECONDITION)
+        # 구형 `hc sample copyrisk draw|prepare|run` 은 *.py.legacy 로 비활성화되었으므로,
+        # 신규 2단 분리 실험기(`hc sample run|score`)의 사전조건 실패(Exit Code 2) 의미론을 검증한다.
+        with tempfile.TemporaryDirectory() as tmp:
+            root_args = ["--root", tmp]
+            (Path(tmp) / "contents").mkdir()
+            (Path(tmp) / "content_data").mkdir()
+            (Path(tmp) / "practice").mkdir()
+            # 표본 매니페스트 누락
+            self.assertEqual(cli.main([*root_args, "sample", "run", "--rounds", "flash_round1"]), EXIT_PRECONDITION)
+            self.assertEqual(cli.main([*root_args, "sample", "score", "--rounds", "flash_round1"]), EXIT_PRECONDITION)
+            # GEMINI_API_KEY 누락
+            with (
+                patch.dict(os.environ, {}, clear=True),
+                patch("handcrafted.vlm._load_dotenv", lambda: None),
+            ):
+                rc = cli.main([*root_args, "sample", "run", "--provider", "gemini"])
+                self.assertEqual(rc, EXIT_PRECONDITION)
 
     def test_cvpr_sota_methodology_v2_suite(self) -> None:
         from handcrafted import benchmark, copyrisk, newbook, stats, structurer, verify_rules, vlm_prompts

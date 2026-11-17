@@ -339,10 +339,10 @@ def _extract_r_if_present(file_path: Path) -> str:
 
 
 def _find_page_r_code(layout: Layout, book_name: str, page: int) -> str:
-    """도서의 .ocr 디렉토리 또는 sample 디렉토리에서 해당 페이지의 R 코드를 탐색한다."""
+    """도서의 .ocr 디렉토리(md > vlm.txt > ocr.txt > txt) 또는 sample 디렉토리에서 해당 페이지의 R 코드를 탐색한다."""
     ocr_dir = layout.contents / book_name / ".ocr" / book_name
-    for extension in ("md", "txt"):
-        candidate_file = ocr_dir / f"page_{page:04d}.{extension}"
+    for suffix in ("md", "vlm.txt", "ocr.txt", "txt"):
+        candidate_file = ocr_dir / f"page_{page:04d}.{suffix}"
         extracted_r = _extract_r_if_present(candidate_file)
         if extracted_r:
             return extracted_r
@@ -429,55 +429,94 @@ def create_item(
     item_title: str | None = None,
     r_code: str | None = None,
 ) -> tuple[Path, Path]:
-    """content_data/<도서명>/<도서명>_<PPP>_<LL>.py 및 scripts/<도서명>/<도서명>_<PPP>_<LL>.py 를 생성한다.
+    """content_data/<도서명>/<도서명>_<PPP>_<LL>.txt(IR) 및 scripts/<도서명>/<도서명>_<PPP>_<LL>.py 를 생성한다.
 
     해당 페이지에 R 코드가 존재하거나 r_code가 전달된 경우, 원서 R 코드(r_code)와
-    이를 파이썬으로 해석한 목표 코드(target_code)를 함께 담은 실습 템플릿을 생성한다.
+    이를 파이썬으로 해석한 목표 코드(target_code)를 함께 담은 실습 IR을 생성한다.
     """
+    from handcrafted.loader import format_items_txt
+
     book_name = rel.name
     data_dir, _ = create_book(layout, rel)
     scripts_dir = layout.scripts / book_name
     scripts_dir.mkdir(parents=True, exist_ok=True)
 
-    item_filename = layout.make_item_filename(book_name, page, line)
-    data_file = data_dir / item_filename
-    script_file = scripts_dir / item_filename
+    item_txt_name = layout.make_item_filename(book_name, page, line, ext=".txt")
+    item_py_name = layout.make_item_filename(book_name, page, line, ext=".py")
+    data_file = data_dir / item_txt_name
+    legacy_py_data = data_dir / item_py_name
+    script_file = scripts_dir / item_py_name
 
     book_title = book_name.replace("-", " ")
     formatted_item_title = item_title or f"{book_title} p.{page} L{line} 예제"
 
-    if not data_file.exists():
+    if not data_file.exists() and not legacy_py_data.exists():
         detected_r_code = r_code if r_code is not None else _find_page_r_code(layout, book_name, page)
         if detected_r_code.strip():
             translation = translate_r_to_python(detected_r_code)
-            data_content = R_ITEM_TEMPLATE.format(
-                title=book_title,
-                page=page,
-                line=line,
-                section_dir=section_dir,
-                section_title=section_title,
-                num=num,
-                item_title=formatted_item_title,
-                r_code=detected_r_code.strip() + "\n",
-                target_code=translation.target_code,
-                expected_output=translation.expected_output,
-                test_code=translation.test_code,
-            )
+            item_dict: dict[str, object] = {
+                "section_dir": section_dir,
+                "section_title": section_title,
+                "num": num,
+                "title": formatted_item_title,
+                "page": f"p.{page}",
+                "line": str(line),
+                "concept": (
+                    f"- **핵심 개념**: p.{page} L{line}에 수록된 원서 R 코드의 통계·머신러닝 동작 원리를 이해합니다.\n"
+                    "- **파이썬 변환 포인트**: 원서의 R 코드(`<-` 대입, 포뮬러 `y ~ x`, 모델링 함수)를 파이썬으로 동일하게 해석·구현하여 직접 타이핑합니다."
+                ),
+                "r_code": detected_r_code.strip() + "\n",
+                "target_code": translation.target_code,
+                "expected_output": translation.expected_output,
+                "test_code": translation.test_code,
+                "steps": [
+                    "Step 1: README.md의 '원서 원본 코드(R)'와 '따라 칠 파이썬 변환 목표 코드'를 나란히 비교합니다.",
+                    "Step 2: R의 데이터 처리 및 모델링 절차를 파이썬 함수로 직접 타이핑하여 구현합니다.",
+                ],
+                "advice": [
+                    {
+                        "author": "Wes McKinney (pandas 창시자)",
+                        "quote": '"Data preparation and statistical modeling in Python should be as expressive and concise as R, while leveraging Python\'s general-purpose ecosystem."',
+                        "source": "Python for Data Analysis (O'Reilly)",
+                        "url": "https://wesmckinney.com/book/",
+                    },
+                ],
+            }
+            header = f"《{book_title}》 p.{page} L{line} 실습 예제 중간결과물 (원서 R 코드 -> 파이썬 변환 실습)"
         else:
-            data_content = ITEM_TEMPLATE.format(
-                title=book_title,
-                page=page,
-                line=line,
-                section_dir=section_dir,
-                section_title=section_title,
-                num=num,
-                item_title=formatted_item_title,
-            )
-        data_file.write_text(data_content, encoding="utf-8")
+            item_dict = {
+                "section_dir": section_dir,
+                "section_title": section_title,
+                "num": num,
+                "title": formatted_item_title,
+                "page": f"p.{page}",
+                "line": str(line),
+                "concept": (
+                    f"- **핵심 개념**: p.{page} L{line}의 개념과 동작 원리를 요약합니다.\n"
+                    "- **설계 의도**: 구현 시 고려할 시간/공간 복잡도 및 핵심 자료구조를 설명합니다."
+                ),
+                "target_code": 'def solve() -> int:\n    return 42\n\n\nif __name__ == "__main__":\n    print(solve())\n',
+                "expected_output": "42",
+                "test_code": "def test_solve():\n    mod = load_main()\n    assert mod.solve() == 42\n",
+                "steps": [
+                    "Step 1: 입력과 반환 형태를 정의합니다.",
+                    "Step 2: 핵심 알고리즘을 구현합니다.",
+                ],
+                "advice": [
+                    {
+                        "author": "Tim Peters (CPython 코어 개발자 · Zen of Python 저자)",
+                        "quote": '"Simple is better than complex. Readability counts." — 단순함이 복잡함보다 낫고, 가독성은 언제나 중요합니다.',
+                        "source": "PEP 20 — The Zen of Python",
+                        "url": "https://peps.python.org/pep-0020/",
+                    },
+                ],
+            }
+            header = f"《{book_title}》 p.{page} L{line} 실습 예제 중간결과물 (IR)"
+        data_file.write_text(format_items_txt([item_dict], header_comment=header), encoding="utf-8")
 
     if not script_file.exists():
         script_code = render_item_generator_script(book_name, page, line)
         script_file.write_text(script_code, encoding="utf-8")
         script_file.chmod(script_file.stat().st_mode | 0o111)
 
-    return data_file, script_file
+    return (data_file if data_file.exists() else legacy_py_data), script_file

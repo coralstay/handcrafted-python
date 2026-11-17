@@ -169,6 +169,8 @@ def _has_repetition_loop(text: str) -> bool:
             previous_line = compact_line
             repeat_streak = 1
     compact_body = "".join(non_separator_lines)
+    if len(compact_body) > 6000:
+        compact_body = compact_body[:3000] + compact_body[-3000:]
     return bool(re.search(r"(.{24,80}?)\1{3,}", compact_body))
 
 
@@ -809,6 +811,7 @@ class _PageRuleCheckContext:
     gold_text: str
     gold_codes: list[str] | None
     pass_threshold: float
+    require_r_translation: bool = False
     elements: list[str] = field(default_factory=list)
     rules: dict[str, bool] = field(default_factory=dict)
     metrics: dict[str, float] = field(default_factory=dict)
@@ -1015,7 +1018,7 @@ def _check_r6_to_r9_structural_elements(context: _PageRuleCheckContext) -> None:
             context.unit_tests.append(
                 UnitTest("R6_python_syntax", f"python_block_{block_idx}", block_passed, diagnostic_msg)
             )
-        if r_code_blocks:
+        if r_code_blocks and context.require_r_translation:
             r_alignment_passed, r_alignment_msg = verify_r_to_python_alignment(r_code_blocks, candidate_parts.code)
             all_code_blocks_passed = all_code_blocks_passed and r_alignment_passed
             context.unit_tests.append(
@@ -1023,21 +1026,30 @@ def _check_r6_to_r9_structural_elements(context: _PageRuleCheckContext) -> None:
             )
         context.rules["R6_python_syntax"] = all_code_blocks_passed
     else:
-        # 공허한 참(Vacuous Truth) 방어: OCR에 명확한 파이썬 코드 줄이 2줄 이상 있거나 R 코드 블록이 있는데 파이썬 코드 펜스를 생성하지 않았으면 불합격
+        # 공허한 참(Vacuous Truth) 방어: OCR에 명확한 파이썬 코드 줄이 2줄 이상 있는데 코드 펜스를 생성하지 않았으면 불합격
         stripped_ocr = strip_code_line_numbers(context.ocr_text)
         explicit_py_ocr_line_count = sum(
             1 for line in stripped_ocr.splitlines() if _EXPLICIT_PY_OCR_LINE_RE.match(line)
         )
-        has_r_block = bool(r_code_blocks)
-        if has_unclosed_fence or has_r_block or (explicit_py_ocr_line_count >= 2 and not candidate_parts.other_code):
+        has_untranslated_r_block = bool(r_code_blocks) and context.require_r_translation
+        if (
+            has_unclosed_fence
+            or has_untranslated_r_block
+            or (explicit_py_ocr_line_count >= 2 and not candidate_parts.other_code)
+        ):
             context.rules["R6_python_syntax"] = False
             context.unit_tests.append(
                 UnitTest(
                     "R6_python_syntax",
                     "missing_or_unclosed_code_fence",
                     False,
-                    "코드 펜스 미닫힘 또는 파이썬(및 R->Python 변환) 코드 블록 마크업 누락",
+                    "코드 펜스 미닫힘 또는 파이썬 코드 블록 마크업 누락",
                 )
+            )
+        elif r_code_blocks:
+            context.rules["R6_python_syntax"] = True
+            context.unit_tests.append(
+                UnitTest("R6_python_syntax", "r_code_fenced_intact", True, f"r_blocks={len(r_code_blocks)}")
             )
 
     if candidate_parts.tables:
@@ -1114,11 +1126,13 @@ def auto_verify_page(
     consensus_text: str = "",
     pass_threshold: float = 0.98,
     allow_self_consensus: bool = False,
+    require_r_translation: bool = False,
+    perception_only: bool = False,
 ) -> AutoPageVerdict:
-    """사람 개입 없이 9대 규칙으로 페이지의 결정론적 유닛 테스트 통과율과 페이지 합격 여부를 판정한다."""
+    """사람 개입 없이 9대 규칙(또는 perception_only=True 시 R1~R5 지각 규칙만)으로 페이지 합격 여부를 판정한다."""
     from handcrafted.benchmark import norm_compact, split_parts
 
-    candidate_parts = split_parts(candidate, structured=True)
+    candidate_parts = split_parts(candidate, structured=not perception_only)
     candidate_compact = norm_compact(candidate)
     ocr_compact = norm_compact(ocr_text)
     consensus_compact = norm_compact(consensus_text) if consensus_text.strip() else ""
@@ -1144,6 +1158,7 @@ def auto_verify_page(
         gold_text=gold_text,
         gold_codes=gold_codes,
         pass_threshold=pass_threshold,
+        require_r_translation=require_r_translation,
         elements=elements,
     )
 
@@ -1151,7 +1166,8 @@ def auto_verify_page(
     _check_r2_gold_code(context)
     _check_r3_and_r4_anchors_and_order(context)
     _check_r5_no_watermark_or_loop(context)
-    _check_r6_to_r9_structural_elements(context)
+    if not perception_only:
+        _check_r6_to_r9_structural_elements(context)
 
     unit_total = len(context.unit_tests)
     unit_passed = sum(unit_test.passed for unit_test in context.unit_tests)

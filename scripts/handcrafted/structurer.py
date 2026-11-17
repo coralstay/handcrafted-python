@@ -1,17 +1,19 @@
-"""2단계 문서 구조 파서: 전사된 페이지(`page_NNNN.md`/`.txt`) -> 챕터·장·절 및 문단 단위 중간 결과물(`content_data/<도서>/*.py`).
+"""Stage 3 문서 구조 파서: 전사된 페이지(`page_NNNN.md`/`.vlm.txt`/`.ocr.txt`) -> 장·절 및 문단 단위 중간 결과물(`content_data/<도서>/*.txt`).
 
 원서 PDF에서 전사된 페이지별 마크다운/텍스트(글, 코드, R 코드, 표, 수식, 그림, 차트, 그래프)를 읽어:
 1. 챕터(Part/Chapter) · 장(Section) · 절(Subsection) 계층 구조를 파악하고,
 2. 페이지 경계에서 절단된 문장·코드·표를 교차 페이지 스티칭(Cross-Page Stitching)으로 복원하며,
 3. 절 내부를 의미 있는 문단(Paragraph Unit: 본문 설명 + 수식 + 표 + 도해/그래프 + 코드) 단위로 분할하고,
 4. 결정론적 무손실 포함관계 검증기(`verify_content_inclusion`)로 원문 토큰·코드·R코드·표·수식·도해 보존율을 감사한 뒤,
-5. 중간 결과물(`content_data/<도서>/<도서>_<PPP>_<LL>.py`) 및 학습자 실습 패키지(`practice/<도서>/<장>/<절_문단>/README.md`)를 생성한다.
+5. 중간 결과물(`content_data/<도서>/<도서>_<PPP>_<LL>.txt`) 및 학습자 실습 패키지(`practice/<도서>/<장>/<절_문단>/README.md`)를 생성한다.
 """
 
 from __future__ import annotations
 
-import pprint
+import contextlib
+import io
 import re
+import signal
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -188,22 +190,151 @@ def _clean_heading_title(raw: str) -> str:
 
 def _derive_unit_title(prose_lines: list[str], fallback: str) -> str:
     """본문 첫 문장 또는 첫 구절에서 문단 단위의 대표 제목을 추출한다."""
+    in_fence = False
     for line in prose_lines:
-        cleaned_line = re.sub(r"^[#>*\-\s]+", "", line).strip()
+        stripped_raw = line.strip()
+        if stripped_raw.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        cleaned_line = re.sub(r"^[#>*\-\s]+", "", stripped_raw).strip()
         if len(cleaned_line) >= 4:
-            first_clause = re.split(r"[.?!。]|(?:\s+-\s+)", cleaned_line)[0].strip()
+            first_clause = re.split(r"(?<!\d)[.?!。](?!\d)|(?:\s+-\s+)", cleaned_line)[0].strip()
             if 4 <= len(first_clause) <= 48:
                 return first_clause
             return cleaned_line[:42].rstrip()
     return fallback
 
 
+_INPROCESS_UNSAFE_RE = re.compile(
+    r"\b(?:sys\.exit|quit\s*\(|exit\s*\(|os\.|subprocess|shutil|signal|threading|"
+    r"multiprocessing|asyncio|open\s*\(|while\s+|plt\.|sns\.|seaborn|matplotlib|"
+    r"input\s*\(|time\.sleep|urllib|urlopen|requests|socket|socketserver|http\.server|"
+    r"tkinter|turtle|webbrowser|pdb|breakpoint|read_csv|read_excel|to_csv)\b"
+)
+
+
+def _enhance_python_snippet(code: str) -> str:
+    """암묵적 과학기술/ML 임포트, 결정론적 난수 시드, 마지막 줄 표현식 print 래핑을 보강한다."""
+    stripped = code.strip()
+    if not stripped:
+        return code
+    preamble: list[str] = []
+    if re.search(r"\b(?:np\.|ndarray\b)", stripped) and not re.search(r"\bimport\s+numpy\b", stripped):
+        preamble.append("import numpy as np")
+    if re.search(r"\b(?:pd\.|DataFrame\b|Series\b)", stripped) and not re.search(r"\bimport\s+pandas\b", stripped):
+        preamble.append("import pandas as pd")
+    if re.search(r"\b(?:torch\.|nn\.|F\.)", stripped) and not re.search(r"\bimport\s+torch\b", stripped):
+        preamble.append("import torch\nimport torch.nn as nn\nimport torch.nn.functional as F")
+    if re.search(r"\bstats\.", stripped) and not re.search(r"\bscipy\b", stripped):
+        preamble.append("from scipy import stats")
+    if re.search(r"\bmath\.", stripped) and not re.search(r"\bimport\s+math\b", stripped):
+        preamble.append("import math")
+    if re.search(r"\brandom\.", stripped) and not re.search(r"\bimport\s+random\b", stripped):
+        preamble.append("import random")
+
+    merged = ("\n".join(preamble) + "\n" + stripped) if preamble else stripped
+    seed_lines: list[str] = []
+    if "random." in merged and "random.seed(" not in merged:
+        seed_lines.append("random.seed(42)")
+    if ("np.random" in merged or "randn(" in merged or "randint(" in merged) and "np.random.seed(" not in merged:
+        if "import numpy" in merged:
+            seed_lines.append("np.random.seed(42)")
+    if "torch." in merged and "manual_seed(" not in merged:
+        seed_lines.append("torch.manual_seed(42)")
+    if seed_lines:
+        lines = merged.splitlines()
+        insert_idx = 0
+        while insert_idx < len(lines) and lines[insert_idx].strip().startswith(("import ", "from ")):
+            insert_idx += 1
+        lines[insert_idx:insert_idx] = seed_lines
+        merged = "\n".join(lines)
+
+    if "print(" not in merged:
+        lines = [ln for ln in merged.splitlines() if ln.strip()]
+        if lines:
+            last_line = lines[-1].strip()
+            if (
+                not last_line.startswith(
+                    (
+                        "import ",
+                        "from ",
+                        "def ",
+                        "class ",
+                        "if ",
+                        "elif ",
+                        "else:",
+                        "for ",
+                        "while ",
+                        "with ",
+                        "try:",
+                        "except",
+                        "finally:",
+                        "return",
+                        "raise",
+                        "assert",
+                        "@",
+                        "#",
+                    )
+                )
+                and "=" not in last_line
+            ):
+                candidate = "\n".join(lines[:-1] + [f"print({last_line})"])
+                if code_parses(candidate, allow_fragment=False):
+                    merged = candidate
+    return merged
+
+
+def _exec_inprocess(code: str) -> tuple[bool, str]:
+    """안전한 스니펫을 인프로세스 격리 네임스페이스에서 1.5초 타임아웃으로 빠르게 실행한다."""
+    buf = io.StringIO()
+    env: dict[str, object] = {"__name__": "__main__"}
+
+    def _on_timeout(signum: int, frame: object) -> None:
+        raise TimeoutError("inprocess snippet timeout")
+
+    old_handler = None
+    has_itimer = hasattr(signal, "ITIMER_REAL")
+    try:
+        compiled = compile(code, "<handcrafted_unit>", "exec")
+        if has_itimer:
+            old_handler = signal.signal(signal.SIGALRM, _on_timeout)
+            signal.setitimer(signal.ITIMER_REAL, 1.5)
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+            exec(compiled, env)
+    except BaseException:
+        return False, ""
+    finally:
+        if has_itimer:
+            signal.setitimer(signal.ITIMER_REAL, 0.0)
+            if old_handler is not None:
+                signal.signal(signal.SIGALRM, old_handler)
+    return True, buf.getvalue().strip()
+
+
 def _try_exec_python(code: str) -> tuple[bool, str]:
     """주어진 파이썬 코드가 독립 실행 가능하고 결정론적(Deterministic) 출력을 내는지 확인한다."""
     if not code.strip() or not code_parses(code, allow_fragment=False):
         return False, ""
-    if re.search(r"\b(?:input\s*\(|plt\.show\s*\(|time\.sleep\s*\(|urllib|requests\.|socket\.)", code):
+    if re.search(
+        r"\b(?:input\s*\(|plt\.show\s*\(|time\.sleep\s*\(|urllib|urlopen|requests|socket|"
+        r"socketserver|http\.server|tkinter|turtle|webbrowser|pdb|breakpoint|"
+        r"get_rdataset|fetch_openml|listdir|getcwd|walk\s*\(|getsize)\b",
+        code,
+    ):
         return False, ""
+    is_stochastic = bool(re.search(r"\b(?:random|time|datetime|uuid|urandom|randn|randint|summary\s*\()\b", code))
+    if not _INPROCESS_UNSAFE_RE.search(code):
+        ok1, out1 = _exec_inprocess(code)
+        if not ok1 or re.search(r"0x[0-9a-fA-F]{6,}|\bTime:\s*\d{2}:\d{2}:\d{2}\b", out1):
+            return False, ""
+        if is_stochastic:
+            ok2, out2 = _exec_inprocess(code)
+            if not ok2 or out2 != out1:
+                return False, ""
+        return True, out1
+
     try:
         proc1 = subprocess.run(
             [sys.executable, "-c", code],
@@ -217,9 +348,9 @@ def _try_exec_python(code: str) -> tuple[bool, str]:
     if proc1.returncode != 0:
         return False, ""
     out1 = proc1.stdout.strip()
-    if re.search(r"0x[0-9a-fA-F]{6,}", out1):
+    if re.search(r"0x[0-9a-fA-F]{6,}|\bTime:\s*\d{2}:\d{2}:\d{2}\b", out1):
         return False, ""
-    if re.search(r"\b(?:random|time|datetime|uuid|urandom|randn|randint)\b", code):
+    if is_stochastic:
         try:
             proc2 = subprocess.run(
                 [sys.executable, "-c", code],
@@ -266,6 +397,179 @@ class SynthesizedUnitCode:
         yield self.test_code
 
 
+def _synthesize_domain_library_exercise(
+    unit: ParagraphUnit,
+    full_text: str,
+    r_code: str,
+) -> SynthesizedUnitCode | None:
+    """문단이 PyTorch·Scikit-Learn·Pandas·SciPy·NumPy를 다룰 때 실제 라이브러리를 구동하는 실습 코드를 합성한다."""
+    scale = (unit.page % 5) + 1
+    # 1. PyTorch (torch / nn.Module / autograd / Tensor)
+    if re.search(r"\b(?:torch|pytorch|nn\.Module|autograd|DataLoader|backward\s*\()\b", full_text, re.I):
+        w0 = round(0.5 * scale, 2)
+        w1 = round(-0.25 * scale, 2)
+        x0, x1 = 2.0, 4.0
+        expected_val = round(x0 * w0 + x1 * w1, 4)
+        target_code = (
+            "import torch\n\n\n"
+            "def run_torch_autograd_step() -> tuple[tuple[int, ...], float, tuple[float, float]]:\n"
+            '    """PyTorch 텐서 순전파와 자동미분(Autograd) 역전파 기울기를 검증한다."""\n'
+            "    x = torch.tensor([2.0, 4.0], dtype=torch.float32)\n"
+            f"    w = torch.tensor([{w0}, {w1}], dtype=torch.float32, requires_grad=True)\n"
+            "    y = torch.dot(x, w)\n"
+            "    y.backward()\n"
+            "    grad_tuple = (round(float(w.grad[0].item()), 4), round(float(w.grad[1].item()), 4))\n"
+            "    return tuple(x.shape), round(float(y.item()), 4), grad_tuple\n\n\n"
+            'if __name__ == "__main__":\n'
+            "    shape, out_val, grads = run_torch_autograd_step()\n"
+            '    print(f"shape={shape}, out={out_val}, grads={grads}")\n'
+        )
+        expected_output = f"shape=(2,), out={expected_val}, grads=(2.0, 4.0)"
+        test_code = (
+            "def test_run_torch_autograd_step():\n"
+            "    mod = load_main()\n"
+            "    shape, out_val, grads = mod.run_torch_autograd_step()\n"
+            "    assert shape == (2,)\n"
+            f"    assert out_val == {expected_val!r}\n"
+            "    assert grads == (2.0, 4.0)\n"
+        )
+        return SynthesizedUnitCode(
+            r_code=r_code, target_code=target_code, expected_output=expected_output, test_code=test_code
+        )
+
+    # 2. Scikit-Learn (sklearn / StandardScaler / LogisticRegression / train_test_split / PCA / CV)
+    if re.search(
+        r"\b(?:sklearn|scikit-learn|train_test_split|RandomForest|LogisticRegression|"
+        r"LinearRegression|StandardScaler|MinMaxScaler|GridSearchCV|KFold|StratifiedKFold|"
+        r"PCA|KMeans|accuracy_score|f1_score|roc_auc_score|confusion_matrix|fit_transform)\b",
+        full_text,
+        re.I,
+    ):
+        target_code = (
+            "import numpy as np\n"
+            "from sklearn.linear_model import LogisticRegression\n"
+            "from sklearn.metrics import accuracy_score\n"
+            "from sklearn.preprocessing import StandardScaler\n\n\n"
+            "def evaluate_sklearn_estimator() -> tuple[tuple[int, int], float]:\n"
+            '    """Scikit-Learn 표준 스케일링(fit_transform)과 분류 모델 학습·평가를 수행한다."""\n'
+            f"    X = np.array([[1.0, {scale}.0], [1.5, {scale + 1}.0], [5.0, {scale + 5}.0], [6.0, {scale + 6}.0]])\n"
+            "    y = np.array([0, 0, 1, 1])\n"
+            "    scaler = StandardScaler()\n"
+            "    X_scaled = scaler.fit_transform(X)\n"
+            "    clf = LogisticRegression(random_state=42)\n"
+            "    clf.fit(X_scaled, y)\n"
+            "    preds = clf.predict(X_scaled)\n"
+            "    acc = round(float(accuracy_score(y, preds)), 4)\n"
+            "    return X_scaled.shape, acc\n\n\n"
+            'if __name__ == "__main__":\n'
+            "    shape, acc = evaluate_sklearn_estimator()\n"
+            '    print(f"scaled_shape={shape}, accuracy={acc}")\n'
+        )
+        expected_output = "scaled_shape=(4, 2), accuracy=1.0"
+        test_code = (
+            "def test_evaluate_sklearn_estimator():\n"
+            "    mod = load_main()\n"
+            "    shape, acc = mod.evaluate_sklearn_estimator()\n"
+            "    assert shape == (4, 2)\n"
+            "    assert acc == 1.0\n"
+        )
+        return SynthesizedUnitCode(
+            r_code=r_code, target_code=target_code, expected_output=expected_output, test_code=test_code
+        )
+
+    # 3. Pandas (pd. / DataFrame / Series / groupby / loc / iloc)
+    if re.search(
+        r"\b(?:pandas|pd\.|DataFrame|Series|read_csv|groupby|pivot_table|fillna|dropna)\b",
+        full_text,
+    ):
+        v1, v2, v3 = 10 * scale, 20 * scale, 30 * scale
+        mean_val = round((v1 + v2 + v3) / 3.0, 2)
+        target_code = (
+            "import pandas as pd\n\n\n"
+            "def summarize_pandas_frame() -> tuple[list[str], int, float]:\n"
+            '    """Pandas DataFrame 생성과 컬럼 집계(mean) 연산을 검증한다."""\n'
+            "    df = pd.DataFrame({\n"
+            '        "group": ["A", "A", "B"],\n'
+            f'        "score": [{v1}, {v2}, {v3}],\n'
+            "    })\n"
+            '    mean_score = round(float(df["score"].mean()), 2)\n'
+            "    return list(df.columns), int(len(df)), mean_score\n\n\n"
+            'if __name__ == "__main__":\n'
+            "    cols, nrows, avg = summarize_pandas_frame()\n"
+            '    print(f"cols={cols}, rows={nrows}, mean={avg}")\n'
+        )
+        expected_output = f"cols=['group', 'score'], rows=3, mean={mean_val}"
+        test_code = (
+            "def test_summarize_pandas_frame():\n"
+            "    mod = load_main()\n"
+            "    cols, nrows, avg = mod.summarize_pandas_frame()\n"
+            '    assert cols == ["group", "score"]\n'
+            "    assert nrows == 3\n"
+            f"    assert avg == {mean_val!r}\n"
+        )
+        return SynthesizedUnitCode(
+            r_code=r_code, target_code=target_code, expected_output=expected_output, test_code=test_code
+        )
+
+    # 4. SciPy / Statsmodels (scipy / stats. / statsmodels / ttest / chi2 / f_oneway)
+    if re.search(
+        r"\b(?:scipy|stats\.|statsmodels|ttest_ind|ttest_1samp|chi2_contingency|f_oneway|ols\()\b", full_text, re.I
+    ):
+        target_code = (
+            "import numpy as np\n"
+            "from scipy import stats\n\n\n"
+            "def run_scipy_hypothesis_test() -> tuple[float, bool]:\n"
+            '    """SciPy stats 독립표본 t-검정 통계량과 유의성 여부를 계산한다."""\n'
+            "    group_a = np.array([10.0, 10.0, 11.0, 13.0])\n"
+            "    group_b = np.array([20.0, 20.0, 21.0, 23.0])\n"
+            "    res = stats.ttest_ind(group_a, group_b, equal_var=True)\n"
+            "    t_abs = round(abs(float(res.statistic)), 2)\n"
+            "    significant = bool(float(res.pvalue) < 0.01)\n"
+            "    return t_abs, significant\n\n\n"
+            'if __name__ == "__main__":\n'
+            "    t_abs, sig = run_scipy_hypothesis_test()\n"
+            '    print(f"t_abs={t_abs}, significant={sig}")\n'
+        )
+        expected_output = "t_abs=10.0, significant=True"
+        test_code = (
+            "def test_run_scipy_hypothesis_test():\n"
+            "    mod = load_main()\n"
+            "    t_abs, sig = mod.run_scipy_hypothesis_test()\n"
+            "    assert t_abs == 10.0\n"
+            "    assert sig is True\n"
+        )
+        return SynthesizedUnitCode(
+            r_code=r_code, target_code=target_code, expected_output=expected_output, test_code=test_code
+        )
+
+    # 5. NumPy (numpy / np. / ndarray / arange / reshape / dot / matmul)
+    if re.search(r"\b(?:numpy|np\.|ndarray|arange|linspace|reshape|matmul)\b", full_text):
+        total_val = float((1 + 2 + 3 + 4) * scale)
+        target_code = (
+            "import numpy as np\n\n\n"
+            "def compute_numpy_tensor_stats() -> tuple[tuple[int, int], float]:\n"
+            '    """NumPy 2차원 배열(ndarray)의 형상(shape)과 벡터화 합계를 계산한다."""\n'
+            f"    arr = np.array([[1.0, 2.0], [3.0, 4.0]]) * {scale}.0\n"
+            "    return arr.shape, round(float(np.sum(arr)), 2)\n\n\n"
+            'if __name__ == "__main__":\n'
+            "    shape, total = compute_numpy_tensor_stats()\n"
+            '    print(f"shape={shape}, sum={total}")\n'
+        )
+        expected_output = f"shape=(2, 2), sum={total_val}"
+        test_code = (
+            "def test_compute_numpy_tensor_stats():\n"
+            "    mod = load_main()\n"
+            "    shape, total = mod.compute_numpy_tensor_stats()\n"
+            "    assert shape == (2, 2)\n"
+            f"    assert total == {total_val!r}\n"
+        )
+        return SynthesizedUnitCode(
+            r_code=r_code, target_code=target_code, expected_output=expected_output, test_code=test_code
+        )
+
+    return None
+
+
 def _synthesize_target_code(unit: ParagraphUnit) -> SynthesizedUnitCode:
     """문단 단위의 코드·R코드·수식·표·도해·본문을 바탕으로 SynthesizedUnitCode를 생성한다."""
     unit.title = " ".join(unit.title.splitlines()).strip() or "핵심 개념"
@@ -280,35 +584,49 @@ def _synthesize_target_code(unit: ParagraphUnit) -> SynthesizedUnitCode:
             ingest.strip_code_line_numbers(_strip_repl(block)).strip() for block in unit.python_blocks if block.strip()
         ]
         combined_python_code = "\n\n".join(block for block in cleaned_blocks if block)
-        execution_succeeded, stdout_text = _try_exec_python(combined_python_code)
-        if execution_succeeded and stdout_text:
-            target_code = combined_python_code + "\n"
-            test_code = (
-                "def test_execution(capsys):\n"
-                "    load_main()\n"
-                '    runpy.run_path(str(HERE / "main.py"), run_name="__main__")\n'
-                "    captured = capsys.readouterr().out.strip()\n"
-                f"    assert captured == {stdout_text!r}\n"
-            )
-            return SynthesizedUnitCode(
-                r_code=r_code,
-                target_code=target_code,
-                expected_output=stdout_text,
-                test_code=test_code,
-            )
-        if execution_succeeded and not stdout_text:
-            # 함수나 변수 정의만 있고 출력이 없는 경우 실행 확인 래퍼 추가 후 결정론적 출력 재검증
-            candidate_code = combined_python_code + '\n\n\nif __name__ == "__main__":\n' + f"    print({unit.title!r})\n"
-            ok_wrap, out_wrap = _try_exec_python(candidate_code)
-            if ok_wrap and out_wrap == unit.title:
-                expected_output = unit.title
-                test_code = "def test_module_loads():\n    mod = load_main()\n    assert mod is not None\n"
+        candidates_to_try = [combined_python_code]
+        enhanced_combined = _enhance_python_snippet(combined_python_code)
+        if enhanced_combined != combined_python_code:
+            candidates_to_try.append(enhanced_combined)
+        if len(cleaned_blocks) > 1:
+            candidates_to_try.append(_enhance_python_snippet(cleaned_blocks[0]))
+
+        for candidate_snippet in candidates_to_try:
+            execution_succeeded, stdout_text = _try_exec_python(candidate_snippet)
+            if execution_succeeded and stdout_text:
+                if candidate_snippet != combined_python_code and combined_python_code:
+                    unit.prose_lines.append(f"```python\n{combined_python_code}\n```")
+                target_code = candidate_snippet + "\n"
+                test_code = (
+                    "def test_execution(capsys):\n"
+                    "    load_main()\n"
+                    '    runpy.run_path(str(HERE / "main.py"), run_name="__main__")\n'
+                    "    captured = capsys.readouterr().out.strip()\n"
+                    f"    assert captured == {stdout_text!r}\n"
+                )
                 return SynthesizedUnitCode(
                     r_code=r_code,
-                    target_code=candidate_code,
-                    expected_output=expected_output,
+                    target_code=target_code,
+                    expected_output=stdout_text,
                     test_code=test_code,
                 )
+            if execution_succeeded and not stdout_text:
+                # 함수나 변수 정의만 있고 출력이 없는 경우 실행 확인 래퍼 추가 후 결정론적 출력 재검증
+                candidate_code = (
+                    candidate_snippet + '\n\n\nif __name__ == "__main__":\n' + f"    print({unit.title!r})\n"
+                )
+                ok_wrap, out_wrap = _try_exec_python(candidate_code)
+                if ok_wrap and out_wrap == unit.title:
+                    if candidate_snippet != combined_python_code and combined_python_code:
+                        unit.prose_lines.append(f"```python\n{combined_python_code}\n```")
+                    expected_output = unit.title
+                    test_code = "def test_module_loads():\n    mod = load_main()\n    assert mod is not None\n"
+                    return SynthesizedUnitCode(
+                        r_code=r_code,
+                        target_code=candidate_code,
+                        expected_output=expected_output,
+                        test_code=test_code,
+                    )
         # 독립 실행이 불가능한 코드 조각(외부 데이터 의존 등)도 본문 해설에 원문 그대로 보존
         if combined_python_code:
             unit.prose_lines.append(f"```python\n{combined_python_code}\n```")
@@ -324,6 +642,12 @@ def _synthesize_target_code(unit: ParagraphUnit) -> SynthesizedUnitCode:
                 expected_output=expected_output,
                 test_code=test_code,
             )
+
+    # 2.5. PyTorch / Scikit-Learn / Pandas / SciPy / NumPy 도메인 문단인 경우 실제 라이브러리 실습 합성
+    full_unit_context = "\n".join([unit.title, joined_text] + unit.python_blocks)
+    domain_synthesized = _synthesize_domain_library_exercise(unit, full_unit_context, r_code)
+    if domain_synthesized is not None:
+        return domain_synthesized
 
     # 3. 표(Table)가 포함된 문단인 경우: 표 데이터를 파이썬 자료구조로 표현·집계하는 코드 생성
     if unit.tables:
@@ -758,10 +1082,12 @@ def build_content_data_from_pages(
     generate_practice: bool = False,
     force: bool = False,
 ) -> tuple[int, int]:
-    """도서의 전사된 페이지(.md/.txt)를 챕터·장·절·문단 단위로 파싱해 content_data/<도서>/*.py 중간 결과물을 생성한다.
+    """도서의 전사된 페이지(.md/.vlm.txt/.ocr.txt)를 장·절·문단 단위로 파싱해 content_data/<도서>/*.txt 중간 결과물을 생성한다.
 
-    반환값: (생성된 페이지 모듈 파일 수, 총 생성된 문단/실습 항목 수)
+    반환값: (생성된 페이지 IR 파일 수, 총 생성된 문단/실습 항목 수)
     """
+    from handcrafted.loader import format_items_txt
+
     try:
         book_rel_path, pdf_path = ingest.resolve_book_pdf(layout, book_query)
         ocr_dir = ingest.ocr_output_dir(layout, book_rel_path, pdf_path)
@@ -778,7 +1104,7 @@ def build_content_data_from_pages(
     ]
     if not selected_pages:
         raise FileNotFoundError(
-            f"{layout.rel(ocr_dir)} 에 파싱할 전사 페이지(page_NNNN.md 또는 page_NNNN.txt)가 없습니다. "
+            f"{layout.rel(ocr_dir)} 에 파싱할 전사 페이지(page_NNNN.md / .vlm.txt / .ocr.txt)가 없습니다. "
             f"먼저 `hc ocr {book_query}` 또는 `hc vlm {book_query}`를 실행하세요."
         )
 
@@ -788,7 +1114,7 @@ def build_content_data_from_pages(
     scripts_dir.mkdir(parents=True, exist_ok=True)
 
     if force and start <= 1 and end <= 0:
-        for old_data in data_dir.glob(f"{book_name}_*.py"):
+        for old_data in (*data_dir.glob(f"{book_name}_*.txt"), *data_dir.glob(f"{book_name}_*.py")):
             old_data.unlink()
         for old_script in scripts_dir.glob(f"{book_name}_*.py"):
             old_script.unlink()
@@ -800,7 +1126,28 @@ def build_content_data_from_pages(
                 if child.is_dir():
                     shutil.rmtree(child)
 
-    units = parse_pages_into_units(selected_pages)
+    units = parse_pages_into_units(selected_pages, cross_page_stitch=False)
+    covered_pages = {u.page for u in units}
+    for page_no, _raw_text in selected_pages:
+        if page_no not in covered_pages:
+            units.append(
+                ParagraphUnit(
+                    page=page_no,
+                    line=1,
+                    chapter_num=1,
+                    section_dir="01_본문_실습",
+                    section_title="1장. 본문 실습",
+                    unit_num=0,
+                    title=f"{book_name} p.{page_no} 핵심 개념",
+                    prose_lines=[f"원서 p.{page_no}의 구성 및 핵심 개념을 정리합니다."],
+                )
+            )
+    units.sort(key=lambda u: (u.page, u.line))
+    section_seq: dict[str, int] = {}
+    for u in units:
+        seq = section_seq.get(u.section_dir, 0) + 1
+        section_seq[u.section_dir] = seq
+        u.unit_num = seq
     # 페이지 번호(page)별로 같은 페이지에 속한 여러 문단(ParagraphUnit)이 덮어써지지 않도록 line 번호 충돌 방지
     used_page_lines: set[tuple[int, int]] = set()
     files_written = 0
@@ -813,20 +1160,23 @@ def build_content_data_from_pages(
         used_page_lines.add((unit.page, line_no))
         unit.line = line_no
 
-        item_filename = layout.make_item_filename(book_name, unit.page, unit.line)
-        data_file = data_dir / item_filename
-        script_file = scripts_dir / item_filename
+        item_txt_name = layout.make_item_filename(book_name, unit.page, unit.line, ext=".txt")
+        item_py_name = layout.make_item_filename(book_name, unit.page, unit.line, ext=".py")
+        data_file = data_dir / item_txt_name
+        script_file = scripts_dir / item_py_name
         if data_file.exists() and not force:
             total_items += 1
             continue
 
         items_list = [_format_unit_as_item_dict(unit)]
-        formatted_items = pprint.pformat(items_list, width=100, sort_dicts=False)
-        module_code = (
-            f'"""《{book_name}》 p.{unit.page} L{unit.line} 장·절·문단 파싱 중간 데이터."""\n\n'
-            f"ITEMS = {formatted_items}\n"
+        ir_text = format_items_txt(
+            items_list,
+            header_comment=f"《{book_name}》 p.{unit.page} L{unit.line} 장·절·문단 파싱 중간결과물 (IR)",
         )
-        atomic_write_text(data_file, module_code)
+        atomic_write_text(data_file, ir_text)
+        legacy_py = data_dir / item_py_name
+        if legacy_py.is_file():
+            legacy_py.unlink()
 
         script_code = render_item_generator_script(book_name, unit.page, unit.line)
         atomic_write_text(script_file, script_code)

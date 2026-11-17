@@ -21,9 +21,11 @@
     - evaluate       : 사람 검증 GT 대비 다중 엔진 종합 통계 보고서 생성
 
 4. 실험 오케스트레이션 계층 (Experiment Runners & CLI)
-    - exp_round0     : 0라운드 파일럿 실험(`hc sample copyrisk draw|prepare|run|score|diff`) 실행기
-    - exp_rounds     : 본 실험 1~30라운드 집단순차 검정(`hc sample round ...`) 및 원클릭 오케스트레이터(`hc sample run-all`)
-    - sample_cli     : `hc sample` / `scripts/sample.py` 명령행 파서 및 하위 명령 디스패처
+    - two_stage_vlm  : Stage 1-B(`page_NNNN.vlm.txt`, Gate 1) → Stage 2(`page_NNNN.md`, Gate 2 + Lexical Diff)
+                       + `visual_consult_log` / `escalation_log` 감사 추적 단일 페이지 오케스트레이터
+    - exp_two_stage  : 2단 분리 대응표본 실험기(`hc sample run|score`) 및 FINAL_EXPERIMENT_REPORT.md 생성기
+    - (비활성) exp_round0*.py.legacy · exp_rounds.py.legacy · sample_cli.py.legacy · scripts/sample.py.legacy
+                       : 구형 단일패스 실험 코드. 확장자 변경 + 실행 권한 제거로 import/실행 불가
 
 5. 실습 패키지 생성 · 대가의 조언 · 학습자 워크플로 계층 (Practice Generation & Learner Workflow)
     - catalog        : `contents/` · `content_data/` · `practice/` 도서 카탈로그 탐색

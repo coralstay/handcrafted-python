@@ -168,7 +168,7 @@ def format_audit(results: list[BookAudit]) -> str:
                 lines.append(f"\n[{audit_result.book.rel}] {label} {len(entries)}건")
                 lines += [f"  - {entry}" for entry in entries]
     if not results:
-        lines.append("\n감사할 도서가 없습니다 (content_data/<도서>/*.py 없음).")
+        lines.append("\n감사할 도서가 없습니다 (content_data/<도서>/*.txt 없음).")
     return "\n".join(lines)
 
 

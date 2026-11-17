@@ -302,7 +302,7 @@ let group = DispatchGroup()
 let queue = DispatchQueue(label: "ocr.processing", attributes: .concurrent)
 
 for pageNum in pageIndices {
-    let outFile = String(format: "%@/page_%04d.txt", config.outDir, pageNum)
+    let outFile = String(format: "%@/page_%04d.ocr.txt", config.outDir, pageNum)
 
     if !config.force && FileManager.default.fileExists(atPath: outFile) {
         lock.lock()

@@ -24,7 +24,7 @@ from handcrafted.atomic import (  # noqa: E402
     EXIT_PRECONDITION,
     EXIT_TRANSIENT,
 )
-from handcrafted.vlm import ContrastiveResult, VlmResult, VlmTransientError  # noqa: E402
+from handcrafted.vlm import VlmResult, VlmTransientError  # noqa: E402
 
 
 def _make_fake_round_dir(
@@ -111,193 +111,181 @@ class ScenarioSuiteTest(unittest.TestCase):
         return rc, buf.getvalue()
 
     # ------------------------------------------------------------------
-    # Track A: 실험 검증 파이프라인 (A-1 ~ A-6)
+    # Track A: 2단 분리 대응표본 실험 파이프라인 (A-1 ~ A-7)
+    #   구형 단일패스 실험(run-all / copyrisk / round)은 *.py.legacy 로 비활성화되었으며,
+    #   `hc sample run|score` 는 handcrafted.exp_two_stage 만 호출한다.
     # ------------------------------------------------------------------
 
-    def test_scenario_a1_and_a2_and_a3_experiment_lifecycle_and_idempotency(self) -> None:
-        """시나리오 A-1(원클릭 run-all 조기합격), A-2(단계별 실행), A-3(멱등성 및 설정 불일치 방어) 검증."""
-        vlm_call_count = [0]
+    def _prepare_two_stage_round(self, round_label: str = "flash_round1", n_pages: int = 2) -> Path:
+        round_dir = _make_fake_round_dir(self.root, round_label, "F01-", n_pages=n_pages)
+        for entry in json.loads((round_dir / "manifest.json").read_text(encoding="utf-8"))["pages"]:
+            sp = sampling.SamplePage(**entry)
+            (round_dir / "pages" / sp.dirname / "hint_clean.txt").write_text(SAMPLE_OCR_TEXT, encoding="utf-8")
+        return round_dir
 
-        def fake_draw(layout, n, out_root, *, label, sid_prefix, seed=None, force=False, **_kw):
-            mf = out_root / "manifest.json"
-            if mf.is_file() and not force:
-                existing = json.loads(mf.read_text(encoding="utf-8"))
-                if existing.get("n") != n or (seed is not None and existing.get("seed") != seed):
-                    raise sampling.SamplingError("기존 manifest 설정 불일치")
-                return existing
-            _make_fake_round_dir(self.root, label, sid_prefix, n_pages=n, seed=seed or 42)
-            return json.loads(mf.read_text(encoding="utf-8"))
+    @staticmethod
+    def _fake_two_stage_call(log: list[dict], *, stage2_md: str = CLEAN_VALID_MD, fail_on_call: int = 0):
+        """Stage 1-B 프롬프트에는 순수 평문(.vlm.txt)을, Stage 2 프롬프트에는 마크다운(.md)을 돌려주는 가짜 VLM."""
 
-        def fake_vision_ocr(_bin, _pdf, out_txt, mode="ocr"):
-            out_txt.write_text(SAMPLE_OCR_TEXT, encoding="utf-8")
-            return None
+        def _fake(_self, prompt, *, image=None, json_mode=False, thinking_budget=None):
+            log.append({"stage2": "2단계" in prompt[:200], "image": image})
+            if fail_on_call and len(log) == fail_on_call:
+                raise VlmTransientError("HTTP 429 (재시도 3회 소진): Quota exceeded")
+            text = stage2_md if "2단계" in prompt[:200] else SAMPLE_OCR_TEXT
+            return VlmResult(text=text, model="gemini-3.8-flash", provider="gemini", tokens=100, seconds=0.1)
 
-        def fake_transcribe(_self, _img, hint="", style="strict"):
-            vlm_call_count[0] += 1
-            # 방식 A(hint 제공)는 힌트를 그대로 따라가서 주입된 오류를 베끼고, 단독(hint="")은 이미지 원문(CLEAN_VALID_MD)을 반환
-            text = hint if hint.strip() else CLEAN_VALID_MD
-            return VlmResult(text=text, model="gemini-2.5-pro", provider="gemini", tokens=100, seconds=0.5)
+        return _fake
 
-        def fake_verify(_self, _img, draft_md, _ocr_txt, max_items=30):
-            vlm_call_count[0] += 1
-            return VlmResult(text=draft_md, model="gemini-2.5-pro", provider="gemini", tokens=80, seconds=0.4), [], True
-
-        def fake_contrastive(self_vlm, img, ocr_txt, max_items=30, **_kw):
-            draft = fake_transcribe(self_vlm, img, hint="")
-            final, diffs, called = fake_verify(self_vlm, img, draft.text, ocr_txt, max_items=max_items)
-            return ContrastiveResult(draft=draft, final=final, disagreements=diffs, second_call=called)
-
+    def test_scenario_a1_a2_a3_two_stage_lifecycle_report_and_idempotency(self) -> None:
+        """A-1(run: .vlm.txt + .md + eval.json 생성), A-2(score --write-report), A-3(멱등성: 재실행 시 API 0회)."""
+        round_dir = self._prepare_two_stage_round()
+        calls: list[dict] = []
         with (
             patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}),
-            patch("handcrafted.sampling.draw_stratified_round", side_effect=fake_draw),
-            patch("handcrafted.exp_round0.run_vision_ocr_single_page", side_effect=fake_vision_ocr),
-            patch("handcrafted.exp_rounds.run_vision_ocr_single_page", side_effect=fake_vision_ocr),
-            patch("handcrafted.exp_round0.ocr_binary", return_value=Path("/bin/echo")),
-            patch("handcrafted.exp_rounds.ocr_binary", return_value=Path("/bin/echo")),
-            patch("handcrafted.vlm.Vlm.transcribe", new=fake_transcribe),
-            patch("handcrafted.vlm.Vlm.verify", new=fake_verify),
-            patch("handcrafted.vlm.Vlm.transcribe_contrastive", new=fake_contrastive),
+            patch("handcrafted.vlm.Vlm.call_prompt", new=self._fake_two_stage_call(calls)),
         ):
-            # [시나리오 A-1] hc sample run-all 원클릭 실행 -> Round 0에서 B 우승 -> Round 1에서 조기 합격(PASS)
-            rc, out = self.run_hc(
-                "sample",
-                "run-all",
-                "--r0-n",
-                "2",
-                "--rounds",
-                "2",
-                "--max-rounds",
-                "2",
-                "--per-round",
-                "2",
-                "--p0",
-                "0.10",
-                "--p1",
-                "0.99",
-                "--alpha",
-                "0.05",
-            )
+            rc, out = self.run_hc("sample", "run", "--rounds", "flash_round1", "--workers", "1", "--no-copyrisk")
             self.assertEqual(rc, EXIT_OK, out)
-            self.assertIn("우승 방식 확정: [B]", out)
-            self.assertIn("[조기 합격 종료] Round 1", out)
-            # Round 1에서 조기 합격했으므로 Round 2 디렉토리는 생성되지 않아야 함
-            self.assertTrue((self.root / "sample" / "round1" / "manifest.json").is_file())
-            self.assertFalse((self.root / "sample" / "round2" / "manifest.json").exists())
+            for page_dir in sorted((round_dir / "pages").iterdir()):
+                self.assertTrue((page_dir / "stage1b_clean.vlm.txt").is_file())
+                self.assertTrue((page_dir / "stage2_clean.md").is_file())
+                ev = json.loads((page_dir / "two_stage_eval.json").read_text(encoding="utf-8"))
+                self.assertTrue(ev["page_passed"], ev)
+                self.assertIsInstance(ev["visual_consult_log"], list)
+                self.assertIsInstance(ev["escalation_log"], list)
+                vlm_txt = (page_dir / "stage1b_clean.vlm.txt").read_text(encoding="utf-8")
+                self.assertNotIn("```", vlm_txt)  # Stage 1-B 정본은 마크다운 서식이 없는 평문
+            # Stage 1-B 는 이미지 호출, 모호성 없는 Stage 2 는 이미지 없이(Zero-Vision) 텍스트만으로 호출
+            self.assertTrue(all(c["image"] is not None for c in calls if not c["stage2"]))
+            self.assertTrue(all(c["image"] is None for c in calls if c["stage2"]))
 
-            # [시나리오 A-3] 멱등성 검증: 동일 명령 재실행 시 VLM API 호출 횟수가 0회 증가해야 함
-            calls_before = vlm_call_count[0]
-            rc2, out2 = self.run_hc("sample", "copyrisk", "prepare", "--per-type", "2")
-            self.assertEqual(rc2, EXIT_OK)
+            # [A-3] 멱등성: 동일 명령 재실행 시 추가 API 호출 0회
+            calls_before = len(calls)
+            rc2, out2 = self.run_hc("sample", "run", "--rounds", "flash_round1", "--workers", "1", "--no-copyrisk")
+            self.assertEqual(rc2, EXIT_OK, out2)
             self.assertIn("이미 완료", out2)
+            self.assertEqual(len(calls), calls_before)
 
-            rc3, _ = self.run_hc("sample", "copyrisk", "run")
-            self.assertEqual(rc3, EXIT_OK)
-            self.assertEqual(vlm_call_count[0], calls_before)
-
-            # 설정 불일치(--n 5, --force 없음) 시 EXIT_PRECONDITION(2) 반환 확인
-            rc_mismatch, _ = self.run_hc("sample", "copyrisk", "draw", "--n", "5")
-            self.assertEqual(rc_mismatch, EXIT_PRECONDITION)
-
-            # [시나리오 A-2] copyrisk diff 및 round plan 개별 명령어 확인
-            rc_diff, out_diff = self.run_hc("sample", "copyrisk", "diff")
-            self.assertEqual(rc_diff, EXIT_OK)
-            self.assertIn("R0-001", out_diff)
+        # [A-2] 채점 및 신규 실험 리포트 생성
+        rc3, out3 = self.run_hc("sample", "score", "--rounds", "flash_round1", "--write-report")
+        self.assertEqual(rc3, EXIT_OK, out3)
+        report = (self.root / "sample" / "FINAL_EXPERIMENT_REPORT.md").read_text(encoding="utf-8")
+        self.assertIn("기존 단일패스 실험 파이프라인", report)
+        self.assertIn("visual_consult_log", report)
+        self.assertTrue((self.root / "sample" / "reports" / "two_stage_eval_2p.json").is_file())
 
     def test_scenario_a4_precondition_failures(self) -> None:
-        """시나리오 A-4: 사전 조건(API 키 누락, 선행 manifest 누락) 실패 시 즉시 EXIT_PRECONDITION(2) 반환."""
-        # 1) manifest 없이 prepare 실행
-        rc1, _ = self.run_hc("sample", "copyrisk", "prepare")
-        self.assertEqual(rc1, EXIT_PRECONDITION)
+        """A-4: 매니페스트 누락 · API 키 누락 · 402 크레딧 소진은 재시도 없이 EXIT_PRECONDITION(2)."""
+        rc1, out1 = self.run_hc("sample", "run", "--rounds", "flash_round1")
+        self.assertEqual(rc1, EXIT_PRECONDITION, out1)
 
-        # 2) GEMINI_API_KEY 없이 run 실행
-        _make_fake_round_dir(self.root, "round0", "R0-", n_pages=1)
+        self._prepare_two_stage_round(n_pages=1)
         with (
             patch.dict(os.environ, {}, clear=True),
             patch("handcrafted.vlm._load_dotenv", lambda: None),
         ):
-            rc2, out2 = self.run_hc("sample", "copyrisk", "run", "--provider", "gemini")
+            rc2, out2 = self.run_hc("sample", "run", "--rounds", "flash_round1", "--provider", "gemini")
             self.assertEqual(rc2, EXIT_PRECONDITION)
             self.assertIn("GEMINI_API_KEY", out2)
 
-    def test_scenario_a5_transient_api_error_fail_fast_and_resume(self) -> None:
-        """시나리오 A-5: 일시적 API 오류 시 EXIT_TRANSIENT(3) Fail-Fast 중단 + 체크포인트 보존 + 재실행 시 이어하기."""
-        r1_dir = _make_fake_round_dir(self.root, "round1", "R01-", n_pages=2)
-        for p in json.loads((r1_dir / "manifest.json").read_text(encoding="utf-8"))["pages"]:
-            sp = sampling.SamplePage(**p)
-            d = r1_dir / "pages" / sp.dirname
-            (d / "ocr_vision.txt").write_text(SAMPLE_OCR_TEXT, encoding="utf-8")
-            (d / "hint_clean.txt").write_text(SAMPLE_OCR_TEXT, encoding="utf-8")
+        from handcrafted.vlm import VlmPreconditionError
 
-        attempt = [0]
-
-        def flaky_contrastive(_self, _img, _ocr, max_items=30, **_kw):
-            attempt[0] += 1
-            if attempt[0] == 2:
-                raise VlmTransientError("HTTP 429 (재시도 3회 소진): Quota exceeded")
-            res = VlmResult(text=CLEAN_VALID_MD, model="gemini-2.5-pro", provider="gemini", tokens=50, seconds=0.2)
-            return ContrastiveResult(draft=res, final=res, disagreements=[], second_call=False)
+        def _credit_depleted(_self, prompt, **_kw):
+            raise VlmPreconditionError("HTTP 402: Your prepayment credits are depleted.")
 
         with (
             patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}),
-            patch("handcrafted.vlm.Vlm.transcribe_contrastive", new=flaky_contrastive),
+            patch("handcrafted.vlm.Vlm.call_prompt", new=_credit_depleted),
         ):
-            # 1차 실행: 1쪽 성공 후 2쪽에서 HTTP 429 발생 -> EXIT_TRANSIENT(3) 반환
-            rc1, out1 = self.run_hc("sample", "round", "run", "--round", "1", "--workers", "1")
+            rc3, out3 = self.run_hc("sample", "run", "--rounds", "flash_round1", "--workers", "1", "--no-copyrisk")
+            self.assertEqual(rc3, EXIT_PRECONDITION, out3)
+            self.assertIn("402", out3)
+
+    def test_scenario_a5_transient_api_error_fail_fast_and_resume(self) -> None:
+        """A-5: 일시적 API 오류 시 EXIT_TRANSIENT(3) 중단 + 완료 페이지 체크포인트 보존 + 재실행 시 이어하기."""
+        round_dir = self._prepare_two_stage_round()
+        calls: list[dict] = []
+        p1 = round_dir / "pages" / "F01-001_테스트북_p0001" / "stage2_clean.md"
+        p2 = round_dir / "pages" / "F01-002_테스트북_p0002" / "stage2_clean.md"
+        with (
+            patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}),
+            patch("handcrafted.vlm.Vlm.call_prompt", new=self._fake_two_stage_call(calls, fail_on_call=3)),
+        ):
+            rc1, out1 = self.run_hc("sample", "run", "--rounds", "flash_round1", "--workers", "1", "--no-copyrisk")
             self.assertEqual(rc1, EXIT_TRANSIENT, out1)
-            p1_out = r1_dir / "pages" / "R01-001_테스트북_p0001" / "vlm_out.md"
-            p2_out = r1_dir / "pages" / "R01-002_테스트북_p0002" / "vlm_out.md"
-            self.assertTrue(p1_out.is_file())
-            self.assertFalse(p2_out.exists())
+            self.assertTrue(p1.is_file())
+            self.assertFalse(p2.exists())
 
-            # 2차 재실행(Resume): 1쪽은 '이미 완료'로 건너뛰고 2쪽만 실행하여 EXIT_OK(0) 완료
-            rc2, out2 = self.run_hc("sample", "round", "run", "--round", "1", "--workers", "1")
+            rc2, out2 = self.run_hc("sample", "run", "--rounds", "flash_round1", "--workers", "1", "--no-copyrisk")
             self.assertEqual(rc2, EXIT_OK, out2)
-            self.assertIn("R01-001 (이미 완료)", out2)
-            self.assertTrue(p2_out.is_file())
-            self.assertEqual(attempt[0], 3)  # 1차(2회 시도) + 2차(미완료 1쪽만 1회 시도) = 총 3회
+            self.assertIn("F01-001 (이미 완료)", out2)
+            self.assertTrue(p2.is_file())
+            self.assertEqual(len(calls), 5)  # 1차: p1(S1+S2) + p2(S1 실패) / 2차: p2(S1+S2)
 
-    def test_scenario_a6_gate_failures_round0_and_futility(self) -> None:
-        """시나리오 A-6: 품질 게이트 불합격 시 EXIT_GATE_FAIL(1) 반환 및 failure_diagnosis.json 생성 검증."""
-        # Case 1: 본 실험 라운드에서 불량 전사본으로 인해 무익 중단(Futility) 도달
-        r1_dir = _make_fake_round_dir(self.root, "round1", "R01-", n_pages=2)
-        for p in json.loads((r1_dir / "manifest.json").read_text(encoding="utf-8"))["pages"]:
-            sp = sampling.SamplePage(**p)
-            d = r1_dir / "pages" / sp.dirname
-            (d / "hint_clean.txt").write_text(SAMPLE_OCR_TEXT, encoding="utf-8")
-            # 파이썬 구문 오류 + 워터마크 잔존으로 R6, R7 불합격 유도
-            (d / "vlm_out.md").write_text("KYOBO 교보문고\n```python\ndef broken(:\n```\n", encoding="utf-8")
+    def test_scenario_a6_gate2_failure_is_reported(self) -> None:
+        """A-6: Stage 2 구조 불합격(구문 오류·워터마크) 페이지는 score 에서 EXIT_GATE_FAIL(1) + failed_pages 로 보고."""
+        self._prepare_two_stage_round()
+        broken_md = "KYOBO 교보문고\n```python\ndef broken(:\n```\n"
+        calls: list[dict] = []
+        with (
+            patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}),
+            patch("handcrafted.vlm.Vlm.call_prompt", new=self._fake_two_stage_call(calls, stage2_md=broken_md)),
+        ):
+            rc, out = self.run_hc("sample", "run", "--rounds", "flash_round1", "--workers", "1", "--no-copyrisk")
+            self.assertEqual(rc, EXIT_OK, out)
+        rc2, out2 = self.run_hc("sample", "score", "--rounds", "flash_round1")
+        self.assertEqual(rc2, EXIT_GATE_FAIL, out2)
+        summary = json.loads((self.root / "sample" / "reports" / "two_stage_eval_2p.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(summary["failed_pages"]), 2)
+        self.assertEqual(summary["gate2_stage2"]["page_passed"], 0)
 
-        rc, out = self.run_hc(
-            "sample",
-            "round",
-            "eval",
-            "--rounds",
-            "1",
-            "--per-round",
-            "2",
-            "--p0",
-            "0.20",
-            "--alpha",
-            "0.05",
+    def test_scenario_a7_legacy_experiment_code_is_disabled(self) -> None:
+        """A-7: 구형 단일패스 실험 모듈은 import 불가, 구형 하위명령(run-all 등)은 인자 오류로 거부된다."""
+        import importlib.util
+
+        for mod in ("handcrafted.exp_round0", "handcrafted.exp_rounds", "handcrafted.sample_cli", "sample"):
+            self.assertIsNone(importlib.util.find_spec(mod), mod)
+        legacy_files = [
+            SCRIPTS_DIR / "handcrafted" / "exp_round0.py.legacy",
+            SCRIPTS_DIR / "handcrafted" / "exp_rounds.py.legacy",
+            SCRIPTS_DIR / "handcrafted" / "sample_cli.py.legacy",
+            SCRIPTS_DIR / "sample.py.legacy",
+        ]
+        for legacy in legacy_files:
+            self.assertTrue(legacy.is_file(), legacy)
+            self.assertFalse(os.access(legacy, os.X_OK), legacy)
+        with self.assertRaises(SystemExit):
+            self.run_hc("sample", "run-all")
+
+    def test_scenario_a8_lexical_diff_latex_and_hangul_line_wrap_regression(self) -> None:
+        """A-8: LaTeX 스타일(\\mathbf{X}, \\text{...}) 알맹이 보존 및 한글 줄바꿈 병합 Lexical Diff 회귀 검증."""
+        from handcrafted.two_stage_vlm import verify_lexical_preservation
+
+        vlm_txt = (
+            "파이썬 리스트의 경우 파라미터\n를 지정하지 않으면 스택\n의 끝에서 pop() 한다.\n"
+            "\\frac{\\partial L}{\\partial X} = (x_0)\t[식 5.15]"
         )
-        self.assertEqual(rc, EXIT_GATE_FAIL, out)
-        diag_path = self.root / "sample" / "reports" / "failure_diagnosis.json"
-        self.assertTrue(diag_path.is_file())
-        diag = json.loads(diag_path.read_text(encoding="utf-8"))
-        self.assertEqual(diag["decision"], "FAIL")
-        self.assertEqual(len(diag["failed_pages"]), 2)
+        candidate_md = (
+            "파이썬 리스트의 경우 파라미터를 지정하지 않으면 스택의 끝에서 `pop()` 한다.\n\n"
+            "$$\\frac{\\partial L}{\\partial \\mathbf{X}} = (x_0) \\qquad \\text{[식 5.15]}$$"
+        )
+        diff = verify_lexical_preservation(vlm_txt, candidate_md)
+        self.assertTrue(diff.passed, diff)
+        self.assertEqual(diff.token_recall, 1.0)
+        self.assertEqual(diff.numeric_recall, 1.0)
+        self.assertEqual(diff.non_figure_precision, 1.0)
 
     # ------------------------------------------------------------------
     # Track B: 프로덕션 도서 전사 및 실습 생성 파이프라인 (B-1 ~ B-6)
     # ------------------------------------------------------------------
 
     def test_scenario_b1_b2_b3_b4_ocr_and_vlm_self_correction_and_quarantine(self) -> None:
-        """시나리오 B-1(OCR 검색), B-2(VLM 합격), B-3(1회 자기교정 합격), B-4(불합격 격리 Quarantine) 검증."""
+        """B-1(OCR 검색), B-2(2단 VLM .vlm.txt->.md 합격), B-3(자기교정 합격), B-4(불합격·삭제꼼수 격리) 검증."""
         ocr_dir = self.root / "contents" / "테스트북" / ".ocr" / "테스트북"
         ocr_dir.mkdir(parents=True, exist_ok=True)
-        (ocr_dir / "page_0001.txt").write_text(SAMPLE_OCR_TEXT, encoding="utf-8")
-        (ocr_dir / "page_0002.txt").write_text(SAMPLE_OCR_TEXT, encoding="utf-8")
-        (ocr_dir / "page_0003.txt").write_text(SAMPLE_OCR_TEXT, encoding="utf-8")
+        (ocr_dir / "page_0001.ocr.txt").write_text(SAMPLE_OCR_TEXT, encoding="utf-8")
+        (ocr_dir / "page_0002.ocr.txt").write_text(SAMPLE_OCR_TEXT, encoding="utf-8")
+        (ocr_dir / "page_0003.ocr.txt").write_text(SAMPLE_OCR_TEXT, encoding="utf-8")
 
         # [시나리오 B-1] OCR 검색 및 상태 확인
         buf = io.StringIO()
@@ -316,111 +304,116 @@ class ScenarioSuiteTest(unittest.TestCase):
                 (tmp_dir / "page.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"0" * 256)
                 yield {"ok": True, "ink": 0.1, "width": 800, "height": 1000}
 
-        # [시나리오 B-2] p.1 정상 VLM 통과
-        # [시나리오 B-3] p.2 1차 구문 오류 -> 1회 자기교정(transcribe_self_correct)으로 통과
-        # [시나리오 B-4] p.3 1차 및 자기교정 모두 불합격 -> page_0003.failed.md 로 격리(Quarantine) 및 EXIT_GATE_FAIL(1)
         broken_md = CLEAN_VALID_MD.replace("x = np.array([10, 20, 30])", "def broken_syntax(:")
-        call_pno = [0]
+        deleted_code_md = CLEAN_VALID_MD.replace(
+            "```python\nx = np.array([10, 20, 30])\ny = pd.Series([0.25, 0.75])\n```\n\n", ""
+        )
+        mode = ["normal"]  # normal | retry_fix | always_broken | delete_cheat
 
-        def fake_transcribe(_self, _img, _hint="", **_kw):
-            call_pno[0] += 1
-            md = CLEAN_VALID_MD if call_pno[0] == 1 else broken_md
-            return VlmResult(text=md, model="gemini-3.8-flash", provider="gemini", tokens=100, seconds=0.3)
-
-        def fake_contrastive(_self, _img, _hint, max_items=30, **_kw):
-            res = fake_transcribe(_self, _img, _hint, max_items=max_items, **_kw)
-            return ContrastiveResult(draft=res, final=res, disagreements=[], second_call=False)
-
-        def fake_self_correct(_self, _img, _prev_md, _failed_rules):
-            # p.2(call_pno==2)는 교정 성공, p.3(call_pno==3)은 여전히 실패
-            md = CLEAN_VALID_MD if call_pno[0] == 2 else broken_md
-            return VlmResult(text=md, model="gemini-3.8-flash", provider="gemini", tokens=90, seconds=0.3)
+        def fake_call_prompt(_self, prompt, *, image=None, json_mode=False, thinking_budget=None):
+            head = prompt[:200]
+            if "1단계" in head:
+                return VlmResult(
+                    text=SAMPLE_OCR_TEXT, model="gemini-3.8-flash", provider="gemini", tokens=100, seconds=0.2
+                )
+            # Stage 2 initial 또는 self_correct
+            is_retry = "교정 전문가" in head or "불합격했습니다" in head
+            cur = mode[0]
+            if cur == "normal":
+                out = CLEAN_VALID_MD
+            elif cur == "retry_fix":
+                out = CLEAN_VALID_MD if is_retry else broken_md
+            elif cur == "always_broken":
+                out = broken_md
+            else:  # delete_cheat
+                out = deleted_code_md if is_retry else broken_md
+            return VlmResult(text=out, model="gemini-3.8-flash", provider="gemini", tokens=90, seconds=0.2)
 
         with (
             patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}),
             patch("handcrafted.ingest.ocr_book", side_effect=fake_ocr_book),
             patch("handcrafted.sampling.render_pages", side_effect=fake_render_pages),
-            patch("handcrafted.vlm.Vlm.transcribe", new=fake_transcribe),
-            patch("handcrafted.vlm.Vlm.transcribe_contrastive", new=fake_contrastive),
-            patch("handcrafted.vlm.Vlm.transcribe_self_correct", new=fake_self_correct),
+            patch("handcrafted.vlm.Vlm.call_prompt", new=fake_call_prompt),
         ):
-            # p.1 ~ p.2 실행 -> p.1 즉시 합격, p.2 1회 자기교정 합격 -> EXIT_OK(0)
-            rc_12, out_12 = self.run_hc("vlm", "테스트북", "--start", "1", "--end", "2")
-            self.assertEqual(rc_12, EXIT_OK, out_12)
+            # [B-2] p.1 정상 통과 -> .vlm.txt, .md, eval, 감사 매니페스트 생성
+            rc_1, out_1 = self.run_hc("vlm", "테스트북", "--start", "1", "--end", "1")
+            self.assertEqual(rc_1, EXIT_OK, out_1)
+            self.assertTrue((ocr_dir / "page_0001.vlm.txt").is_file())
             self.assertTrue((ocr_dir / "page_0001.md").is_file())
+            self.assertTrue((ocr_dir / "_visual_consult_manifest.json").is_file())
+
+            # [B-3] p.2 Stage 2 1차 불합격 -> 자기교정 합격
+            mode[0] = "retry_fix"
+            rc_2, out_2 = self.run_hc("vlm", "테스트북", "--start", "2", "--end", "2")
+            self.assertEqual(rc_2, EXIT_OK, out_2)
+            self.assertTrue((ocr_dir / "page_0002.vlm.txt").is_file())
             self.assertTrue((ocr_dir / "page_0002.md").is_file())
-            eval2 = json.loads((ocr_dir / "page_0002.eval.json").read_text(encoding="utf-8"))
+            eval2 = json.loads((ocr_dir / "page_0002.md.eval.json").read_text(encoding="utf-8"))
             self.assertTrue(eval2["self_corrected"])
             self.assertTrue(eval2["page_passed"])
 
-            # p.3 실행 -> 1회 자기교정 후에도 불합격 -> page_0003.failed.md 격리 & EXIT_GATE_FAIL(1)
+            # [B-4a] p.3 1차 및 자기교정 모두 불합격 -> page_0003.failed.md 격리 & EXIT_GATE_FAIL(1)
+            mode[0] = "always_broken"
             rc_3, out_3 = self.run_hc("vlm", "테스트북", "--start", "3", "--end", "3")
             self.assertEqual(rc_3, EXIT_GATE_FAIL, out_3)
             self.assertFalse((ocr_dir / "page_0003.md").exists())
             self.assertTrue((ocr_dir / "page_0003.failed.md").is_file())
-            eval3 = json.loads((ocr_dir / "page_0003.eval.json").read_text(encoding="utf-8"))
+            eval3 = json.loads((ocr_dir / "page_0003.md.eval.json").read_text(encoding="utf-8"))
             self.assertTrue(eval3["quarantined"])
 
-            # p.4 실행 -> 1회 자기교정이 코드블록을 통째로 삭제(Goodhart's Law 꼼수)할 경우 교정본 채택 거부 및 격리 검증
+            # [B-4b] p.4(레거시 .txt 폴백 입력) 자기교정 시 코드 삭제 꼼수(Goodhart's Law) -> LexicalDiff 차단 & 격리
             (ocr_dir / "page_0004.txt").write_text(SAMPLE_OCR_TEXT, encoding="utf-8")
-            deleted_code_md = CLEAN_VALID_MD.replace(
-                "```python\nx = np.array([10, 20, 30])\ny = pd.Series([0.25, 0.75])\n```\n\n", ""
-            )
-            with patch(
-                "handcrafted.vlm.Vlm.transcribe_self_correct",
-                new=lambda _s, _i, _p, _f: VlmResult(
-                    text=deleted_code_md, model="gemini-2.5-pro", provider="gemini", tokens=80, seconds=0.2
-                ),
-            ):
-                rc_4, out_4 = self.run_hc("vlm", "테스트북", "--start", "4", "--end", "4")
-                self.assertEqual(rc_4, EXIT_GATE_FAIL, out_4)
-                self.assertFalse((ocr_dir / "page_0004.md").exists())
-                self.assertTrue((ocr_dir / "page_0004.failed.md").is_file())
+            mode[0] = "delete_cheat"
+            rc_4, out_4 = self.run_hc("vlm", "테스트북", "--start", "4", "--end", "4")
+            self.assertEqual(rc_4, EXIT_GATE_FAIL, out_4)
+            self.assertFalse((ocr_dir / "page_0004.md").exists())
+            self.assertTrue((ocr_dir / "page_0004.failed.md").is_file())
 
     def test_scenario_b5_b6_and_c1_production_sync_fail_closed_and_learner_loop(self) -> None:
-        """시나리오 B-5(신규 도서/항목 생성 및 hc sync), B-6(오염 데이터 차단), C-1(학습자 실습 루프 및 코드 보존) 검증."""
+        """시나리오 B-5(신규 도서 .txt IR 생성 및 hc sync), B-6(오염 데이터 차단), C-1(학습자 실습 루프 및 코드 보존) 검증."""
+        from handcrafted.loader import format_items_txt
+
         ocr_dir = self.root / "contents" / "테스트북" / ".ocr" / "테스트북"
         ocr_dir.mkdir(parents=True, exist_ok=True)
-        (ocr_dir / "page_0001.txt").write_text("1장 기초\ndef add(a, b):\n    return a + b\n", encoding="utf-8")
+        (ocr_dir / "page_0001.ocr.txt").write_text("1장 기초\ndef add(a, b):\n    return a + b\n", encoding="utf-8")
 
-        # [시나리오 B-5] hc new 로 도서 및 항목 스캐폴딩 생성
+        # [시나리오 B-5] hc new 로 도서 및 항목 IR(.txt) 스캐폴딩 생성
         rc_new, out_new = self.run_hc("new", "테스트북", "1", "2", "--title", "두 수 더하기")
         self.assertEqual(rc_new, EXIT_OK, out_new)
-        item_file = self.root / "content_data" / "테스트북" / "테스트북_001_02.py"
+        item_file = self.root / "content_data" / "테스트북" / "테스트북_001_02.txt"
         self.assertTrue(item_file.is_file())
 
         # [시나리오 B-6] 잘못된 expected_output 주입 시 hc sync 가 1단계(validate --run)에서 즉시 차단(EXIT_GATE_FAIL=1)
         bad_content = item_file.read_text(encoding="utf-8").replace(
-            '"expected_output": "1장 기초"', '"expected_output": "999999"'
+            "=== EXPECTED_OUTPUT ===\n42", "=== EXPECTED_OUTPUT ===\n999999"
         )
         item_file.write_text(bad_content, encoding="utf-8")
         rc_bad_sync, out_bad_sync = self.run_hc("sync", "--no-doctree")
         self.assertEqual(rc_bad_sync, EXIT_GATE_FAIL, out_bad_sync)
-        # 오염된 "999999" 가 practice/ 의 README.md 로 전파되지 않았음을 검증
         for rm in (self.root / "practice" / "테스트북").rglob("README.md"):
             self.assertNotIn("999999", rm.read_text(encoding="utf-8"))
 
-        # 정상 ITEMS 로 수정 후 hc sync 실행 -> 5단계 전 과정 통과(EXIT_OK=0)
-        good_item_py = '''"""테스트북 p.1 L2 실습 데이터."""
-
-ITEMS = [
-    {
-        "section_dir": "01_기초",
-        "section_title": "1장. 기초",
-        "num": "01",
-        "slug": "두_수_더하기",
-        "title": "두 수 더하기",
-        "page": "p.1",
-        "line": "2",
-        "concept": "두 정수를 인자로 받아 합을 출력하는 함수를 작성합니다.",
-        "steps": ["add 함수를 정의하고 add(2, 3)의 결과를 출력하세요."],
-        "target_code": "def add(a: int, b: int) -> int:\\n    return a + b\\n\\nprint(add(2, 3))\\n",
-        "expected_output": "5",
-        "test_code": "from main import add\\n\\n\\ndef test_add() -> None:\\n    assert add(2, 3) == 5\\n",
-    }
-]
-'''
-        item_file.write_text(good_item_py, encoding="utf-8")
+        # 정상 .txt IR 로 수정 후 hc sync 실행 -> 전 과정 통과(EXIT_OK=0)
+        good_ir = format_items_txt(
+            [
+                {
+                    "section_dir": "01_기초",
+                    "section_title": "1장. 기초",
+                    "num": "01",
+                    "slug": "두_수_더하기",
+                    "title": "두 수 더하기",
+                    "page": "p.1",
+                    "line": "2",
+                    "concept": "두 정수를 인자로 받아 합을 출력하는 함수를 작성합니다.",
+                    "steps": ["add 함수를 정의하고 add(2, 3)의 결과를 출력하세요."],
+                    "target_code": "def add(a: int, b: int) -> int:\n    return a + b\n\nprint(add(2, 3))\n",
+                    "expected_output": "5",
+                    "test_code": "from main import add\n\n\ndef test_add() -> None:\n    assert add(2, 3) == 5\n",
+                }
+            ],
+            header_comment="테스트북 p.1 L2 실습 IR (.txt)",
+        )
+        item_file.write_text(good_ir, encoding="utf-8")
         rc_sync1, out_sync1 = self.run_hc("sync", "--no-doctree", "--no-tests")
         self.assertEqual(rc_sync1, EXIT_OK, out_sync1)
 

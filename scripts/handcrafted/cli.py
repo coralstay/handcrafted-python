@@ -10,10 +10,10 @@ scripts/hc locate <경로|키워드|--tree>   실습 위치 색인·검색·목�
 scripts/hc audit [<도서>] [--run-tests] practice/ 전수 감사 (구문, ruff 린트, 전체 테스트, audit_report.txt)
 scripts/hc frontmatter                  practice/ 파일 @file/@path/@book 프론트매터 정규화
 scripts/hc sync                         전체 파이프라인 원자적 동기화 (validate --run → generate → frontmatter → extlibs → audit)
-scripts/hc ocr <도서> [--start N --end M] PDF 페이지 Vision OCR → contents/<도서>/.ocr/page_NNNN.txt
-scripts/hc vlm <도서> [--start N --end M] PDF 페이지 VLM 정밀 전사 + 9대 무인 규칙 검증 + 1회 자기교정 + 불합격 격리
-scripts/hc parse <도서> [--start N --end M] 전사 페이지(page_NNNN.md/.txt) → 챕터·장·절·문단 파싱 중간결과물(content_data/) 생성
-scripts/hc sample <하위명령...>           무작위 표본 추출 및 VLM 전사 실험 파이프라인 (run-all, copyrisk, round 등)
+scripts/hc ocr <도서> [--start N --end M] PDF 페이지 Vision OCR → contents/<도서>/.ocr/<도서>/page_NNNN.ocr.txt
+scripts/hc vlm <도서> [--start N --end M] 2단 분리 VLM 전사(page_NNNN.vlm.txt -> page_NNNN.md) + Gate1/2 + 격리
+scripts/hc parse <도서> [--start N --end M] 전사 페이지(.md/.vlm.txt/.ocr.txt) → 문단 파싱 중간결과물(content_data/*.txt) 생성
+scripts/hc sample run|score [--rounds ...] 2단 분리(.ocr.txt → .vlm.txt → .md) 대응표본 실험 및 채점
 scripts/hc doc <이름> | --list <키워드>  오프라인 파이썬 문서 (pydoc)
 scripts/hc extlibs                      import 모듈 소스 위치 색인 → EXTERNAL_LIBRARIES.md
 scripts/hc reset <실습경로>             실습 과제를 .skeleton/ 초기 상태로 복원
@@ -111,7 +111,7 @@ def _run_checks(item) -> list[ValidationIssue]:
 def cmd_validate(layout: Layout, args: argparse.Namespace) -> int:
     books = _select_books(layout, args.book)
     if not books:
-        print("검증할 도서가 없습니다 (content_data/<도서>/*.py 없음).")
+        print("검증할 도서가 없습니다 (content_data/<도서>/*.txt 없음).")
         return 0
     total_items = total_issues = 0
     for book in books:
@@ -253,8 +253,10 @@ def cmd_ocr(layout: Layout, args: argparse.Namespace) -> int:
     book_rel, _pdf_path = ingest.resolve_book_pdf(layout, args.book)
     print(f"🔍 OCR: {book_rel}")
     out_dir = ingest.ocr_book(layout, str(book_rel), start=args.start, end=args.end, mode="ocr", force=args.force)
-    pages_done = len(list(out_dir.glob("page_*.txt")))
-    print(f"✨ {pages_done}개 페이지 텍스트 추출 완료: {layout.rel(out_dir)}/")
+    ocr_files = [
+        p for p in out_dir.iterdir() if ingest._NEW_OCR_TXT_RE.match(p.name) or ingest._LEGACY_OCR_TXT_RE.match(p.name)
+    ]
+    print(f"✨ {len(ocr_files)}개 페이지 OCR 텍스트(.ocr.txt) 추출 완료: {layout.rel(out_dir)}/")
     return 0
 
 
@@ -292,7 +294,9 @@ def cmd_parse(layout: Layout, args: argparse.Namespace) -> int:
 
 
 def cmd_sample(layout: Layout, args: argparse.Namespace) -> int:
-    from handcrafted import sample_cli
+    # 구형 단일패스 실험(sample_cli / exp_round0* / exp_rounds)은 `.legacy`로 비활성화되었고,
+    # `hc sample`은 신규 2단 분리(.ocr.txt -> .vlm.txt -> .md) 대응표본 실험기만 호출한다.
+    from handcrafted import exp_two_stage
 
     argv = list(args.sample_args)
     if argv and argv[0] == "--":
@@ -301,7 +305,7 @@ def cmd_sample(layout: Layout, args: argparse.Namespace) -> int:
         argv = ["--help"]
     elif "--root" not in argv:
         argv = ["--root", str(layout.root), *argv]
-    return sample_cli.main(argv)
+    return exp_two_stage.main(argv)
 
 
 def cmd_doc(layout: Layout, args: argparse.Namespace) -> int:
@@ -333,7 +337,8 @@ HELP_CHEATSHEET = """===========================================================
 ======================================================================
  디렉토리 및 파일 명명 규칙:
    contents/<도서명>/<도서명>.pdf                       원본 PDF
-   content_data/<도서명>/<도서명>_<페이지>_<줄>.py     예제 데이터 모듈 (ITEM 정의)
+   contents/<도서명>/.ocr/<도서명>/page_NNNN.{ocr.txt,vlm.txt,md}
+   content_data/<도서명>/<도서명>_<페이지>_<줄>.txt    예제 중간결과물 IR (섹션형 텍스트)
    content_data/<도서명>/__init__.py                   도서 메타데이터 & 환경 (BOOK 정의)
    scripts/<도서명>/<도서명>_<페이지>_<줄>.py          예제 개별 생성/검증 스크립트
    practice/<도서명>/<장>/<항목>/                       main.py · test_main.py · test.py · README.md
@@ -377,10 +382,10 @@ HELP_CHEATSHEET = """===========================================================
     hc parse <도서명> [--start N --end M] [--generate] [--force]
     ./scripts/ocr.py status | search | export | toc
 
- 11. 무작위 표본 인식률 검증 (α=0.0005, 상세 문서: README.md):
-    hc sample run-all --provider gemini --model gemini-2.5-pro
-    hc sample copyrisk draw | prepare | run | score
-    hc sample round plan | draw | prepare | run | eval
+ 11. 2단 분리 VLM 대응표본 실험 (상세 문서: sample/FINAL_EXPERIMENT_REPORT.md):
+    hc sample run   --rounds flash_round1 [flash_round2 ...] [--workers 6] [--force]
+    hc sample score --rounds flash_round1 ... flash_round5 [--write-report]
+    (구형 단일패스 실험 run-all / copyrisk / round 명령은 *.py.legacy 로 비활성화됨)
 ======================================================================"""
 
 
@@ -470,12 +475,12 @@ def build_parser() -> argparse.ArgumentParser:
     ocr_parser.set_defaults(func=cmd_ocr)
 
     vlm_parser = subparsers.add_parser(
-        "vlm", help="VLM 보조형(방식 A)/대조형(방식 B) 정밀 전사 + 9대 무인 규칙 검증 + 1회 자기교정 + 불합격 격리"
+        "vlm", help="2단 분리 VLM 전처리(page_NNNN.vlm.txt, Gate 1) -> 구조화(page_NNNN.md, Gate 2 + Lexical Diff)"
     )
     vlm_parser.add_argument("book", help="도서명 또는 PDF 경로")
     vlm_parser.add_argument("--start", type=int, default=None)
     vlm_parser.add_argument("--end", type=int, default=None)
-    vlm_parser.add_argument("--method", choices=["A", "B", "only"], default="A")
+    vlm_parser.add_argument("--method", choices=["A", "B", "only", "none"], default="A")
     vlm_parser.add_argument("--provider", choices=["gemini", "vllm"], default="gemini")
     vlm_parser.add_argument("--model", default="gemini-3.8-flash")
     vlm_parser.add_argument("--no-self-correct", action="store_true")
@@ -484,7 +489,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     parse_parser = subparsers.add_parser(
         "parse",
-        help="전사된 페이지(page_NNNN.md/.txt)를 챕터·장·절·문단 단위로 파싱해 content_data/ 중간 결과물 생성",
+        help="전사된 페이지(.md/.vlm.txt/.ocr.txt)를 장·절·문단 단위로 파싱해 content_data/*.txt IR 생성",
     )
     parse_parser.add_argument("book", help="도서명 또는 PDF 경로")
     parse_parser.add_argument("--start", type=int, default=1)
@@ -496,9 +501,11 @@ def build_parser() -> argparse.ArgumentParser:
     parse_parser.set_defaults(func=cmd_parse)
 
     sample_parser = subparsers.add_parser(
-        "sample", help="무작위 표본 추출 및 VLM 전사 실험 파이프라인 (run-all, copyrisk, round 등)"
+        "sample", help="2단 분리(.ocr.txt → .vlm.txt → .md) 대응표본 실험 및 채점 (run, score)"
     )
-    sample_parser.add_argument("sample_args", nargs=argparse.REMAINDER, help="sample.py 하위 명령어 및 인자")
+    sample_parser.add_argument(
+        "sample_args", nargs=argparse.REMAINDER, help="exp_two_stage 하위 명령어(run | score) 및 인자"
+    )
     sample_parser.set_defaults(func=cmd_sample)
 
     doc_parser = subparsers.add_parser("doc", help="오프라인 파이썬 문서 (pydoc)")
@@ -535,9 +542,9 @@ def main(argv: list[str] | None = None) -> int:
             idx += 1
 
     if remaining_args and remaining_args[0] == "sample":
-        import sample as sample_cli
+        from handcrafted import exp_two_stage
 
-        return sample_cli.main([*root_args, *(remaining_args[1:] or ["--help"])])
+        return exp_two_stage.main([*root_args, *(remaining_args[1:] or ["--help"])])
 
     if remaining_args and remaining_args[0] == "snippets":
         root_dir = (

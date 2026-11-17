@@ -311,7 +311,7 @@ def _gemini_generate(
         used_model = curr_model
         strip_line_marker = use_marker
         url = f"{GEMINI_BASE}/models/{curr_model}:generateContent"
-        generation_config: dict = {"temperature": curr_temp, "maxOutputTokens": 4096 if json_mode else 32768}
+        generation_config: dict = {"temperature": curr_temp, "maxOutputTokens": 4096 if json_mode else 8192}
         if curr_seed is not None:
             generation_config["seed"] = curr_seed
         if curr_budget is not None and curr_budget >= 0:
@@ -326,14 +326,16 @@ def _gemini_generate(
             raise VlmTransientError(f"Gemini 응답에 후보가 없습니다: {feedback_summary}")
         first_candidate = candidates[0]
         finish_reason = first_candidate.get("finishReason", "STOP")
-        if finish_reason in ("RECITATION", "MAX_TOKENS") and attempt_idx + 1 < len(attempt_plan):
+        if finish_reason == "RECITATION" and attempt_idx + 1 < len(attempt_plan):
             continue
         break
 
-    if finish_reason in ("MAX_TOKENS", "SAFETY", "RECITATION", "PROHIBITED_CONTENT", "BLOCKLIST"):
-        raise VlmTransientError(f"Gemini 비정상 종료 (finishReason={finish_reason})")
     candidate_parts = first_candidate.get("content", {}).get("parts", [])
     response_text = "".join(part.get("text", "") for part in candidate_parts if not part.get("thought"))
+    if finish_reason in ("SAFETY", "RECITATION", "PROHIBITED_CONTENT", "BLOCKLIST") or (
+        finish_reason == "MAX_TOKENS" and not response_text.strip()
+    ):
+        raise VlmTransientError(f"Gemini 비정상 종료 (finishReason={finish_reason})")
     if strip_line_marker:
         response_text = re.sub(r"(?m)^\[L\]\s?", "", response_text)
     if not response_text.strip():
@@ -431,7 +433,35 @@ class Vlm:
         if not self.model:
             self.model = DEFAULT_GEMINI_MODEL if self.provider == "gemini" else DEFAULT_VLLM_MODEL
 
-    def _call(self, image: Path, prompt: str, json_mode: bool = False) -> VlmResult:
+    def call_prompt(
+        self,
+        prompt: str,
+        *,
+        image: Path | None = None,
+        json_mode: bool = False,
+        thinking_budget: int | None = None,
+    ) -> VlmResult:
+        """텍스트 단독(image=None) 또는 이미지+텍스트(image=Path) 프롬프트를 실행한다."""
+        effective_budget = thinking_budget if thinking_budget is not None else self.thinking_budget
+        if image is None:
+            if self.provider == "gemini":
+                return _gemini_generate(
+                    self.model,
+                    [{"text": prompt}],
+                    json_mode=json_mode,
+                    timeout=self.timeout,
+                    temperature=self.temperature,
+                    seed=self.seed,
+                    thinking_budget=effective_budget,
+                )
+            return _vllm_chat(
+                self.base_url,
+                self.model,
+                [{"type": "text", "text": prompt}],
+                timeout=self.timeout,
+                temperature=self.temperature,
+            )
+
         mime_type, encoded_image = _b64(image)
         if self.provider == "gemini":
             parts = [{"inline_data": {"mime_type": mime_type, "data": encoded_image}}, {"text": prompt}]
@@ -442,7 +472,7 @@ class Vlm:
                 timeout=self.timeout,
                 temperature=self.temperature,
                 seed=self.seed,
-                thinking_budget=self.thinking_budget,
+                thinking_budget=effective_budget,
             )
         message_content = [
             {"type": "image_url", "image_url": {"url": f"data:{mime_type};base64,{encoded_image}"}},
@@ -451,6 +481,9 @@ class Vlm:
         return _vllm_chat(
             self.base_url, self.model, message_content, timeout=self.timeout, temperature=self.temperature
         )
+
+    def _call(self, image: Path, prompt: str, json_mode: bool = False) -> VlmResult:
+        return self.call_prompt(prompt, image=image, json_mode=json_mode)
 
     def transcribe(self, image: Path, hint: str = "", style: str = "strict") -> VlmResult:
         """단독(hint='') 또는 방식 A(단일 패스 힌트 포함) 전사를 수행한다."""

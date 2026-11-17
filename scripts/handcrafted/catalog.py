@@ -1,7 +1,7 @@
 """도서 카탈로그: contents/ · content_data/ · practice/ 를 같은 도서 경로로 묶는다.
 
 도서 경로(rel)는 contents/ 아래 도서 디렉토리 경로이며, 기본값은 PDF 파일명(확장자 제외)이다.
-    contents/<rel>/*.pdf  ↔  content_data/<rel>/*.py  ↔  practice/<rel>/
+    contents/<rel>/*.pdf  ↔  content_data/<rel>/*.txt  ↔  practice/<rel>/
 도서 메타데이터는 content_data/<rel>/__init__.py 의 BOOK 딕셔너리에서 읽고,
 없으면 디렉토리 이름의 하이픈을 공백으로 바꿔 제목으로 쓴다.
 """
@@ -149,7 +149,7 @@ def make_book(layout: Layout, rel: PurePosixPath) -> Book:
 
 
 def discover_books(layout: Layout) -> list[Book]:
-    """content_data/ 아래에서 데이터 모듈(*.py)이나 __init__.py를 가진 도서 디렉토리를 모두 찾는다."""
+    """content_data/ 아래에서 데이터 파일(*.txt/*.py)이나 __init__.py를 가진 도서 디렉토리를 모두 찾는다."""
     if not layout.content_data.is_dir():
         return []
     books: list[Book] = []

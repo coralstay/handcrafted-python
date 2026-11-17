@@ -1,8 +1,15 @@
 /contents/
 /content_data/
+# 상용 원서 기반 실습 및 개별 래퍼 스크립트는 공개 저장소에서 제외 (로컬 생성·실행 전용; 자체 집필 *-핸드크래프티드만 추적)
+/practice/*/
+!/practice/*-핸드크래프티드/
 practice/**/README.md
 practice/**/assets/
 practice/**/.skeleton/
+/scripts/*/
+!/scripts/handcrafted/
+!/scripts/tests/
+!/scripts/*-핸드크래프티드/
 __pycache__/
 *.pyc
 .ruff_cache/

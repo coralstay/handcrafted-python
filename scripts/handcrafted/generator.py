@@ -203,7 +203,13 @@ def generate_for_item_file(
     book_name = target_path.parent.name
     filename = target_path.name
 
-    data_file = layout.content_data / book_name / filename
+    txt_candidate = layout.content_data / book_name / Path(filename).with_suffix(".txt")
+    py_candidate = layout.content_data / book_name / Path(filename).with_suffix(".py")
+    data_file = (
+        txt_candidate
+        if txt_candidate.is_file()
+        else (py_candidate if py_candidate.is_file() else layout.content_data / book_name / filename)
+    )
     if not data_file.is_file():
         raise FileNotFoundError(f"대응하는 content_data 파일이 없습니다: {data_file}")
 
@@ -211,8 +217,8 @@ def generate_for_item_file(
     raw_items = load_raw_items(data_file)
     report = ValidationReport()
     for index, raw_item in enumerate(raw_items, 1):
-        book._resolve_source_files(raw_item, f"{book_name}/{filename}", index, report)
-    validate_items(raw_items, f"{book_name}/{filename}", report)
+        book._resolve_source_files(raw_item, f"{book_name}/{data_file.name}", index, report)
+    validate_items(raw_items, f"{book_name}/{data_file.name}", report)
 
     if not report.ok:
         issues_str = "\n".join(str(issue) for issue in report.issues)

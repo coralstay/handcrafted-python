@@ -81,15 +81,19 @@ def load_book_gold_codes(layout: Layout, book_name: str) -> list[str]:
                 continue
     data_dir = layout.content_data / book_name
     if data_dir.is_dir():
-        for py_file in sorted(data_dir.glob("*.py")):
-            if py_file.name == "__init__.py":
-                continue
-            try:
-                code_text = py_file.read_text(encoding="utf-8", errors="ignore").strip()
-                if code_text:
-                    codes.append(code_text)
-            except OSError:
-                continue
+        from handcrafted.loader import data_modules, load_raw_items
+
+        data_files = data_modules(data_dir)
+        if len(data_files) <= 20:
+            for data_file in data_files:
+                try:
+                    for raw in load_raw_items(data_file):
+                        if isinstance(raw, dict) and isinstance(raw.get("target_code"), str):
+                            code_text = raw["target_code"].strip()
+                            if code_text:
+                                codes.append(code_text)
+                except Exception:
+                    continue
     _GOLD_CODE_CACHE[book_name] = codes
     return codes
 
@@ -128,6 +132,7 @@ class OcrBookStatus:
     extracted_pages: int
     has_toc: bool
     ocr_dir: Path
+    verified_vlm_pages: int = 0
     verified_md_pages: int = 0
     quarantined_pages: int = 0
 
@@ -283,26 +288,64 @@ def strip_code_line_numbers(code: str) -> str:
     return "\n".join(cleaned_lines)
 
 
+_LEGACY_OCR_TXT_RE = re.compile(r"^page_0*(\d+)\.txt$")
+_NEW_OCR_TXT_RE = re.compile(r"^page_0*(\d+)\.ocr\.txt$")
+_VLM_PLAIN_TXT_RE = re.compile(r"^page_0*(\d+)\.vlm\.txt$")
+_VLM_FAILED_TXT_RE = re.compile(r"^page_0*(\d+)\.vlm\.failed\.txt$")
+_MD_PAGE_RE = re.compile(r"^page_0*(\d+)\.md$")
+_MD_FAILED_RE = re.compile(r"^page_0*(\d+)\.failed\.md$")
+
+
+def resolve_ocr_text_path(out_dir: Path, page_number: int) -> Path | None:
+    """광학 OCR 입력 파일 경로를 `page_NNNN.ocr.txt` 우선 -> 구형 `page_NNNN.txt` 폴백으로 해석한다."""
+    new_path = out_dir / f"page_{page_number:04d}.ocr.txt"
+    if new_path.is_file() and new_path.stat().st_size > 0:
+        return new_path
+    legacy_path = out_dir / f"page_{page_number:04d}.txt"
+    if legacy_path.is_file() and legacy_path.stat().st_size > 0:
+        return legacy_path
+    return None
+
+
 def _resolve_page_files(out_dir: Path) -> list[tuple[int, Path]]:
-    """페이지별로 검증된 VLM 마크다운(`page_NNNN.md`)이 있으면 우선 사용하고, 없으면 `page_NNNN.txt`로 폴백한다 (`*.failed.md` 격리본은 `.txt` 폴백도 완전 차단)."""
+    """우선순위: `page_NNNN.md` > `page_NNNN.vlm.txt` > `page_NNNN.ocr.txt` > `page_NNNN.txt`.
+
+    `*.failed.md` 또는 `*.vlm.failed.txt`로 격리된 페이지는 정식 산출물이 없으면 하위 폴백도 차단한다.
+    """
     files_by_page: dict[int, Path] = {}
     quarantined_pages: set[int] = set()
-    for md_file in sorted(out_dir.glob("page_*.failed.md")):
-        digits = "".join(char for char in md_file.stem.removesuffix(".failed") if char.isdigit())
-        if digits:
-            quarantined_pages.add(int(digits))
-    for txt_file in sorted(out_dir.glob("page_*.txt")):
-        digits = "".join(char for char in txt_file.stem if char.isdigit())
-        if digits and int(digits) not in quarantined_pages:
-            files_by_page[int(digits)] = txt_file
-    for md_file in sorted(out_dir.glob("page_*.md")):
-        if md_file.name.endswith(".failed.md"):
-            continue
-        digits = "".join(char for char in md_file.stem if char.isdigit())
-        if digits and md_file.stat().st_size > 0:
-            page_num = int(digits)
-            quarantined_pages.discard(page_num)
-            files_by_page[page_num] = md_file
+    all_files = sorted(out_dir.iterdir()) if out_dir.is_dir() else []
+
+    for path in all_files:
+        m = _MD_FAILED_RE.match(path.name) or _VLM_FAILED_TXT_RE.match(path.name)
+        if m:
+            quarantined_pages.add(int(m.group(1)))
+
+    # 계층 1-A: 광학 OCR (구형 .txt -> 신규 .ocr.txt 순으로 덮어씀)
+    for pattern in (_LEGACY_OCR_TXT_RE, _NEW_OCR_TXT_RE):
+        for path in all_files:
+            m = pattern.match(path.name)
+            if m and path.stat().st_size > 0:
+                pno = int(m.group(1))
+                if pno not in quarantined_pages:
+                    files_by_page[pno] = path
+
+    # 계층 1-B: 검증 완료된 VLM 순수 평문 정본 (.vlm.txt)
+    for path in all_files:
+        m = _VLM_PLAIN_TXT_RE.match(path.name)
+        if m and path.stat().st_size > 0:
+            pno = int(m.group(1))
+            if pno not in quarantined_pages:
+                files_by_page[pno] = path
+
+    # 계층 2: 최종 구조화 마크다운 (.md)
+    for path in all_files:
+        m = _MD_PAGE_RE.match(path.name)
+        if m and path.stat().st_size > 0:
+            pno = int(m.group(1))
+            quarantined_pages.discard(pno)
+            files_by_page[pno] = path
+
     return sorted(files_by_page.items())
 
 
@@ -404,12 +447,21 @@ def ocr_status(layout: Layout, book_query: str | None = None) -> list[OcrBookSta
         out_dir = ocr_output_dir(layout, book_rel, pdf_path)
         resolved = _resolve_page_files(out_dir) if out_dir.is_dir() else []
         pages_done = len(resolved)
-        verified_md = (
-            sum(1 for md_file in out_dir.glob("page_*.md") if not md_file.name.endswith(".failed.md"))
+        verified_vlm = (
+            sum(1 for f in out_dir.iterdir() if _VLM_PLAIN_TXT_RE.match(f.name) and f.stat().st_size > 0)
             if out_dir.is_dir()
             else 0
         )
-        quarantined = len(list(out_dir.glob("page_*.failed.md"))) if out_dir.is_dir() else 0
+        verified_md = (
+            sum(1 for f in out_dir.iterdir() if _MD_PAGE_RE.match(f.name) and f.stat().st_size > 0)
+            if out_dir.is_dir()
+            else 0
+        )
+        quarantined = (
+            sum(1 for f in out_dir.iterdir() if _MD_FAILED_RE.match(f.name) or _VLM_FAILED_TXT_RE.match(f.name))
+            if out_dir.is_dir()
+            else 0
+        )
         has_toc = (out_dir / "toc.json").is_file() if out_dir.is_dir() else False
 
         total_pages = max((page_num for page_num, _ in resolved), default=pages_done)
@@ -422,6 +474,7 @@ def ocr_status(layout: Layout, book_query: str | None = None) -> list[OcrBookSta
                 extracted_pages=pages_done,
                 has_toc=has_toc,
                 ocr_dir=out_dir,
+                verified_vlm_pages=verified_vlm,
                 verified_md_pages=verified_md,
                 quarantined_pages=quarantined,
             )

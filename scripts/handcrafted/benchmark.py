@@ -115,7 +115,18 @@ def cer(candidate: str, reference: str) -> float:
 def similarity(a: str, b: str) -> float:
     if not a and not b:
         return 1.0
-    return 1.0 - edit_distance(a, b) / max(len(a), len(b))
+    if not a or not b:
+        return 0.0
+    max_len = max(len(a), len(b))
+    min_len = min(len(a), len(b))
+    # 길이 차이가 극단적이거나 무한 반복 루프(>4000자)인 경우 O(N*M) 순수 파이썬 DP 병목 방지
+    if _RF is None and max_len > 4000:
+        if min_len / max_len < 0.25:
+            return 0.0
+        a = a[:4000]
+        b = b[:4000]
+        max_len = max(len(a), len(b))
+    return 1.0 - edit_distance(a, b) / max_len
 
 
 def ned(candidate: str, reference: str) -> float:
@@ -1151,7 +1162,7 @@ def best_codebleu_snippet_sim(blk: str, gold_codes: list[str]) -> tuple[float, f
     cleaned_block = _strip_repl(blk)
     block_lines = [line for line in cleaned_block.splitlines() if line.strip()]
     compact_block = norm_compact(cleaned_block)
-    if len(compact_block) < 15:
+    if len(compact_block) < 15 or len(compact_block) > 3000:
         return 0.0, 0.0
     best_sim = 0.0
     best_window_code = ""
@@ -1160,15 +1171,18 @@ def best_codebleu_snippet_sim(blk: str, gold_codes: list[str]) -> tuple[float, f
         compact_gold = norm_compact(gold_code)
         if compact_block in compact_gold:
             return 1.0, 1.0
-        full_sim = similarity(compact_block, compact_gold)
-        if full_sim > best_sim:
-            best_sim = full_sim
-            best_window_code = gold_code
+        if min(len(compact_block), len(compact_gold)) / max(len(compact_block), len(compact_gold), 1) >= 0.45:
+            full_sim = similarity(compact_block, compact_gold)
+            if full_sim > best_sim:
+                best_sim = full_sim
+                best_window_code = gold_code
         gold_lines = [line for line in gold_code.splitlines() if line.strip() and not line.strip().startswith("#")]
         if len(gold_lines) > window_line_count:
             for start_idx in range(0, len(gold_lines) - window_line_count + 1):
                 window_str = "\n".join(gold_lines[start_idx : start_idx + window_line_count])
                 compact_window = norm_compact(window_str)
+                if min(len(compact_block), len(compact_window)) / max(len(compact_block), len(compact_window), 1) < 0.45:
+                    continue
                 window_sim = similarity(compact_block, compact_window)
                 if window_sim > best_sim:
                     best_sim = window_sim

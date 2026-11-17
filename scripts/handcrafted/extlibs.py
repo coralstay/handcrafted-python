@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from handcrafted.atomic import atomic_write_text
-from handcrafted.catalog import discover_books
+from handcrafted.catalog import Book, discover_books
 from handcrafted.paths import Layout
 
 OUTPUT_NAME = "README.md"
@@ -54,17 +54,39 @@ def imported_modules(code: str) -> set[str]:
     return names
 
 
+def _is_self_authored_book(book_name: str) -> bool:
+    return "핸드크래프티드" in book_name
+
+
+def _safe_practice_label(layout: Layout, file_path: Path) -> str:
+    rel_parts = file_path.relative_to(layout.practice).parts
+    if rel_parts and not _is_self_authored_book(rel_parts[0]):
+        book_name = rel_parts[0]
+        section_tag = rel_parts[1].split("_", 1)[0] if len(rel_parts) > 2 else ""
+        return f"practice/{book_name}/{section_tag or 'sec'}/{file_path.name}"
+    return layout.rel(file_path)
+
+
+def _safe_content_label(book: Book, item) -> str:
+    if not _is_self_authored_book(book.rel.name):
+        raw_page = str(item.page or "?")
+        page_label = raw_page if raw_page.startswith("p.") else f"p.{raw_page}"
+        return f"content_data/{book.rel} ({page_label})"
+    return f"content_data/{book.rel}/{item.source.split('/', 1)[-1]} · {item.title}"
+
+
 def _code_sources(layout: Layout) -> list[tuple[str, str]]:
     """(위치 라벨, 코드) 목록: practice/ 파이썬 파일 + content_data 목표·테스트 코드."""
     sources: list[tuple[str, str]] = []
     if layout.practice.is_dir():
         for file_path in sorted(layout.practice.rglob("*.py")):
             if not _SKIP_PARTS & set(file_path.relative_to(layout.practice).parts):
-                sources.append((layout.rel(file_path), file_path.read_text(encoding="utf-8", errors="replace")))
+                sources.append(
+                    (_safe_practice_label(layout, file_path), file_path.read_text(encoding="utf-8", errors="replace"))
+                )
     for book in discover_books(layout):
         for item in book.load().items:
-            label = f"content_data/{book.rel}/{item.source.split('/', 1)[-1]} · {item.title}"
-            sources.append((label, item.target_code + "\n" + item.test_code))
+            sources.append((_safe_content_label(book, item), item.target_code + "\n" + item.test_code))
     return sources
 
 

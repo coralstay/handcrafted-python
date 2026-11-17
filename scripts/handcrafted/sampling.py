@@ -277,7 +277,7 @@ def manifest_path(layout: Layout) -> Path:
 def load_manifest(layout: Layout) -> dict:
     path = manifest_path(layout)
     if not path.is_file():
-        raise SamplingError(f"{layout.rel(path)} 가 없습니다. 먼저 ./scripts/sample.py draw 를 실행하세요.")
+        raise SamplingError(f"{layout.rel(path)} 가 없습니다. 표본 매니페스트를 먼저 생성하세요(구형 scripts/sample.py 는 .legacy 로 비활성화됨).")
     return json.loads(path.read_text(encoding="utf-8"))
 
 

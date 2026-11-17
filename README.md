@@ -16,7 +16,7 @@
    - 1.4 다양한 환경 대응 전략 (`pyproject.toml`, `BOOK.requires`, 계층적 `.venv`)
    - 1.5 `doctree` 위임 영역 vs `handcrafted-python` 자체 모듈 영역 및 자동 생성 색인 파일
 2. **[Part II. 실습 데이터(`ITEM`) 스키마 · 학습자용 `README.md` 구조 · 파이썬 대가들의 조언](#part-ii-실습-데이터item-스키마--학습자용-readmemd-구조--파이썬-대가들의-조언)**
-   - 2.1 `ITEM` 데이터 스키마 (`content_data/<도서명>/<도서명>_<PPP>_<LL>.py`)
+   - 2.1 `ITEM` 데이터 스키마 (`content_data/<도서명>/<도서명>_<PPP>_<LL>.txt`)
    - 2.2 학습자용 `practice/<도서>/<장>/<절>/README.md` 7대 섹션 구조
    - 2.3 파이썬 대가들의 조언 레지스트리 (`masters.py` — 12대 원문 출처 및 링크 전수 목록)
    - 2.4 학습자 일상 실습(Kata) 9단계 가이드
@@ -59,25 +59,25 @@
 
 | 디렉토리 | 내용 |
 |---|---|
-| `contents/<도서명>/` | 원본 PDF (`<도서명>.pdf`), 동봉 예제 코드(`code/`), 광학 OCR 및 VLM 정밀 전사 결과(`contents/<도서명>/.ocr/<도서명>/page_NNNN.{txt,md,eval.json}`). `doctree pull <도서명> handcrafted-python` 자동 연동 |
-| `content_data/<도서명>/` | `<도서명>_<페이지>_<줄>.py` 단위 예제 데이터(`ITEMS`) 및 `__init__.py` 도서 메타데이터(`BOOK`) |
+| `contents/<도서명>/` | 원본 PDF (`<도서명>.pdf`), 동봉 예제 코드(`code/`), 광학 OCR·2단 VLM 정본 및 구조화 결과(`contents/<도서명>/.ocr/<도서명>/page_NNNN.{ocr.txt,vlm.txt,md,vlm.eval.json,md.eval.json}` + `_visual_consult_manifest.json`). `doctree pull <도서명> handcrafted-python` 자동 연동 |
+| `content_data/<도서명>/` | `<도서명>_<페이지>_<줄>.txt` 단위 섹션형 중간결과물 IR 및 `__init__.py` 도서 메타데이터(`BOOK`) |
 | `practice/<도서명>/<장>/<항목>/` | `README.md`(개념 해설·목표 코드·파이썬 대가들의 조언, 읽기 전용), `PITFALLS.md`(읽기 전용), `main.py`, `test_main.py`(학습자 직접 타이핑), `test.py`(브리지), `.skeleton/` |
-| `scripts/` | 최상위 통합 CLI `hc`(`handcrafted.cli:main`), `sample.py`, `ocr.py`, `new_content.py`, `validate_content_data.py`, `generate_all.py`, `<도서명>/<도서명>_<PPP>_<LL>.py`, `sync_all.py`, `run.py`, `test.py`, `reset.py`, `locate.py`, `snippets.py`, `help.py` 및 코어 패키지 `scripts/handcrafted/` |
+| `scripts/` | 최상위 통합 CLI `hc`(`handcrafted.cli:main`), `ocr.py`, `new_content.py`, `validate_content_data.py`, `generate_all.py`, `<도서명>/<도서명>_<PPP>_<LL>.py`, `sync_all.py`, `run.py`, `test.py`, `reset.py`, `locate.py`, `snippets.py`, `help.py` 및 코어 패키지 `scripts/handcrafted/` *(구형 단일패스 `sample.py` 등은 `.legacy`로 비활성화됨)* |
 | `tips/` | 스니펫 레지스트리(`tips/snippets.md`) 및 도서별 환경 설정 가이드 (`tips/<도서명>/ENV_SETUP.md`) |
 | `.opensource/` | 참고 및 연동하는 외부 오픈소스 저장소 (`EXTERNAL_LIBRARIES.md`로 색인) |
 | `sample/` | 무작위 표본 기반 OCR·VLM 인식률 무인 검증 실험 전용 디렉토리 (`round0/`, `round1/..round30/`, `reports/`) |
 
 ---
 
-## 1.2 도서 및 예제 파일 대칭 명명 규칙 (`<도서명>_<PPP>_<LL>.py`)
+## 1.2 도서 및 예제 파일 대칭 명명 규칙 (`<도서명>_<PPP>_<LL>.txt` / `.py`)
 
-`handcrafted-python`에서는 도서별로 디렉토리를 나누고(별도 영문 슬러그 변환 없이 PDF 파일명 그대로 사용), 각 예제를 **`도서명_몇페이지_몇째줄.py`** 규칙으로 관리합니다. 이 규칙은 `content_data/`와 `scripts/` 양쪽에 대칭적으로 적용됩니다.
+`handcrafted-python`에서는 도서별로 디렉토리를 나누고(별도 영문 슬러그 변환 없이 PDF 파일명 그대로 사용), 중간결과물 IR을 **`도서명_몇페이지_몇째줄.txt`**(섹션형 평문 IR)로, 개별 실행 래퍼를 **`scripts/<도서명>/도서명_몇페이지_몇째줄.py`**로 관리합니다 *(기존 `*.py` 데이터 모듈은 로더에서 하위호환)*.
 
 ```text
 content_data/<도서명>/
 ├── __init__.py                                 # BOOK = {"title", "author", "publisher", "track", "requires", "extras"}
-├── <도서명>_038_12.py                           # ITEM 정의 (38페이지 12줄 예제 데이터)
-└── <도서명>_045_02.py
+├── <도서명>_038_12.txt                          # Stage 3 섹션형 중간결과물 IR (38페이지 12줄)
+└── <도서명>_045_02.txt
 
 scripts/<도서명>/
 ├── <도서명>_038_12.py                           # 해당 예제 단독 생성/검증 스크립트
@@ -102,19 +102,23 @@ practice/<도서명>/<장>/<항목>/
 [원서 PDF (contents/<도서>/<도서>.pdf)]
        │
        ▼ (scripts/ocr_pdf.swift · Apple Vision & PDFKit 멀티스레드 병렬)
-[Stage 1-A: 1차 광학 OCR 텍스트 (contents/<도서>/.ocr/<도서>/page_NNNN.txt)]
+[Stage 1-A: 1차 광학 OCR 텍스트 (contents/<도서>/.ocr/<도서>/page_NNNN.ocr.txt)]
        │
        ├─► DRM 워터마크 정제 & 코드 줄번호 제거 (clean_ocr_text / strip_code_line_numbers)
        ├─► 키워드 검색 & 위치 추출 (hc ocr / scripts/ocr.py search -> p.38 L14 확인)
-       ├─► 통합 원서 문서 내보내기 (scripts/ocr.py export -> *_FULL.md)
        │
-       ▼ (hc vlm <도서> --start 30 --end 50 --method B)
-[Stage 1-B: 2차 VLM 대조형 정밀 전사 + 9대 무인 규칙 검증 + 1회 자기교정 + 불합격 격리]
-       ├─► 합격 시: contents/<도서>/.ocr/<도서>/page_NNNN.md + page_NNNN.eval.json
-       └─► 불합격 시: contents/<도서>/.ocr/<도서>/page_NNNN.failed.md (Quarantine 격리 — 미검증 .txt 폴백 원천 차단)
+       ▼ (hc vlm <도서> --start 30 --end 50)
+[Stage 1-B: 1차 순수 평문 전사 + Gate 1(R1~R5 · 평문 순수성)]
+       ├─► 합격 정본: page_NNNN.vlm.txt + page_NNNN.vlm.eval.json (마크다운·번역코드 없는 원문 평문 정본)
+       └─► 불합격 격리: page_NNNN.vlm.failed.txt
+       │
+       ▼ (Zero-Vision 텍스트 우선 + 도해·병합표·2D수식 모호성 시 선택적 이미지 + visual_consult_log)
+[Stage 2: 마크다운 구조 조립 + Gate 2(Lexical Diff + R6~R9) + Stage 1-B 역추적(Escalation)]
+       ├─► 합격 정본: contents/<도서>/.ocr/<도서>/page_NNNN.md + page_NNNN.md.eval.json + _visual_consult_manifest.json
+       └─► 불합격 격리: contents/<도서>/.ocr/<도서>/page_NNNN.failed.md (Quarantine 격리 — 하위 폴백 원천 차단)
        │
        ▼ (hc parse <도서> --start 30 --end 50 --generate | 또는 hc new <도서> 38 14 -> hc sync)
-[Stage 2 & 3: 챕터·장·절·문단 단위 파싱 중간 결과물(content_data/) 및 학습자 실습 패키지(practice/) 자동 생성]
+[Stage 3: 섹션형 중간결과물 IR (content_data/<도서>/*.txt) 및 학습자 실습 패키지 (practice/) 자동 생성]
 ```
 
 - **Apple Vision Framework**: 인공신경망 기반 고정밀 광학 OCR을 제공하여 한글 교재와 특수 기호, 수식 인식이 우수합니다.
@@ -150,7 +154,7 @@ practice/<도서명>/<장>/<항목>/
 
 # Part II. 실습 데이터(`ITEM`) 스키마 · 학습자용 `README.md` 구조 · 파이썬 대가들의 조언
 
-## 2.1 `ITEM` 데이터 스키마 (`content_data/<도서명>/<도서명>_<PPP>_<LL>.py`)
+## 2.1 `ITEM` 데이터 스키마 (`content_data/<도서명>/<도서명>_<PPP>_<LL>.txt`)
 
 | 필드 | 필수 | 설명 |
 |---|:---:|---|
@@ -250,15 +254,15 @@ scripts/
 ├── handcrafted/                         # ★ 5대 도메인 계층 코어 패키지 (26개 모듈)
 │   ├── __init__.py / __main__.py
 │   ├── paths.py / atomic.py             # [계층 1] 인프라 · 경로 · 원자적 I/O
-│   ├── ingest.py / vlm_prompts.py / vlm.py / vlm_pipeline.py / structurer.py  # [계층 2] 문서 수집 · OCR · VLM · 챕터/절/문단 파싱
+│   ├── ingest.py / vlm_prompts.py / vlm.py / two_stage_vlm.py / vlm_pipeline.py / structurer.py  # [계층 2] OCR · 2단 VLM · 구조화 파싱
 │   ├── benchmark.py / verify_rules.py / stats.py / sampling.py / copyrisk.py / evaluate.py  # [계층 3] 검증 · 통계
-│   ├── exp_round0.py / exp_rounds.py / sample_cli.py          # [계층 4] 실험 오케스트레이션
+│   ├── exp_two_stage.py                 # [계층 4] 신규 2단 분리 대응표본 실험기 (구 exp_round0*.py / exp_rounds.py / sample_cli.py 는 *.legacy 비활성화)
 │   └── catalog.py / loader.py / schema.py / newbook.py / masters.py / render.py /
 │       generator.py / frontmatter.py / extlibs.py / runner.py / locate.py /
-│       audit.py / docs.py / doctree_bridge.py / cli.py        # [계층 5] 실습 생성 · 학습자 루프
+│       audit.py / docs.py / doctree_bridge.py / courseware_audit_20.py / cli.py  # [계층 5] .txt IR 실습 생성 · 전수 검증 · 학습자 루프
 └── tests/
-    ├── test_handcrafted.py              # 코어 모듈 단위 테스트 (33개)
-    └── test_scenarios.py                # 13대 실행 시나리오 종단간 통합 검증 테스트 (6개 그룹)
+    ├── test_handcrafted.py              # 코어 모듈 단위 테스트
+    └── test_scenarios.py                # 2단 실험·프로덕션 전사·.txt IR·학습자 루프 종단간 통합 테스트 (총 43개 전체 테스트 100% 통과)
 ```
 
 ---
@@ -272,18 +276,17 @@ scripts/
 | **2. 문서 수집 · OCR · VLM · 구조화** | [`ingest.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/ingest.py) | `ocr_book()`, `clean_ocr_text()`, `search_ocr()`, `load_book_gold_codes()` | Swift Vision OCR 바이너리 구동(`contents/<도서>/.ocr/`), 스캔 워터마크·헤더·코드 줄번호 제거, 키워드 검색 및 동봉 `.py` 골드 코드 로드 |
 | | [`vlm_prompts.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/vlm_prompts.py) | `TRANSCRIBE_PROMPT`, `VERIFY_PROMPT`, `SELF_CORRECT_PROMPT`, `extract_disagreements()`, `strip_outer_fence()` | 단독/방식 A/방식 B/자기교정 프롬프트 조립, VLM 1차 전사본과 광학 OCR 간 토큰 정렬 기반 불일치 구간 추출 |
 | | [`vlm.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/vlm.py) | `Vlm.transcribe()`, `Vlm.verify()`, `Vlm.transcribe_contrastive()`, `Vlm.transcribe_self_correct()`, `_post()` | Gemini / vLLM HTTP 호출, `GEMINI_API_KEY` 사전 검증, 429/5xx 지수 백오프(2s→4s→8s) 3회 재시도 및 `VlmTransientError` Fail-Fast |
-| | [`vlm_pipeline.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/vlm_pipeline.py) | `transcribe_book_pages()` | 프로덕션 `hc vlm` 실행: 1차 VLM 전사 → 9대 규칙 검증 → 통과 시 `page_NNNN.md` 승격 / 불합격 시 1회 자기교정 / 최종 불합격 시 `page_NNNN.failed.md` 격리(`Quarantine`) |
-| | [`structurer.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/structurer.py) | `parse_pages_into_units()`, `build_content_data_from_pages()` | 프로덕션 `hc parse` 실행: 전사 완료된 `page_NNNN.{md,txt}`(글·표·수식·그림·차트·그래프·파이썬/R 코드)를 **챕터(장) · 절 · 절 내부 문단 단위(`ParagraphUnit`)** 로 자동 파싱하여 중간 결과물 `content_data/<도서>/<도서>_PPP_LL.py` 및 학습자용 `practice/<도서>/<장>/<절_문단>/README.md` 자동 생성 |
+| | [`two_stage_vlm.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/two_stage_vlm.py) | `run_two_stage_page()`, `detect_visual_consult_triggers()`, `verify_lexical_preservation()`, `markdown_to_plain_vlm_text()` | Stage 1-B(`page_NNNN.vlm.txt`, Gate 1) → Stage 2(`page_NNNN.md`, Gate 2 + Lexical Diff + Zero-Vision/선택적 이미지 재참조) + `visual_consult_log` / `escalation_log` 감사 엔진 |
+| | [`vlm_pipeline.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/vlm_pipeline.py) | `transcribe_book_pages()` | 프로덕션 `hc vlm` 실행: `two_stage_vlm` 2단 분리 전사·검증 → `page_NNNN.vlm.txt` · `page_NNNN.md` 승격 및 `_visual_consult_manifest.json` 기록 / 불합격 시 `.vlm.failed.txt` · `.failed.md` 격리(`Quarantine`) |
+| | [`structurer.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/structurer.py) | `parse_pages_into_units()`, `build_content_data_from_pages()` | 프로덕션 `hc parse` 실행: 전사 완료된 `page_NNNN.{md,vlm.txt,ocr.txt}`를 **챕터(장) · 절 · 문단 단위(`ParagraphUnit`)** 로 자동 파싱하여 섹션형 중간 결과물 `content_data/<도서>/<도서>_PPP_LL.txt` 및 학습자용 `practice/<도서>/<장>/<절_문단>/README.md` 자동 생성 |
 | **3. 무인 검증 · 통계 · 표본추출** | [`benchmark.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/benchmark.py) | `split_parts()`, `code_parses()`, `table_cell_f1()`, `score_page()` | 마크다운을 본문·파이썬 코드·표·LaTeX 수식·`figure` 블록으로 분해하고 AST 구문 파싱 및 셀 F1 계산 |
 | | [`verify_rules.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/verify_rules.py) | `auto_verify_page()`, `_check_r1_gold_text()` ~ `_check_r6_to_r9_structural_elements()` | 사람 개입 없이 9대 규칙(`R1~R9`) 결정론적 유닛 테스트 실행 및 페이지 합격 여부(`AutoPageVerdict`) 산출 |
 | | [`stats.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/stats.py) | `plan()`, `sequential_plan()`, `sequential_p_and_ci()`, `cluster_ratio_ci()`, `mcnemar_exact()` | 표본 크기 계산, Lan-DeMets O'Brien-Fleming 30라운드 순차 합격 경계($k_r$)·무익 중단 경계 산출, Stagewise 정확 $p$-값 및 Cochran 군집 신뢰구간 계산 |
 | | [`sampling.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/sampling.py) | `build_frame()`, `allocate()`, `draw_stratified_round()`, `render_pages()` | 13권 코퍼스 전수 조사, 해밀턴 비례 배분, 라운드 간 비복원 층화 추출(`sample/round*/manifest.json`), 설정 불일치 방어 |
 | | [`copyrisk.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/copyrisk.py) | `make_injections()`, `extract_real_ocr_errors()`, `judge()`, `summarize()`, `select_winning_method()` | 0라운드 5대 유형 합성 오류 주입, 실제 OCR 오타 추출, 베낌률($CR$) 산출 및 자격 요건($CR_{\text{upper}} \le 10\%$) 기반 본 실험 우승 방식 선정 |
 | | [`evaluate.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/evaluate.py) | `evaluate()`, `page_status()` | 수동 검증 GT(`gt.md`) 대비 다중 엔진 비교 리포트(`sample/reports/report.md`) 생성 |
-| **4. 실험 오케스트레이션** | [`exp_round0.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/exp_round0.py) | `cmd_copyrisk()` (`_action_draw`, `_action_prepare`, `_action_run`, `_action_score`, `_action_diff`) | `sample/round0/` 하위에서 0라운드 파일럿 실험 전 단계 수행, 전원 탈락 시 `failure_diagnosis.json` 기록 후 `EXIT_GATE_FAIL(1)` 반환 |
-| | [`exp_rounds.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/exp_rounds.py) | `cmd_round()`, `cmd_run_all()` | `sample/round1..30/` 순차 실행, 조기 합격(`PASS`) 시 즉시 종료, 무익 중단(`FAIL`) 시 `sample/reports/failure_diagnosis.json` 기록 후 중단 |
-| | [`sample_cli.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/sample_cli.py) | `build_parser()`, `main()` | `hc sample` 및 `./scripts/sample.py` 명령행 인자 파싱 및 예외별 종료 코드(`0/1/2/3/130`) 매핑 |
-| **5. 실습 생성 · 학습자 루프** | [`catalog.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/catalog.py), [`loader.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/loader.py), [`newbook.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/newbook.py) | `discover_books()`, `load_book_items()`, `create_book()`, `create_item()` | `hc new` 실행 시 OCR 원문을 참조해 `content_data/<도서>/<도서>_PPP_LL.py` 및 `scripts/generate_<도서>.py` 스캐폴딩 생성 |
+| **4. 실험 오케스트레이션** | [`exp_two_stage.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/exp_two_stage.py) | `run_experiment_rounds()`, `score_experiment_rounds()`, `render_new_experiment_report()`, `main()` | `hc sample run\|score` 실행기: 동일 표본 `flash_round1~5`(100쪽) 위에서 2단 분리 파이프라인(`stage1b_clean.vlm.txt` → `stage2_clean.md`) 실험·1:1 대응 채점·[`FINAL_EXPERIMENT_REPORT.md`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/sample/FINAL_EXPERIMENT_REPORT.md) 자동 작성 *(구형 `exp_round0*.py`, `exp_rounds.py`, `sample_cli.py`, `scripts/sample.py`는 `.legacy` 확장자 전환·실행권한 제거로 비활성화)* |
+| **5. 실습 생성 · 학습자 루프** | [`catalog.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/catalog.py), [`loader.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/loader.py), [`newbook.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/newbook.py) | `discover_books()`, `format_items_txt()`, `parse_items_txt()`, `create_book()`, `create_item()` | `hc new` 실행 및 섹션형 `.txt` IR 파싱/직렬화(`content_data/<도서>/<도서>_PPP_LL.txt`, 구형 `.py` 하위호환) + `scripts/<도서>/*.py` 스캐폴딩 생성 |
 | | [`schema.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/schema.py) | `validate_items()`, `verify_execution()` | `validate --run` 단계에서 `ITEMS` 필수 필드·구문 검사 및 `target_code` 실제 서브프로세스 실행 출력과 `expected_output` 일치 검증 |
 | | [`masters.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/masters.py), [`render.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/render.py), [`generator.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/generator.py) | `select_advice()`, `render_readme()`, `generate_book()` | 파이썬 대가들의 원문 조언 매칭 후 `practice/<도서>/<장>/<절>/README.md`·`main.py`·`test_main.py` 원자적 생성 (기존 학습자 코드는 보존, `--force` 시에만 초기화) |
 | | [`frontmatter.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/frontmatter.py), [`extlibs.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/extlibs.py), [`audit.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/audit.py) | `apply_all()`, `write_index()`, `audit_all()` | `@file/@path/@book` 배너 동기화, `EXTERNAL_LIBRARIES.md` 갱신, `practice/` 구문·`ruff`·`pytest` 전수 감사 및 `audit_report.txt` 기록 |
@@ -296,7 +299,7 @@ scripts/
 | 단독 스크립트 (`scripts/`) | 통합 CLI (`hc`) 대응 명령 | 역할 | 내부 위임 코어 모듈 (`scripts/handcrafted/`) |
 |---|---|---|---|
 | `scripts/hc` | `hc <subcommand>` | 통합 CLI 진입점 (`pyproject.toml` 등록) | `cli.py` |
-| `scripts/new_content.py` | `hc new <도서> [쪽] [줄]` | 새 도서 메타데이터 및 `<도서명>_<PPP>_<LL>.py` 스캐폴딩 | `newbook.py` |
+| `scripts/new_content.py` | `hc new <도서> [쪽] [줄]` | 새 도서 메타데이터 및 `<도서명>_<PPP>_<LL>.txt` IR 스캐폴딩 | `newbook.py`, `loader.py` |
 | `scripts/validate_content_data.py` | `hc validate [<도서>] [--run]` | `content_data` 구문·스키마 검증 및 목표 코드 실행 출력 대조 | `schema.py`, `loader.py`, `catalog.py` |
 | `scripts/generate.py` / `generate_all.py` | `hc generate <도서>\|--all [--force]` | `practice/` 실습 패키지 및 `scripts/` 동기화 생성 | `generator.py`, `render.py`, `masters.py` |
 | `scripts/<도서명>/<도서명>_PPP_LL.py` | `python3 scripts/<도서>/<파일>.py` | 특정 예제 단독 생성 및 검증 | `generator.py` |
@@ -308,9 +311,9 @@ scripts/
 | `scripts/test.py` | `hc test <실습경로>` | 실습 대상 `pytest` 실행 (단일/장/도서 단위) | `runner.py:test` |
 | `scripts/reset.py` | `hc reset <실습경로>` | 실습 코드 백지 초기화 (`.skeleton/` 템플릿 복원) | `runner.py:reset` |
 | `scripts/locate.py` | `hc locate <키워드\|--tree>` | 실습 위치 검색 및 목차 트리 출력 | `locate.py` |
-| `scripts/ocr.py` | `hc ocr <도서>` / `hc vlm <도서>` | macOS Apple Vision OCR 추출·검색 및 프로덕션 VLM 정밀 전사 | `ingest.py` (`ocr_pdf.swift`), `vlm_pipeline.py` |
-| `scripts/hc` (`parse`) | `hc parse <도서> [--start N --end M] [--generate]` | 전사 페이지(`page_NNNN.md/.txt`)를 챕터·장·절·문단 단위로 파싱해 `content_data/<도서>/<도서>_PPP_LL.py` 및 `practice/` 생성 | `structurer.py`, `generator.py`, `doctree_bridge.py` |
-| `scripts/sample.py` | `hc sample <하위명령>` | 무작위 표본 추출·VLM 전사·9대 무인 채점·30라운드 순차 통계 검정 | `sample_cli.py`, `exp_round0.py`, `exp_rounds.py`, `sampling.py`, `vlm.py`, `verify_rules.py`, `stats.py` |
+| `scripts/ocr.py` | `hc ocr <도서>` / `hc vlm <도서>` | macOS Apple Vision OCR(`.ocr.txt`) 추출·검색 및 2단 VLM 전사 | `ingest.py` (`ocr_pdf.swift`), `vlm_pipeline.py` |
+| `scripts/hc` (`parse`) | `hc parse <도서> [--start N --end M] [--generate]` | 전사 페이지(`.md`/`.vlm.txt`/`.ocr.txt`)를 문단 단위로 파싱해 `content_data/<도서>/<도서>_PPP_LL.txt` 및 `practice/` 생성 | `structurer.py`, `generator.py`, `doctree_bridge.py` |
+| `hc sample run\|score` | `hc sample run\|score [--rounds ...]` | 2단 분리(`.ocr.txt` → `.vlm.txt` → `.md`) 100쪽 대응표본 재실험·채점 (`scripts/sample.py.legacy` 등 구형 코드는 비활성화됨) | `exp_two_stage.py`, `two_stage_vlm.py`, `sampling.py`, `vlm.py`, `verify_rules.py`, `stats.py` |
 | `scripts/snippets.py` / `scripts/help.py` | `hc snippets` / `hc help` | `doctree` 스니펫 관리 및 명령어 치트시트 | `doctree_bridge.py:run_snippets`, `cli.py:cmd_help` |
 
 ---
@@ -325,24 +328,13 @@ scripts/
 export GEMINI_API_KEY="AIza..."
 
 # ==============================================================================
-# [A] 실험 검증 파이프라인 — 원클릭 통합 실행 (권장)
-#     Round 0(draw→prepare→run→score) → 우승 방식 자동 선정 → Round 1~N 순차 검정 및 조기 종료
+# [A] 신규 2단 분리 VLM 대응표본 재실험 파이프라인 (sample/FINAL_EXPERIMENT_REPORT.md)
+#     Stage 1-A(.ocr.txt) -> Stage 1-B(.vlm.txt) -> Stage 2(.md) 1:1 동일 표본 비교
 # ==============================================================================
-hc sample run-all --provider gemini --model gemini-2.5-pro
-# (동일: ./scripts/sample.py run-all --provider gemini --model gemini-2.5-pro)
-
-# [A-개별] 실험 단계별 원자적 명령어
-hc sample size
-hc sample copyrisk draw --n 20
-hc sample copyrisk prepare --per-type 2
-hc sample copyrisk run --method both --provider gemini --model gemini-2.5-pro
-hc sample copyrisk score
-hc sample copyrisk diff
-hc sample round plan
-hc sample round draw --round 1
-hc sample round prepare --round 1
-hc sample round run --round 1 --method B --provider gemini --model gemini-2.5-pro
-hc sample round eval
+hc sample run   --rounds flash_round1 --workers 6
+hc sample run   --rounds flash_round2 flash_round3 flash_round4 flash_round5 --workers 8
+hc sample score --rounds flash_round1 flash_round2 flash_round3 flash_round4 flash_round5 --write-report
+# (참고: 구형 단일패스 run-all / copyrisk / round 코드는 *.py.legacy 로 영구 비활성화됨)
 
 # ==============================================================================
 # [B] 프로덕션 실습 생성 파이프라인 — 원클릭 통합 동기화 (권장)
@@ -400,23 +392,18 @@ hc generate <도서명> --force
 
 ## 5.1 13대 실행 시나리오 카탈로그 및 자동화 검증 매트릭스 (`test_scenarios.py`)
 
-실제 `GEMINI_API_KEY`를 투입하기 전에, `hc` 명령어 집합이 마주할 수 있는 모든 정상·예외·복구·격리·학습자 시나리오 13가지를 정의하고 [`scripts/tests/test_scenarios.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/tests/test_scenarios.py) 및 [`scripts/tests/test_handcrafted.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/tests/test_handcrafted.py)에서 종단간(End-to-End) 자동화 검증(39개 전체 테스트 100% 통과)을 완료했습니다.
+실제 `GEMINI_API_KEY`를 투입하기 전에, `hc` 명령어 집합이 마주할 수 있는 모든 정상·예외·복구·격리·학습자·2단 분리 시나리오를 정의하고 [`scripts/tests/test_scenarios.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/tests/test_scenarios.py) 및 [`scripts/tests/test_handcrafted.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/tests/test_handcrafted.py)에서 종단간(End-to-End) 자동화 검증(**43개 전체 테스트 100% 통과**)을 완료했습니다.
 
 | ID | 구분 | 시나리오명 | 실행 명령어 (`hc`) | 기대 동작 및 보존/차단 불변식 | 종료 코드 | 검증 테스트 (`test_scenarios.py`) |
 | :---: | :---: | :--- | :--- | :--- | :---: | :--- |
-| **A-1** | 실험 (정상) | **원클릭 실험 완주 및 조기 합격 중단** | `hc sample run-all --provider gemini` | Round 0(`draw→prepare→run→score`) 수행 후 우승 방식($B > A > C$) 자동 선정 → Round 1~$k$ 순차 실행 → 누적 합격 경계 도달 시 즉시 조기 합격 종료 및 `round_eval.json` 기록 | `0` | `test_scenario_a1_and_a2_and_a3` (PASS) |
-| **A-2** | 실험 (정상) | **단계별 원자적 수동 제어** | `hc sample copyrisk draw/prepare/run/score` 및 `hc sample round plan/draw/prepare/run/eval` | 각 하위 단계를 독립 실행하여 매니페스트·OCR 힌트·VLM 산출물·통계 검정표를 단계별로 생성 및 확인 | `0` | `test_scenario_a1_and_a2_and_a3` (PASS) |
-| **A-3** | 실험 (멱등성) | **완료 상태 재실행 무비용 스킵 및 설정 변경 방어** | 동일 명령 재실행 / 다른 `--n` 또는 `--per-round` 인자로 재실행 (`--force` 유무) | 동일 설정 재실행 시 VLM/OCR API 추가 호출 **0회**로 즉시 스킵. 기존 매니페스트와 다른 파라미터로 `--force` 없이 호출하면 데이터 오염 방지를 위해 거부 | `0` / `2` | `test_scenario_a1_and_a2_and_a3` (PASS) |
-| **A-4** | 실험 (사전조건) | **필수 사전 조건 누락 즉시 차단** | `GEMINI_API_KEY` 미설정 상태에서 `run` 또는 `draw`/`prepare` 없이 `run`/`score` 호출 | 디스크 상태를 일절 변경하지 않고 한국어 복구 가이드 출력 후 즉시 중단 | `2` | `test_scenario_a4_precondition_failures` (PASS) |
-| **A-5** | 실험 (일시장애) | **네트워크/429/5xx 지수 백오프 후 Fail-Fast 중단 및 이어하기(Resume)** | `hc sample copyrisk run` (도중 API 오류 발생 → 재실행) | 2s→4s→8s 3회 재시도 후 실패 시 **Fail-Fast 중단** 및 잔여 작업 취소. 이미 완료된 페이지의 `.md` 체크포인트는 보존되며, 재실행 시 실패한 페이지부터 이어서 완주 | `3` → `0` | `test_scenario_a5_transient_api_error_fail_fast_and_resume` (PASS) |
-| **A-6** | 실험 (게이트실패) | **Round 0 전원 탈락 또는 본 실험 무익 중단(Futility Gate)** | `hc sample run-all` (합성 오류 베낌률 $>10\%$ 또는 누적 실패 $\ge k_{\text{futility}}$) | 즉시 다음 라운드 VLM 호출을 중단(비용 낭비 차단)하고, 실패 원인과 권고 조치를 담은 `failure_diagnosis.json`을 원자적으로 기록 *(※ 실험 단계는 통계적 독립성을 위해 자기교정 미적용)* | `1` | `test_scenario_a6_gate_failures_round0_and_futility` (PASS) |
-| **B-1** | 프로덕션 (OCR) | **PDF 광학 OCR 추출·키워드 검색·정제 본문 출력** | `hc ocr <도서명> --start N --end M` / `./scripts/ocr.py search <도서> <키워드>` | 이미 추출된 `page_NNNN.txt`는 건너뛰고 누락 페이지만 추출. 키워드 매칭 줄 번호와 줄 번호가 제거된 정제 코드 출력 | `0` | `test_scenario_b1_b2_b3_b4` (PASS) |
-| **B-2** | 프로덕션 (VLM) | **프로덕션 VLM 고정밀 전사 1차 합격 및 멱등 스킵** | `hc vlm <도서명> --start N --end M --method B` | 9대 규칙(`R1~R9`) 모두 통과 시 정식 `page_NNNN.md` + `page_NNNN.eval.json` 생성. 재실행 시 API 호출 없이 즉시 스킵 | `0` | `test_scenario_b1_b2_b3_b4` (PASS) |
-| **B-3** | 프로덕션 (자기교정) | **VLM 1차 불합격 시 1회 자기교정(Self-Correction) 후 승격** | `hc vlm <도서명> --start N --end M` (1차 `SyntaxError` 등 발생) | 1차 전사본이 9대 규칙 위반 시 위반 규칙(`R1~R9`) 진단을 피드백하여 **1회 자동 재전사** 수행. 교정본 통과 시 정식 `page_NNNN.md`로 승격 (`self_corrected: true`) | `0` | `test_scenario_b1_b2_b3_b4` (PASS) |
-| **B-4** | 프로덕션 (격리) | **자기교정 후에도 불합격 시 격리(Quarantine) 및 승격 차단** | `hc vlm <도서명> --start N --end M` (1·2차 모두 규칙 위반) | 정식 `page_NNNN.md` 생성을 **엄격히 차단**하고 `page_NNNN.failed.md` + `page_NNNN.eval.json`(`quarantined: true`)으로 격리하며 미검증 `page_NNNN.txt` 폴백도 원천 차단 | `1` | `test_scenario_b1_b2_b3_b4` (PASS) |
-| **B-5** | 프로덕션 (구조화·동기화) | **장·절·문단 자동 파싱(`hc parse`) · 신규 스캐폴딩(`hc new`) 및 5단계 원클릭 동기화(`hc sync`)** | `hc parse <도서> --generate` / `hc new <도서> <쪽> <줄>` → `hc sync` | 전사된 페이지를 장·절·문단 단위로 파싱해 `content_data/` 중간 결과물을 생성한 뒤 `validate --run` → `generate --all`(대가의 조언 및 `doctree` 보강) → `frontmatter` → `extlibs` → `audit --run-tests` 5단계 일괄 완주. 연속 실행 시 **갱신 파일 0개** 완전 멱등성 보장 | `0` | `test_scenario_b5_b6_and_c1` (PASS) |
-| **B-6** | 프로덕션 (오염차단) | **`content_data` 스키마/실행 불일치 시 Fail-Closed 동기화 중단** | `hc sync` (`target_code` 실행 출력 $\neq$ `expected_output`) | 1단계(`validate --run`)에서 즉시 중단되어 잘못된 코드나 해설이 `practice/`의 학습자용 `README.md`로 전파되는 것을 원천 차단 | `1` | `test_scenario_b5_b6_and_c1` (PASS) |
-| **C-1** | 학습자 (실습루프) | **학습자 탐색·타이핑·실행·테스트·초기화 및 코드 보존** | `hc locate` → 코드 작성 → `hc run` → `hc test` → `hc sync` → `hc generate <도서> --force` | 학습자가 작성한 `main.py`와 `test_main.py`를 실행·검증하고, 이후 `hc sync`를 실행해도 학습자 코드는 절대 덮어쓰지 않고 보존(`--force` 지정 시에만 백지 스켈레톤으로 초기화) | `0` | `test_scenario_b5_b6_and_c1` (PASS) |
+| **A-1~3** | 실험 (정상·보고서·멱등) | **2단 분리 대응표본 실험 · 채점 · 멱등 스킵** | `hc sample run --rounds flash_round1` → `hc sample score --write-report` | `stage1b_clean.vlm.txt` → `stage2_clean.md` + `two_stage_eval.json` + `FINAL_EXPERIMENT_REPORT.md` 생성. 재실행 시 API 호출 **0회** | `0` | `test_scenario_a1_a2_a3` (PASS) |
+| **A-4** | 실험 (사전조건) | **필수 사전 조건(매니페스트/키/402) 즉시 차단** | 매니페스트 누락 · `GEMINI_API_KEY` 미설정 · 402 크레딧 소진 | 재시도 없이 `EXIT_PRECONDITION(2)` 반환, 디스크 무변경 | `2` | `test_scenario_a4_precondition_failures` (PASS) |
+| **A-5** | 실험 (일시장애) | **HTTP 429/5xx 백오프 후 중단 및 이어하기** | `hc sample run` (중단 후 재실행) | 기완료 체크포인트 보존 후 미완료 페이지만 재실행 완주 | `3` → `0` | `test_scenario_a5_transient_api_error` (PASS) |
+| **A-6** | 실험 (게이트실패) | **Stage 2 구조 불합격 보고** | `hc sample score` | 구문 오류/워터마크 잔존 시 `EXIT_GATE_FAIL(1)` + `failed_pages` 보고 | `1` | `test_scenario_a6_gate2_failure_is_reported` (PASS) |
+| **A-7~8** | 실험 (격리·회귀) | **구형 `.legacy` 임포트 차단 및 Lexical Diff 정밀화** | `exp_round0` 등 구형 모듈 점검 · LaTeX/한글 줄바꿈 Diff | `.legacy` 6종 import/실행 불가 & `run-all` 거부, `\mathbf{X}`·한글 어절 줄바꿈 100% 보존 | `0` | `test_scenario_a7`, `test_scenario_a8` (PASS) |
+| **B-1** | 프로덕션 (OCR) | **PDF 광학 OCR 추출·키워드 검색·정제 본문 출력** | `hc ocr <도서명> --start N --end M` / `./scripts/ocr.py search` | `page_NNNN.ocr.txt` 우선(`.txt` 폴백) 추출 및 줄번호 정제 검색 | `0` | `test_scenario_b1_b2_b3_b4` (PASS) |
+| **B-2~4** | 프로덕션 (2단 VLM) | **2단 VLM 합격·자기교정·삭제꼼수 격리** | `hc vlm <도서명> --start N --end M` | Gate 1(`.vlm.txt`) → Gate 2(`.md` + `_visual_consult_manifest.json`) 승격; 삭제 꼼수/불합격 시 `.failed.md` 격리(`EXIT_GATE_FAIL=1`) | `0` / `1` | `test_scenario_b1_b2_b3_b4` (PASS) |
+| **B-5~6 · C-1** | 프로덕션 · 학습자 | **`.txt` IR 생성(`hc new`) · 오염 차단(`hc sync`) · 학습자 루프** | `hc new <도서> <쪽> <줄>` → `hc sync` → `hc run/test` | `content_data/<도서>/*.txt` IR 생성·오염 시 차단 · 학습자 `main.py`/`test_main.py` 보존 & 멱등성 | `0` / `1` | `test_scenario_b5_b6_and_c1` (PASS) |
 
 ---
 
@@ -432,11 +419,11 @@ hc generate <도서명> --force
 | **A-4** | API 키 또는 선행 파일 없이 `run` / `score` 실행 | `scripts/hc` → `cli.py` → `sample_cli.py`(`main`) → `exp_round0.py` 또는 `exp_rounds.py` → **`vlm.py`(`gemini_key` → `_load_dotenv` → `VlmPreconditionError`)** 또는 **`atomic.py`(`valid_nonempty_file` 실패)** → `sample_cli.py`(`except VlmPreconditionError` → `EXIT_PRECONDITION=2`) | 디스크 변경 **0건** |
 | **A-5** | `run` 도중 HTTP 429/5xx 발생 → 재실행 | • **1차(장애 발생)**: `exp_round0.py`/`exp_rounds.py`(`_action_run`) → `vlm.py`(`Vlm._call` → `_gemini_generate` → **`_post`: 2s→4s→8s 3회 재시도 후 `VlmTransientError` 발생**) → 워커 `stop_event.set()` 및 미실행 future 취소 → `atomic.py`(`atomic_write_json`으로 완료된 페이지까지 `run_meta.json` 저장) → `EXIT_TRANSIENT=3`<br>• **2차(재실행 이어하기)**: `_action_run` → `atomic.py`(`valid_nonempty_file`로 완료 페이지 스킵) → 미완료 페이지만 `vlm.py` 호출 → `EXIT_OK=0` | 완료 페이지 `.md` 보존 후 미완료 페이지만 추가 기록 |
 | **A-6** | `run-all` / `score` / `eval` 에서 품질 게이트 탈락 | • **Round 0 탈락**: `exp_round0.py`(`_action_score`) → `copyrisk.py`(`select_winning_method`에서 `winner=None` 판정) → `atomic.py`(`atomic_write_json`으로 `failure_diagnosis.json` 기록) → `EXIT_GATE_FAIL=1` (`exp_rounds.py`는 호출조차 되지 않음)<br>• **본 실험 무익 중단**: `exp_rounds.py`(`_action_eval`) → `verify_rules.py`(`auto_verify_page`) → `stats.py`(`sp_plan.futility_max_failures` 비교) → `atomic.py`(`sample/reports/failure_diagnosis.json` 기록) → `EXIT_GATE_FAIL=1` | `failure_diagnosis.json` 생성 후 후속 라운드 차단 |
-| **B-1** | `hc ocr <도서>`<br>`./scripts/ocr.py search ...` | `scripts/hc` → `cli.py`(`cmd_ocr`) 또는 `scripts/ocr.py`(`cmd_extract` / `cmd_search`) → `catalog.py`(`find_book`) → **`ingest.py`(`ocr_book` → `ocr_binary` → `.build/vision_ocr` 실행 / `search_ocr` / `clean_ocr_text`)** | `contents/<도서>/.ocr/<도서>/page_NNNN.txt`, `TOC.md` |
-| **B-2** | `hc vlm <도서>` (1차 합격 및 재실행 스킵) | `scripts/hc` → `cli.py`(`cmd_vlm`) → **`vlm_pipeline.py`(`transcribe_book_pages`)** → `ingest.py`(`resolve_book_pdf`, `ocr_book`, `clean_ocr_text`, `load_book_gold_codes`) → `sampling.py`(`render_pages`) → `vlm.py`(`Vlm.transcribe_contrastive`) → `vlm_prompts.py`(`extract_disagreements`) → **`verify_rules.py`(`auto_verify_page` → `_check_r1`~`_check_r9` 전원 통과)** → `atomic.py`(`atomic_write_text`, `atomic_write_json`) | `contents/<도서>/.ocr/<도서>/page_NNNN.md` + `page_NNNN.eval.json` |
-| **B-3** | `hc vlm <도서>` (1차 불합격 → 1회 자기교정 합격) | `vlm_pipeline.py`(`transcribe_book_pages`) → 1차 `verify_rules.py`(`auto_verify_page`에서 `page_passed=False` 및 `verdict.details` 산출) → **`vlm.py`(`Vlm.transcribe_self_correct`)** → **`vlm_prompts.py`(`SELF_CORRECT_PROMPT` 조립)** → 2차 `verify_rules.py`(`auto_verify_page` 통과) → `atomic.py`(`page_NNNN.md` 정식 승격 및 `self_corrected: true` 기록) | `page_NNNN.md` + `page_NNNN.eval.json`(`self_corrected: true`) |
-| **B-4** | `hc vlm <도서>` (자기교정 후에도 불합격 → 격리) | `vlm_pipeline.py`(`transcribe_book_pages`) → 1차 `verify_rules.py` 불합격 → `vlm.py`(`Vlm.transcribe_self_correct`) → 2차 `verify_rules.py` 재불합격 → **`atomic.py`로 `page_NNNN.failed.md` 및 `page_NNNN.eval.json`(`quarantined: true`) 격리 저장 (기존 `page_NNNN.md` 삭제 및 `.txt` 폴백 차단)** → `EXIT_GATE_FAIL=1` | `page_NNNN.failed.md` + `page_NNNN.eval.json`(`quarantined: true`) |
-| **B-5** | `hc parse ...` / `hc new ...` → `hc sync` | • **`hc parse`**: `cli.py`(`cmd_parse`) → `structurer.py`(`build_content_data_from_pages` → `parse_pages_into_units`) → `ingest.py`(`_resolve_page_files`) → `newbook.py`(`_translate_r_to_python`) → `generator.py` → `doctree_bridge.py`(`practice_backfill`)<br>• **`hc new`**: `cli.py`(`cmd_new`) → `newbook.py`(`create_book`, `create_item`) → `ingest.py` → `atomic.py`<br>• **`hc sync`**: `cli.py`(`cmd_sync`) → `atomic.py`(`cleanup_stale_temps`) ➔<br>  `[1/5]` `cli.py`(`cmd_validate`) → `catalog.py`(`discover_books`) → `loader.py`(`load_book_items`) → `schema.py`(`validate_items`, `verify_execution`) ➔<br>  `[2/5]` `cli.py`(`cmd_generate`) → `generator.py`(`generate_all` → `generate_book`) → `masters.py`(`select_advice`) → `render.py`(`render_readme`, `render_main_skeleton`, `render_test_skeleton`, `render_section_index`, `render_book_index`) → `doctree_bridge.py` ➔<br>  `[3/5]` `cli.py`(`cmd_frontmatter`) → `frontmatter.py`(`apply_all`) ➔<br>  `[4/5]` `cli.py`(`cmd_extlibs`) → `extlibs.py`(`write_index`) ➔<br>  `[5/5]` `cli.py`(`cmd_audit`) → `audit.py`(`audit_all`, `write_report`) → `locate.py`(`tree`) | • `content_data/<도서>/*.py`<br>• `scripts/<도서>/*.py`<br>• `practice/<도서>/**`<br>• `EXTERNAL_LIBRARIES.md`<br>• `audit_report.txt` |
+| **B-1** | `hc ocr <도서>`<br>`./scripts/ocr.py search ...` | `scripts/hc` → `cli.py`(`cmd_ocr`) 또는 `scripts/ocr.py`(`cmd_extract` / `cmd_search`) → `catalog.py`(`find_book`) → **`ingest.py`(`ocr_book` → `ocr_binary` → `.build/ocr_pdf` 실행 / `search_ocr` / `clean_ocr_text`)** | `contents/<도서>/.ocr/<도서>/page_NNNN.ocr.txt`, `TOC.md` |
+| **B-2** | `hc vlm <도서>` (1차 합격 및 재실행 스킵) | `scripts/hc` → `cli.py`(`cmd_vlm`) → **`vlm_pipeline.py`(`transcribe_book_pages`)** → **`two_stage_vlm.py`(`run_two_stage_page`)** → `verify_rules.py`(`verify_stage1b_perception` · `verify_lexical_preservation` · `auto_verify_page`) → `atomic.py` | `page_NNNN.vlm.txt` + `page_NNNN.md` + `page_NNNN.{vlm,md}.eval.json` + `_visual_consult_manifest.json` |
+| **B-3** | `hc vlm <도서>` (1차 불합격 → 자기교정/역추적 합격) | `vlm_pipeline.py` → `two_stage_vlm.py` (Gate 1 비전 교정 · Stage 2→1-B `escalation_log` 역추적 · Gate 2 경량 텍스트 교정) → `atomic.py`(`self_corrected: true` 기록) | `page_NNNN.vlm.txt` + `page_NNNN.md` + `page_NNNN.md.eval.json` |
+| **B-4** | `hc vlm <도서>` (자기교정/LexicalDiff 불합격 → 격리) | `vlm_pipeline.py` → `two_stage_vlm.py` (`verify_lexical_preservation` · Gate 1/2 차단) → **`atomic.py`로 `page_NNNN.failed.md` 및 `page_NNNN.md.eval.json`(`quarantined: true`) 격리 (`.md` 승격 및 하위 폴백 차단)** → `EXIT_GATE_FAIL=1` | `page_NNNN.failed.md` + `page_NNNN.md.eval.json`(`quarantined: true`) |
+| **B-5** | `hc parse ...` / `hc new ...` → `hc sync` | • **`hc parse`**: `cli.py`(`cmd_parse`) → `structurer.py`(`build_content_data_from_pages` → `parse_pages_into_units`) → `loader.py`(`format_items_txt`)<br>• **`hc new`**: `cli.py`(`cmd_new`) → `newbook.py`(`create_book`, `create_item`) → `loader.py`(`format_items_txt`)<br>• **`hc sync`**: `[1/5]` `validate --run` → `[2/5]` `generate --all` → `[3/5]` `frontmatter` → `[4/5]` `extlibs` → `[5/5]` `audit` | • `content_data/<도서>/*.txt`<br>• `scripts/<도서>/*.py`<br>• `practice/<도서>/**`<br>• `EXTERNAL_LIBRARIES.md`<br>• `audit_report.txt` |
 | **B-6** | `hc sync` (`content_data` 오류/출력 불일치 시) | `scripts/hc` → `cli.py`(`cmd_sync`) → `[1/5]` `cli.py`(`cmd_validate`) → `loader.py`(`load_book_items`) → **`schema.py`(`validate_items` / `verify_execution`에서 `target_code` 실행 출력 불일치 적발)** → **`cli.py`(`cmd_sync`가 즉시 `EXIT_GATE_FAIL=1` 반환하여 `generator.py` 등 `[2/5]~[5/5]` 파일들은 아예 실행되지 않음)** | `practice/` 수정 **0건** (오염 전파 완벽 차단) |
 | **C-1** | `hc locate` → 타이핑 → `hc run` → `hc test` → `hc sync` → `hc generate --force` | • **탐색/문서**: `cli.py` → `locate.py`(`tree`, `locate_path`, `search`) / `docs.py`(`doc_topic`)<br>• **실행/테스트**: `cli.py` → **`runner.py`(`run` → `practice/.../main.py` 서브프로세스 실행 / `test` → `pytest test_main.py` 실행)**<br>• **보존 동기화(`hc sync`)**: `generator.py`(`_write_workfile`에서 `force=False`이므로 기존 `main.py`/`test_main.py` 쓰기 생략 및 보존)<br>• **초기화(`hc generate --force`)**: `generator.py`(`_write_workfile`에서 `force=True`로 `render.py`의 백지 스켈레톤 덮어쓰기) | 학습자 `main.py` · `test_main.py` 실행, 보존 및 초기화 |
 
@@ -523,11 +510,23 @@ sample/
 
 ## 6.4 실험 설계의 근본적 한계(실제 구동에서 드러난 맹점) 및 1·2·3차 감사 내역
 
-### 6.4.0 [핵심 경고] Pro 모델(`pro_round0`~`pro_round2`, 46쪽) 및 Flash 모델 5회(`flash_round1`~`flash_round5`, 100쪽) 실측 결과 · 8대 실험 한계 · 19대 예외 전수 기록
+### 6.4.0 [최신 결론 · 재실험 완료] 신규 2단 분리 파이프라인(`.ocr.txt` → `.vlm.txt` → `.md` → `content_data/*.txt`) 100쪽 대응표본 검증 및 기존 단일패스(`*.legacy`) 비교
 
-> **최종 실험 종합 보고서**: 전체 8개 라운드(146쪽 · 750회 VLM 호출)의 통합 성적표, 최종 승자(`gemini-3.8-flash` + `방식 A`) 판정 근거 및 실험 종료 로드맵은 [`sample/FINAL_EXPERIMENT_REPORT.md`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/sample/FINAL_EXPERIMENT_REPORT.md)에 별도 독립 보고서로 정리되어 있습니다.
+> **최종 실험 종합 보고서**: 기존 단일패스 실험의 5대 구조적 문제점, 신규 2단 분리 개선점, **`flash_round1~5` (총 100쪽) 1:1 동일 표본 실측 결과(Stage 1-B 100.0% · Stage 2 100.0% · Lexical Diff 99.96% · Zero-Vision 66.0%)**, 그리고 선택적 이미지 재참조(`visual_consult_log`)·역추적(`escalation_log`) 상세 내역은 **[`sample/FINAL_EXPERIMENT_REPORT.md`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/sample/FINAL_EXPERIMENT_REPORT.md)** 에 완결 보고서로 기록되어 있습니다. 구형 단일패스 실험 스크립트 6종(`exp_round0*.py`, `exp_rounds.py`, `sample_cli.py`, `scripts/sample.py`) 및 구 보고서(`FINAL_EXPERIMENT_REPORT.md.legacy`)는 모두 `.legacy` 확장자로 전환·실행 권한 제거(`chmod a-x`)하여 재실행을 영구 차단했습니다.
 
-단일 고정 Pro 모델(**`gemini-3.1-pro-preview`**, 실행기 [`exp_round0_pro.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/exp_round0_pro.py))로 3개 라운드(`pro_round0`~`pro_round2`, 총 46쪽·250회 호출 — 250번째 호출에서 유료 Tier 1 일일 한도 `250 RPD` 도달)를 구동하고, 이어서 기존 소스코드를 수정하지 않고 모델명만 바꾼 복사본 스크립트([`exp_round0_flash.py`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/exp_round0_flash.py))로 단일 고정 Flash 모델(**`gemini-3.8-flash`**) **5개 라운드(`flash_round1`~`flash_round5`, 라운드당 20쪽 × 5회 = 총 100쪽·500회 호출, API 오류 0건)** 를 완주한 전수 결과입니다.
+#### (0) 신규 2단 분리 vs 기존 단일패스 100쪽 동일 표본 비교 (`gemini-3.8-flash`)
+
+| 파이프라인 | 전처리 정본(Gate 1) | 최종 `.md`(Gate 2) | Lexical Diff 보존 | Stage 2 Zero-Vision | 합성 CR (EAR) | 호출 · 토큰 · 시간/쪽 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **기존 1단계 A (`.legacy`)** | 분리 없음 | 100.0% (`100/100`) | 검증 없음 | 0.0% (전량 비전) | `0.13%` (`0.26%`) | 1.00회 · 3,102 tok · 8.1s |
+| **기존 2회 대조 B (`.legacy`)** | 분리 없음 | 100.0% (`100/100`) | 검증 없음 | 0.0% (전량 비전) | `0.00%` | 2.00회 · 7,008 tok · 16.8s |
+| **신규 2단 분리 (`exp_two_stage.py`)** | **`100.0%` (`100/100`)** | **`100.0%` (`100/100`)** | **`100/100` (`99.96%`)** | **`66.0%` (`66/100`)** | **`0.13%` (`0.00%`)** | **`2.13회` · `6,095 tok` · `18.5s`** |
+
+---
+
+#### (1) [역사적 베이스라인 · `.legacy` 아카이브] 초기 Pro(`46쪽`) 및 Flash(`100쪽`) 단일패스 실험 기록
+
+아래 기록은 **2단 분리 아키텍처 전환 이전**에 단일 고정 Pro 모델(**`gemini-3.1-pro-preview`**, 구 [`exp_round0_pro.py.legacy`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/exp_round0_pro.py.legacy)) 및 Flash 모델(**`gemini-3.8-flash`**, 구 [`exp_round0_flash.py.legacy`](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/scripts/handcrafted/exp_round0_flash.py.legacy))로 수행한 단일패스(`Image + OCR -> .md`) 베이스라인 기록입니다.
 
 #### (1-A) Pro 모델(`gemini-3.1-pro-preview`) 라운드별 실측 요약 (`sample/pro_round0` ~ `sample/pro_round2`, 46쪽 · 250회 호출)
 
@@ -820,34 +819,95 @@ flowchart TD
 <!-- BEGIN EXTERNAL_LIBRARIES -->
 ### 외부 소스 색인 (EXTERNAL_LIBRARIES)
 
-> `hc extlibs`가 자동 갱신합니다. Python 3.12.13 (`/Users/flynn_macpro/.asdf/installs/python/3.12.13/bin/python3`)
+> `hc extlibs`가 자동 갱신합니다. Python 3.13.15 (`/Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/bin/python`)
+
+#### 표준 라이브러리 (39개)
+
+| 모듈 | 소스 | 배포판 | 사용 수 | 사용 위치 |
+|:---|:---|:---|:---:|:---|
+| `__future__` | [__future__.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/__future__.py) | - | 140 | content_data/95가지-파이썬-알고리즘-인터뷰 (p.122)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.128)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.171)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.18)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.201)<br>… 외 135곳 |
+| `abc` | [frozen](file://frozen) | - | 4 | content_data/flunt-python (p.1029)<br>content_data/flunt-python (p.411)<br>content_data/flunt-python (p.524)<br>content_data/flunt-python (p.983) |
+| `ast` | [ast.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/ast.py) | - | 2 | content_data/CPython-앤-AI-툴콜링-핸드크래프티드/CPython-앤-AI-툴콜링-핸드크래프티드_052_01.txt · 001. PEG 파서(AST) → PyCodeObject(__code__) 컴파일 파이프라인 해부<br>content_data/CPython-앤-AI-툴콜링-핸드크래프티드/CPython-앤-AI-툴콜링-핸드크래프티드_172_01.txt · 003. MCP (Model Context Protocol) JSON-RPC 2.0 서버 & Reflexion 자기교정 루프 |
+| `asyncio` | [__init__.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/asyncio/__init__.py) | - | 2 | content_data/flunt-python (p.796)<br>content_data/파이토치-넘파이-판다스-사이킷런-핸드크래프티드/파이토치-넘파이-판다스-사이킷런-핸드크래프티드_071_01.txt · 002. FastAPI 비동기 PyTorch 추론 서버와 ASGI 인메모리 테스트(`httpx`) |
+| `bisect` | [bisect.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/bisect.py) | - | 405 | content_data/95가지-파이썬-알고리즘-인터뷰 (p.1)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.10)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.100)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.102)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.105)<br>… 외 400곳 |
+| `collections` | [__init__.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/collections/__init__.py) | - | 1243 | content_data/95가지-파이썬-알고리즘-인터뷰 (p.124)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.126)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.128)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.130)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.134)<br>… 외 1238곳 |
+| `contextlib` | [contextlib.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/contextlib.py) | - | 4 | content_data/Deep-Learning-from-Scratch-3 (p.158)<br>content_data/Deep-Learning-from-Scratch-3 (p.159)<br>content_data/flunt-python (p.748)<br>content_data/flunt-python (p.750) |
+| `copy` | [copy.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/copy.py) | - | 2 | content_data/95가지-파이썬-알고리즘-인터뷰 (p.347)<br>content_data/flunt-python (p.270) |
+| `ctypes` | [__init__.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/ctypes/__init__.py) | - | 1 | content_data/CPython-앤-AI-툴콜링-핸드크래프티드/CPython-앤-AI-툴콜링-핸드크래프티드_010_01.txt · 001. PyObject 구조체와 ob_refcnt · ob_type 메모리 직접 해부 |
+| `dataclasses` | [dataclasses.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/dataclasses.py) | - | 789 | content_data/95가지-파이썬-알고리즘-인터뷰 (p.122)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.128)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.171)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.18)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.201)<br>… 외 784곳 |
+| `datetime` | [datetime.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/datetime.py) | - | 3 | content_data/ADP-필기-데이터-분석-전문가 (p.340)<br>content_data/flunt-python (p.439)<br>content_data/파이썬-한권으로-끝내기-ADP-빅분기-실기대비 (p.73) |
+| `decimal` | [decimal.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/decimal.py) | - | 3 | content_data/flunt-python (p.395)<br>content_data/flunt-python (p.411)<br>content_data/flunt-python (p.642) |
+| `dis` | [dis.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/dis.py) | - | 1 | content_data/CPython-앤-AI-툴콜링-핸드크래프티드/CPython-앤-AI-툴콜링-핸드크래프티드_082_01.txt · 003. PEP 659 적응형 특수화 인터프리터(Specializing Adaptive Interpreter) 관찰 |
+| `enum` | [enum.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/enum.py) | - | 1 | content_data/flunt-python (p.244) |
+| `fractions` | [fractions.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/fractions.py) | - | 2 | content_data/flunt-python (p.395)<br>content_data/flunt-python (p.539) |
+| `functools` | [functools.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/functools.py) | - | 76 | content_data/95가지-파이썬-알고리즘-인터뷰 (p.36)<br>content_data/flunt-python (p.139)<br>content_data/flunt-python (p.285)<br>content_data/flunt-python (p.286)<br>content_data/flunt-python (p.287)<br>… 외 71곳 |
+| `heapq` | [heapq.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/heapq.py) | - | 2 | content_data/95가지-파이썬-알고리즘-인터뷰 (p.36)<br>content_data/쓰면서-익히는-알고리즘과-자료구조 (p.268) |
+| `html` | [__init__.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/html/__init__.py) | - | 2 | content_data/flunt-python (p.392)<br>content_data/flunt-python (p.395) |
+| `importlib` | [__init__.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/importlib/__init__.py) | - | 237 | content_data/CPython-앤-AI-툴콜링-핸드크래프티드/CPython-앤-AI-툴콜링-핸드크래프티드_236_01.txt · 001. PEP 517/518/621 pyproject.toml 생태계와 importlib.metadata 플러그인 디스커버리<br>practice/95가지-파이썬-알고리즘-인터뷰/01/test_main.py<br>practice/95가지-파이썬-알고리즘-인터뷰/02/test_main.py<br>practice/95가지-파이썬-알고리즘-인터뷰/03/test_main.py<br>practice/95가지-파이썬-알고리즘-인터뷰/04/test_main.py<br>… 외 232곳 |
+| `inspect` | [inspect.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/inspect.py) | - | 2 | content_data/CPython-앤-AI-툴콜링-핸드크래프티드/CPython-앤-AI-툴콜링-핸드크래프티드_140_01.txt · 001. CPython inspect.signature + __annotations__ 기반 @tool 스키마 합성기<br>content_data/flunt-python (p.941) |
+| `json` | [__init__.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/json/__init__.py) | - | 2 | content_data/LLM을-활용한-실전-AI-애플리케이션-개발 (p.501)<br>content_data/flunt-python (p.941) |
+| `keyword` | [keyword.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/keyword.py) | - | 2 | content_data/flunt-python (p.724)<br>content_data/초보자를-위한-파이썬-200제 (p.31) |
+| `locale` | [locale.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/locale.py) | - | 2 | content_data/flunt-python (p.186)<br>content_data/flunt-python (p.203) |
+| `multiprocessing` | [__init__.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/multiprocessing/__init__.py) | - | 1 | content_data/flunt-python (p.792) |
+| `numbers` | [numbers.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/numbers.py) | - | 1 | content_data/flunt-python (p.395) |
+| `operator` | [operator.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/operator.py) | - | 11 | content_data/ADP-필기-데이터-분석-전문가 (p.345)<br>content_data/flunt-python (p.292)<br>content_data/flunt-python (p.302)<br>content_data/flunt-python (p.303)<br>content_data/flunt-python (p.305)<br>… 외 6곳 |
+| `os` | [frozen](file://frozen) | - | 5 | content_data/Deep-Learning-from-Scratch-3 (p.221)<br>content_data/Deep-Learning-from-Scratch-3 (p.451)<br>content_data/flunt-python (p.185)<br>content_data/flunt-python (p.81)<br>content_data/초보자를-위한-파이썬-200제 (p.307) |
+| `pathlib` | [__init__.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/pathlib/__init__.py) | - | 472 | practice/95가지-파이썬-알고리즘-인터뷰/01/test.py<br>practice/95가지-파이썬-알고리즘-인터뷰/01/test_main.py<br>practice/95가지-파이썬-알고리즘-인터뷰/02/test.py<br>practice/95가지-파이썬-알고리즘-인터뷰/02/test_main.py<br>practice/95가지-파이썬-알고리즘-인터뷰/03/test.py<br>… 외 467곳 |
+| `pickle` | [pickle.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/pickle.py) | - | 1 | content_data/ADP-필기-데이터-분석-전문가 (p.337) |
+| `random` | [random.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/random.py) | - | 6 | content_data/flunt-python (p.110)<br>content_data/flunt-python (p.297)<br>content_data/flunt-python (p.347)<br>content_data/flunt-python (p.505)<br>content_data/빅데이터분석기사-실기-파이썬 (p.41)<br>… 외 1곳 |
+| `re` | [__init__.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/re/__init__.py) | - | 9 | content_data/95가지-파이썬-알고리즘-인터뷰 (p.36)<br>content_data/flunt-python (p.209)<br>content_data/flunt-python (p.211)<br>content_data/flunt-python (p.671)<br>content_data/flunt-python (p.682)<br>… 외 4곳 |
+| `reprlib` | [reprlib.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/reprlib.py) | - | 7 | content_data/flunt-python (p.466)<br>content_data/flunt-python (p.481)<br>content_data/flunt-python (p.671)<br>content_data/flunt-python (p.682)<br>content_data/flunt-python (p.684)<br>… 외 2곳 |
+| `runpy` | [frozen](file://frozen) | - | 137 | practice/95가지-파이썬-알고리즘-인터뷰/01/test_main.py<br>practice/95가지-파이썬-알고리즘-인터뷰/02/test_main.py<br>practice/95가지-파이썬-알고리즘-인터뷰/03/test_main.py<br>practice/95가지-파이썬-알고리즘-인터뷰/04/test_main.py<br>practice/95가지-파이썬-알고리즘-인터뷰/05/test_main.py<br>… 외 132곳 |
+| `string` | [string.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/string.py) | - | 2 | content_data/flunt-python (p.199)<br>content_data/쓰면서-익히는-알고리즘과-자료구조 (p.164) |
+| `subprocess` | [subprocess.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/subprocess.py) | - | 237 | content_data/Deep-Learning-from-Scratch-3 (p.221)<br>practice/95가지-파이썬-알고리즘-인터뷰/01/test.py<br>practice/95가지-파이썬-알고리즘-인터뷰/02/test.py<br>practice/95가지-파이썬-알고리즘-인터뷰/03/test.py<br>practice/95가지-파이썬-알고리즘-인터뷰/04/test.py<br>… 외 232곳 |
+| `this` | [this.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/this.py) | - | 1 | content_data/95가지-파이썬-알고리즘-인터뷰 (p.99) |
+| `typing` | [typing.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/typing.py) | - | 36 | content_data/95가지-파이썬-알고리즘-인터뷰 (p.36)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.60)<br>content_data/CPython-앤-AI-툴콜링-핸드크래프티드/CPython-앤-AI-툴콜링-핸드크래프티드_140_01.txt · 001. CPython inspect.signature + __annotations__ 기반 @tool 스키마 합성기<br>content_data/CPython-앤-AI-툴콜링-핸드크래프티드/CPython-앤-AI-툴콜링-핸드크래프티드_156_01.txt · 002. ReAct (Thought → Action → Observation) 에이전트 루프 밑바닥 구현<br>content_data/CPython-앤-AI-툴콜링-핸드크래프티드/CPython-앤-AI-툴콜링-핸드크래프티드_220_01.txt · 003. PEP 544 Protocol (구조적 서브타이핑 / 정적 덕 타이핑)과 @runtime_checkable<br>… 외 31곳 |
+| `unittest` | [__init__.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/unittest/__init__.py) | - | 1 | content_data/Deep-Learning-from-Scratch-3 (p.93) |
+| `weakref` | [weakref.py](file:///Users/flynn_macpro/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/weakref.py) | - | 2 | content_data/Deep-Learning-from-Scratch-3 (p.149)<br>content_data/flunt-python (p.279) |
+
+#### 내장 모듈 (7개)
+
+| 모듈 | 소스 | 배포판 | 사용 수 | 사용 위치 |
+|:---|:---|:---|:---:|:---|
+| `array` | built-in | - | 10 | content_data/flunt-python (p.110)<br>content_data/flunt-python (p.113)<br>content_data/flunt-python (p.173)<br>content_data/flunt-python (p.433)<br>content_data/flunt-python (p.466)<br>… 외 5곳 |
+| `gc` | built-in | - | 1 | content_data/LLM을-활용한-실전-AI-애플리케이션-개발 (p.177) |
+| `itertools` | built-in | - | 11 | content_data/95가지-파이썬-알고리즘-인터뷰 (p.36)<br>content_data/flunt-python (p.485)<br>content_data/flunt-python (p.698)<br>content_data/flunt-python (p.699)<br>content_data/flunt-python (p.701)<br>… 외 6곳 |
+| `math` | built-in | - | 455 | content_data/95가지-파이썬-알고리즘-인터뷰 (p.101)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.103)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.105)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.106)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.107)<br>… 외 450곳 |
+| `sys` | built-in | - | 479 | content_data/95가지-파이썬-알고리즘-인터뷰 (p.36)<br>content_data/CPython-앤-AI-툴콜링-핸드크래프티드/CPython-앤-AI-툴콜링-핸드크래프티드_024_01.txt · 002. PyLongObject 가변 길이 30비트 배열(ob_digit)과 임의 정밀도 정수<br>content_data/flunt-python (p.186)<br>content_data/flunt-python (p.743)<br>content_data/flunt-python (p.748)<br>… 외 474곳 |
+| `time` | built-in | - | 11 | content_data/LLM을-활용한-실전-AI-애플리케이션-개발 (p.310)<br>content_data/LLM을-활용한-실전-AI-애플리케이션-개발 (p.387)<br>content_data/flunt-python (p.384)<br>content_data/flunt-python (p.387)<br>content_data/flunt-python (p.401)<br>… 외 6곳 |
+| `unicodedata` | built-in | - | 7 | content_data/flunt-python (p.159)<br>content_data/flunt-python (p.193)<br>content_data/flunt-python (p.194)<br>content_data/flunt-python (p.195)<br>content_data/flunt-python (p.199)<br>… 외 2곳 |
+
+#### 외부 패키지 (14개)
+
+| 모듈 | 소스 | 배포판 | 사용 수 | 사용 위치 |
+|:---|:---|:---|:---:|:---|
+| `einops` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/einops/__init__.py) | einops 0.8.2 | 1 | content_data/파이토치-넘파이-판다스-사이킷런-핸드크래프티드/파이토치-넘파이-판다스-사이킷런-핸드크래프티드_060_01.txt · 001. einops (`rearrange` · `reduce`)와 Vision Transformer(ViT) 패치 임베딩 |
+| `fastapi` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/fastapi/__init__.py) | fastapi 0.162.5 | 1 | content_data/파이토치-넘파이-판다스-사이킷런-핸드크래프티드/파이토치-넘파이-판다스-사이킷런-핸드크래프티드_071_01.txt · 002. FastAPI 비동기 PyTorch 추론 서버와 ASGI 인메모리 테스트(`httpx`) |
+| `httpx` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/httpx/__init__.py) | httpx 0.28.1 | 1 | content_data/파이토치-넘파이-판다스-사이킷런-핸드크래프티드/파이토치-넘파이-판다스-사이킷런-핸드크래프티드_071_01.txt · 002. FastAPI 비동기 PyTorch 추론 서버와 ASGI 인메모리 테스트(`httpx`) |
+| `networkx` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/networkx/__init__.py) | networkx 3.7 | 1 | content_data/ADP-필기-데이터-분석-전문가 (p.658) |
+| `numpy` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/numpy/__init__.py) | numpy 2.5.4 | 3166 | content_data/95가지-파이썬-알고리즘-인터뷰 (p.106)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.132)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.159)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.163)<br>content_data/95가지-파이썬-알고리즘-인터뷰 (p.166)<br>… 외 3161곳 |
+| `pandas` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/pandas/__init__.py) | pandas 3.1.1 | 1902 | content_data/ADP-필기-데이터-분석-전문가 (p.1)<br>content_data/ADP-필기-데이터-분석-전문가 (p.10)<br>content_data/ADP-필기-데이터-분석-전문가 (p.1000)<br>content_data/ADP-필기-데이터-분석-전문가 (p.1004)<br>content_data/ADP-필기-데이터-분석-전문가 (p.101)<br>… 외 1897곳 |
+| `polars` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/polars/__init__.py) | polars 2.1.0 | 1 | content_data/파이토치-넘파이-판다스-사이킷런-핸드크래프티드/파이토치-넘파이-판다스-사이킷런-핸드크래프티드_022_01.txt · 003. Apache Arrow C 데이터 인터페이스와 Polars LazyFrame 쿼리 최적화기 |
+| `pyarrow` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/pyarrow/__init__.py) | pyarrow 26.0.1 | 1 | content_data/파이토치-넘파이-판다스-사이킷런-핸드크래프티드/파이토치-넘파이-판다스-사이킷런-핸드크래프티드_022_01.txt · 003. Apache Arrow C 데이터 인터페이스와 Polars LazyFrame 쿼리 최적화기 |
+| `pydantic` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/pydantic/__init__.py) | pydantic 2.14.3 | 2 | content_data/파이토치-넘파이-판다스-사이킷런-핸드크래프티드/파이토치-넘파이-판다스-사이킷런-핸드크래프티드_070_01.txt · 001. Pydantic v2 (`pydantic-core`) 검증 파이프라인과 Structured Output JSON 스키마<br>content_data/파이토치-넘파이-판다스-사이킷런-핸드크래프티드/파이토치-넘파이-판다스-사이킷런-핸드크래프티드_071_01.txt · 002. FastAPI 비동기 PyTorch 추론 서버와 ASGI 인메모리 테스트(`httpx`) |
+| `pytest` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/pytest/__init__.py) | pytest 9.2.0 | 236 | practice/95가지-파이썬-알고리즘-인터뷰/01/test_main.py<br>practice/95가지-파이썬-알고리즘-인터뷰/02/test_main.py<br>practice/95가지-파이썬-알고리즘-인터뷰/03/test_main.py<br>practice/95가지-파이썬-알고리즘-인터뷰/04/test_main.py<br>practice/95가지-파이썬-알고리즘-인터뷰/05/test_main.py<br>… 외 231곳 |
+| `scipy` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/scipy/__init__.py) | scipy 1.18.1 | 534 | content_data/ADP-필기-데이터-분석-전문가 (p.1010)<br>content_data/ADP-필기-데이터-분석-전문가 (p.1011)<br>content_data/ADP-필기-데이터-분석-전문가 (p.1012)<br>content_data/ADP-필기-데이터-분석-전문가 (p.1014)<br>content_data/ADP-필기-데이터-분석-전문가 (p.1015)<br>… 외 529곳 |
+| `sklearn` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/sklearn/__init__.py) | scikit-learn 1.9.1 | 434 | content_data/ADP-필기-데이터-분석-전문가 (p.1000)<br>content_data/ADP-필기-데이터-분석-전문가 (p.1001)<br>content_data/ADP-필기-데이터-분석-전문가 (p.1004)<br>content_data/ADP-필기-데이터-분석-전문가 (p.1005)<br>content_data/ADP-필기-데이터-분석-전문가 (p.1006)<br>… 외 429곳 |
+| `statsmodels` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/statsmodels/__init__.py) | statsmodels 0.15.0 | 22 | content_data/ADP-필기-데이터-분석-전문가 (p.1036)<br>content_data/ADP-필기-데이터-분석-전문가 (p.1037)<br>content_data/ADP-필기-데이터-분석-전문가 (p.1061)<br>content_data/ADP-필기-데이터-분석-전문가 (p.1062)<br>content_data/ADP-필기-데이터-분석-전문가 (p.1069)<br>… 외 17곳 |
+| `torch` | [__init__.py](file:///Users/flynn_macpro/githubs/freeride/handcrafted-python/.venv/lib/python3.13/site-packages/torch/__init__.py) | torch 2.15.0 | 11 | content_data/파이토치-넘파이-판다스-사이킷런-핸드크래프티드/파이토치-넘파이-판다스-사이킷런-핸드크래프티드_040_01.txt · 001. PyTorch TensorImpl · StorageImpl C++ 구조체와 Contiguity 해부<br>content_data/파이토치-넘파이-판다스-사이킷런-핸드크래프티드/파이토치-넘파이-판다스-사이킷런-핸드크래프티드_041_01.txt · 002. 동적 Autograd DAG (`grad_fn`)와 커스텀 `torch.autograd.Function` 구현<br>content_data/파이토치-넘파이-판다스-사이킷런-핸드크래프티드/파이토치-넘파이-판다스-사이킷런-핸드크래프티드_042_01.txt · 003. 마이크로배치 기울기 누적(Gradient Accumulation)의 수학적 동치성 증명<br>content_data/파이토치-넘파이-판다스-사이킷런-핸드크래프티드/파이토치-넘파이-판다스-사이킷런-핸드크래프티드_050_01.txt · 001. nn.Module (`_parameters` vs `_buffers`) 레지스트리와 Forward Hook 해부<br>content_data/파이토치-넘파이-판다스-사이킷런-핸드크래프티드/파이토치-넘파이-판다스-사이킷런-핸드크래프티드_051_01.txt · 002. 가변 길이 시퀀스 동적 패딩(Dynamic Padding) `collate_fn`과 DataLoader<br>… 외 6곳 |
 
 #### 오픈소스 저장소 (`.opensource/`, 0개)
 
 - (없음)
-
-> import 된 모듈이 아직 없습니다.
 <!-- END EXTERNAL_LIBRARIES -->
 
 ---
 
 ## 8.2 코드 스니펫 레지스트리 (`snippets.md` 전문)
 
-- 전체: 1개 (`VERIFIED` 0 · `PENDING_REVIEW` 1 · `OUTDATED` 0)
+> [`tips/snippets.md`](tips/snippets.md) 및 [`tips/snippets_registry.json`](tips/snippets_registry.json) 기준 (`hc snippets --export` 자동 생성)
 
-### `[PENDING_REVIEW]` `solve_kata` — `01_intro`
-- 파일 위치: `practice/01_starter/01_fundamentals/01_intro/main.py:1`
-- 코드 SHA-256: `523764912fce86e07abc914f12b15c8f398724442101bb8e7ecf911a7c7b1b05`
-- 검증 정보: `미검증` (-)
-
-```python
-def solve_kata() -> int:
-    return 42
-
-
-if __name__ == "__main__":
-    print(solve_kata())
-```
+- 전체: 0개 (`VERIFIED` 0 · `PENDING_REVIEW` 0 · `OUTDATED` 0)
 
 ---
 

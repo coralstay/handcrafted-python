@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT_ENV = "HANDCRAFTED_ROOT"
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
 
-_ITEM_FILE_RE = re.compile(r"^(?P<book>.+)_(?P<page>\d{3,})_(?P<line>\d{2,})\.py$")
+_ITEM_FILE_RE = re.compile(r"^(?P<book>.+)_(?P<page>\d{3,})_(?P<line>\d{2,})\.(?:txt|py)$")
 
 
 @dataclass(frozen=True)
@@ -105,25 +105,34 @@ class Layout:
         which_ruff = shutil.which("ruff")
         return Path(which_ruff).resolve() if which_ruff else None
 
-    # --- 파일 명명 규칙 헬퍼: <도서명>_<PPP>_<LL>.py ---
+    # --- 파일 명명 규칙 헬퍼: <도서명>_<PPP>_<LL>.txt (중간결과물 IR) / .py (개별 생성 스크립트) ---
 
     @staticmethod
     def parse_item_filename(filename: str) -> tuple[str, int, int] | None:
-        """'<도서명>_<페이지:3자리>_<줄:2자리>.py' 형식에서 (도서명, 페이지, 줄)을 파싱한다."""
+        """'<도서명>_<페이지:3자리>_<줄:2자리>.txt|.py' 형식에서 (도서명, 페이지, 줄)을 파싱한다."""
         match = _ITEM_FILE_RE.match(filename)
         if not match:
             return None
         return match.group("book"), int(match.group("page")), int(match.group("line"))
 
     @staticmethod
-    def make_item_filename(book_name: str, page: int, line: int) -> str:
-        """도서명과 페이지, 줄 번호로 표준 파일명을 생성한다 (예: '파이썬-기초_038_12.py')."""
-        return f"{book_name}_{page:03d}_{line:02d}.py"
+    def make_item_filename(book_name: str, page: int, line: int, *, ext: str = ".txt") -> str:
+        """도서명과 페이지, 줄 번호로 표준 파일명을 생성한다 (IR 기본 '.txt', 스크립트 '.py')."""
+        suffix = ext if ext.startswith(".") else f".{ext}"
+        return f"{book_name}_{page:03d}_{line:02d}{suffix}"
 
     def item_script_path(self, book_name: str, page: int, line: int) -> Path:
         """scripts/<도서명>/<도서명>_<PPP>_<LL>.py 경로."""
-        return self.scripts / book_name / self.make_item_filename(book_name, page, line)
+        return self.scripts / book_name / self.make_item_filename(book_name, page, line, ext=".py")
 
-    def item_content_data_path(self, book_name: str, page: int, line: int) -> Path:
-        """content_data/<도서명>/<도서명>_<PPP>_<LL>.py 경로."""
-        return self.content_data / book_name / self.make_item_filename(book_name, page, line)
+    def item_content_data_path(self, book_name: str, page: int, line: int, *, ext: str = ".txt") -> Path:
+        """content_data/<도서명>/<도서명>_<PPP>_<LL>.txt (기본 IR) 또는 .py 경로."""
+        return self.content_data / book_name / self.make_item_filename(book_name, page, line, ext=ext)
+
+    def resolve_item_content_data_path(self, book_name: str, page: int, line: int) -> Path:
+        """content_data 항목 경로를 `.txt` 우선 -> `.py` 하위호환 순서로 해석한다."""
+        txt_path = self.item_content_data_path(book_name, page, line, ext=".txt")
+        if txt_path.is_file():
+            return txt_path
+        py_path = self.item_content_data_path(book_name, page, line, ext=".py")
+        return py_path if py_path.is_file() else txt_path
