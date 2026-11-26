@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import subprocess
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
@@ -159,7 +160,8 @@ def discover_books(layout: Layout) -> list[Book]:
             continue
         # data module이 있거나 __init__.py에 BOOK 정의가 있는 경우
         if data_modules(directory) or (directory / "__init__.py").is_file():
-            books.append(make_book(layout, PurePosixPath(*rel_parts)))
+            nfc_parts = tuple(unicodedata.normalize("NFC", part) for part in rel_parts)
+            books.append(make_book(layout, PurePosixPath(*nfc_parts)))
     return books
 
 
@@ -212,4 +214,7 @@ def contents_book_dirs(layout: Layout) -> list[PurePosixPath]:
     if not layout.contents.is_dir():
         return []
     book_dirs = {pdf.parent for pdf in layout.contents.rglob("*.pdf") if pdf.parent != layout.contents}
-    return sorted(PurePosixPath(*book_dir.relative_to(layout.contents).parts) for book_dir in book_dirs)
+    return sorted(
+        PurePosixPath(*(unicodedata.normalize("NFC", part) for part in book_dir.relative_to(layout.contents).parts))
+        for book_dir in book_dirs
+    )

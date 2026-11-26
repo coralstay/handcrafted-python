@@ -1,0 +1,28 @@
+schema_version: 1
+track: handcrafted-python
+target_lang: python
+content_langs:
+  - python
+  - sql
+cli_entrypoint: scripts/hc
+docs_in_readme: true
+gitignore_entries:
+  - /practice/*/
+  - '!/practice/*-핸드크래프티드/'
+  - /scripts/*/
+  - '!/scripts/handcrafted/'
+  - '!/scripts/tests/'
+  - '!/scripts/*-핸드크래프티드/'
+runner:
+  compile_check:
+    - .venv/bin/python
+    - -m
+    - py_compile
+    - '{file}'
+  run:
+    - .venv/bin/python
+    - '{main}'
+  test:
+    - .venv/bin/pytest
+    - -q
+    - '{dir}'

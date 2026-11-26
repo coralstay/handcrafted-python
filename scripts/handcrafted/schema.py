@@ -51,6 +51,7 @@ OPTIONAL_TEXT_FIELDS: tuple[str, ...] = (
     "problem",
     "original_code",
     "original_lang",
+    "lang",
     "r_code",
 )
 OPTIONAL_LIST_FIELDS: tuple[str, ...] = ("steps", "pitfalls", "source_files", "formulas", "tables", "figures")
