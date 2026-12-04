@@ -1,6 +1,6 @@
 # 실습 코드 생성 파이프라인 교체: 템플릿 → 도서 코드 그대로 + LLM 근거 생성 + 실행 검증
 
-대상: `/Users/flynn_macpro/githubs/freeride/handcrafted-python`(주), `/Users/flynn_macpro/githubs/freeride/doctree`(Stage 3 수정).
+대상: `~/githubs/freeride/handcrafted-python`(주), `~/githubs/freeride/doctree`(Stage 3 수정).
 doctree는 handcrafted `.venv`에 editable 설치(`../doctree/src`)돼 있어 수정이 즉시 반영된다.
 
 ## 0. 진행 방식
