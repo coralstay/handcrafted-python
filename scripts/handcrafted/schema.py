@@ -62,7 +62,7 @@ RESERVED_FILES = frozenset({"main.py", "test.py", "test_main.py", "README.md", "
 _NUM_RE = re.compile(r"^[0-9]+[0-9A-Za-z_-]*$")
 _LEADING_NUM_RE = re.compile(r"^\s*[0-9]+(?:[.\-][0-9]+)*[.)]?\s*")
 _UNSAFE_SLUG_RE = re.compile(r"[^\w]+")
-_UNSAFE_DIR_CHARS = ("/", "\\", "\x00")
+_UNSAFE_DIR_CHARS = ("/", "\\", "\x00", "\n", "\r")
 MIN_CONCEPT_LENGTH = 10
 
 
@@ -149,6 +149,8 @@ def _syntax_error(code: str, label: str) -> str | None:
         compile(code, label, "exec")
     except SyntaxError as syntax_err:
         return f"파이썬 구문 오류 (줄 {syntax_err.lineno}): {syntax_err.msg}"
+    except ValueError as val_err:
+        return f"파이썬 구문 오류: {val_err}"
     return None
 
 
@@ -164,7 +166,7 @@ def _check_text_fields(raw_item: dict, report_issue) -> None:
     for field_name in OPTIONAL_TEXT_FIELDS:
         if field_name in raw_item:
             value = raw_item[field_name]
-            if not isinstance(value, (str, int)):
+            if isinstance(value, bool) or not isinstance(value, (str, int)):
                 report_issue(field_name, f"문자열 또는 숫자여야 합니다 (현재: {type(value).__name__})")
     for field_name in OPTIONAL_LIST_FIELDS:
         value = raw_item.get(field_name, [])
@@ -211,6 +213,7 @@ def _check_structured_fields(raw_item: dict, report_issue) -> None:
         filename
         for filename in extra_files
         if not filename
+        or not filename.strip()
         or any(char in filename for char in _UNSAFE_DIR_CHARS)
         or filename in RESERVED_FILES
         or filename.startswith(".")
@@ -225,7 +228,9 @@ def _check_formats(raw_item: dict, report_issue) -> None:
     for field_name in ("section_dir", "slug"):
         value = raw_item.get(field_name)
         if isinstance(value, str) and (
-            any(char in value for char in _UNSAFE_DIR_CHARS) or value.strip() in (".", "..")
+            any(char in value for char in _UNSAFE_DIR_CHARS)
+            or value.strip() in (".", "..")
+            or value.strip().startswith(".")
         ):
             report_issue(field_name, f"디렉토리 이름으로 쓸 수 없는 값입니다: {value!r}")
     concept = raw_item.get("concept")
@@ -235,7 +240,7 @@ def _check_formats(raw_item: dict, report_issue) -> None:
         code = raw_item.get(field_name)
         if isinstance(code, str) and code.strip() and (error_msg := _syntax_error(code, field_name)):
             report_issue(field_name, error_msg)
-    unknown_fields = sorted(set(raw_item) - KNOWN_FIELDS)
+    unknown_fields = sorted(set(raw_item) - KNOWN_FIELDS, key=str)
     if unknown_fields:
         report_issue("*", f"알 수 없는 필드: {', '.join(map(str, unknown_fields))}")
 

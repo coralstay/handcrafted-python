@@ -84,19 +84,23 @@ def _print_issues(issues: list[ValidationIssue]) -> None:
         print(f"  ... 외 {len(issues) - 30}건")
 
 
-def _run_target_code(code: str, stdin: str = "") -> tuple[int, str]:
-    proc = subprocess.run([sys.executable, "-c", code], input=stdin, capture_output=True, text=True, timeout=10)
+def _run_target_code(code: str, stdin: str = "", python_exe: Path | None = None) -> tuple[int, str]:
+    exe = str(python_exe) if python_exe is not None else sys.executable
+    try:
+        proc = subprocess.run([exe, "-c", code], input=stdin, capture_output=True, text=True, timeout=10)
+    except subprocess.TimeoutExpired:
+        return -1, "시간 초과 (>10s)"
     return proc.returncode, (proc.stdout if proc.returncode == 0 else proc.stderr).strip()
 
 
-def _run_checks(item) -> list[ValidationIssue]:
+def _run_checks(item, python_exe: Path | None = None) -> list[ValidationIssue]:
     """목표 코드를 실행해 예상 실행 결과·예제 입출력(cases)과 대조한다."""
     runs = [
         (f"예제 {case_num}", stdin, expected_out) for case_num, (stdin, expected_out) in enumerate(item.cases, 1)
     ] or [("실행", "", item.expected_output)]
     issues: list[ValidationIssue] = []
     for label, stdin, expected in runs:
-        exit_code, actual_out = _run_target_code(item.target_code, stdin)
+        exit_code, actual_out = _run_target_code(item.target_code, stdin, python_exe=python_exe)
         if exit_code != 0:
             last_line = actual_out.splitlines()[-1] if actual_out else exit_code
             issues.append(ValidationIssue(item.source, 0, item.title, "target_code", f"{label} 실행 실패: {last_line}"))
@@ -118,8 +122,9 @@ def cmd_validate(layout: Layout, args: argparse.Namespace) -> int:
         report = book.load()
         issues = list(report.issues)
         if args.run:
+            python_exe = layout.find_python(book.rel.name)
             for item in report.items:
-                issues += _run_checks(item)
+                issues += _run_checks(item, python_exe=python_exe)
         total_items += len(report.items)
         total_issues += len(issues)
         print(f"{'✅' if not issues else '❌'} {book.rel}: 항목 {len(report.items)}개 · 위반 {len(issues)}건")
@@ -171,6 +176,9 @@ def cmd_new(layout: Layout, args: argparse.Namespace) -> int:
             book_rel,
             page=args.page,
             line=args.line,
+            num=args.num,
+            section_dir=args.section_dir,
+            section_title=args.section_title,
             item_title=args.title,
         )
         print(f"  + 데이터: {layout.rel(data_file)}")
@@ -188,8 +196,12 @@ def cmd_locate(layout: Layout, args: argparse.Namespace) -> int:
         print("경로 또는 키워드를 지정하세요 (--tree 로 목차).", file=sys.stderr)
         return 2
     try:
-        results = [locate_mod.locate_path(layout, layout.practice_target(args.target))]
+        resolved_target = layout.practice_target(args.target)
     except FileNotFoundError:
+        resolved_target = None
+    if resolved_target is not None and resolved_target.is_relative_to(layout.practice.resolve()):
+        results = [locate_mod.locate_path(layout, resolved_target)]
+    else:
         results = locate_mod.search(layout, args.target)
     if not results:
         print(f"일치하는 실습 항목이 없습니다: {args.target}")
@@ -413,6 +425,9 @@ def build_parser() -> argparse.ArgumentParser:
     new_parser.add_argument("page", type=int, nargs="?", default=None, help="예제 시작 페이지")
     new_parser.add_argument("line", type=int, nargs="?", default=None, help="예제 시작 줄")
     new_parser.add_argument("--title", default=None)
+    new_parser.add_argument("--num", default="01", help="예제 번호 (기본: 01)")
+    new_parser.add_argument("--section-dir", default="01_기초", help="장 디렉토리 이름 (기본: 01_기초)")
+    new_parser.add_argument("--section-title", default="1장. 기초 실습", help="장 제목")
     new_parser.add_argument("--author", default="")
     new_parser.add_argument("--publisher", default="")
     new_parser.add_argument("--track", default="")

@@ -98,7 +98,16 @@ class Book:
         base_dir = self.contents_dir.resolve()
         chunks: list[str] = []
         for rel_source in raw["source_files"]:
-            source_path = (base_dir / str(rel_source)).resolve()
+            try:
+                source_path = (base_dir / str(rel_source)).resolve()
+            except (ValueError, OSError):
+                title = str(raw.get("title") or f"#{index}")
+                report.issues.append(
+                    ValidationIssue(
+                        label, index, title, "source_files", f"유효하지 않은 소스 경로입니다: {rel_source!r}"
+                    )
+                )
+                return
             if not source_path.is_relative_to(base_dir) or not source_path.is_file():
                 title = str(raw.get("title") or f"#{index}")
                 report.issues.append(
@@ -168,7 +177,7 @@ def discover_books(layout: Layout) -> list[Book]:
 def find_book(layout: Layout, query: str) -> Book:
     """도서 경로(rel)·디렉토리 이름·제목 일부로 도서 하나를 찾는다."""
     books = discover_books(layout)
-    normalized_query = query.strip().strip("/")
+    normalized_query = unicodedata.normalize("NFC", query.strip().strip("/"))
     for prefix in ("content_data/", "practice/", "contents/"):
         normalized_query = normalized_query.removeprefix(prefix)
     exact_matches = [book for book in books if str(book.rel) == normalized_query or book.rel.name == normalized_query]
@@ -177,7 +186,8 @@ def find_book(layout: Layout, query: str) -> Book:
     partial_matches = exact_matches or [
         book
         for book in books
-        if normalized_query.lower() in str(book.rel).lower() or normalized_query.lower() in book.title.lower()
+        if normalized_query.lower() in str(book.rel).lower()
+        or normalized_query.lower() in unicodedata.normalize("NFC", book.title).lower()
     ]
     if len(partial_matches) == 1:
         return partial_matches[0]
@@ -191,9 +201,10 @@ def find_book(layout: Layout, query: str) -> Book:
 def book_for_practice_path(layout: Layout, path: Path) -> tuple[Book, tuple[str, ...]] | None:
     """practice/ 아래 경로가 속한 도서와, 도서 경로 뒤의 나머지 경로 조각을 반환한다."""
     try:
-        parts = path.resolve().relative_to(layout.practice.resolve()).parts
+        raw_parts = path.resolve().relative_to(layout.practice.resolve()).parts
     except ValueError:
         return None
+    parts = tuple(unicodedata.normalize("NFC", part) for part in raw_parts)
     best_book: Book | None = None
     for book in discover_books(layout):
         rel_depth = len(book.rel.parts)

@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import sys
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -53,11 +54,22 @@ class Layout:
 
     def practice_target(self, raw: str | os.PathLike[str]) -> Path:
         """사용자가 입력한 실습 경로를 절대 경로로 바꾼다 (`practice/` 접두사 생략 허용)."""
-        candidate = Path(raw)
-        for base in (Path.cwd(), self.root, self.practice):
-            path = candidate if candidate.is_absolute() else base / candidate
-            if path.exists():
-                return path.resolve()
+        raw_str = os.fspath(raw)
+        if not raw_str or not raw_str.strip():
+            raise FileNotFoundError(f"실습 경로를 찾을 수 없습니다: {raw}")
+        candidates = [Path(raw_str)]
+        nfc_str = unicodedata.normalize("NFC", raw_str)
+        if nfc_str != raw_str:
+            candidates.append(Path(nfc_str))
+        for candidate in candidates:
+            if candidate.is_absolute():
+                if candidate.exists():
+                    return candidate.resolve()
+                continue
+            for base in (self.root, self.practice, Path.cwd()):
+                path = base / candidate
+                if path.exists():
+                    return path.resolve()
         raise FileNotFoundError(f"실습 경로를 찾을 수 없습니다: {raw}")
 
     def rel(self, path: Path) -> str:

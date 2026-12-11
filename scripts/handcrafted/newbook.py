@@ -8,9 +8,11 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from handcrafted.atomic import atomic_write_text
 from handcrafted.generator import render_item_generator_script
 from handcrafted.paths import Layout
 from handcrafted.sampling import ADP_R_CODE_RE
@@ -359,18 +361,21 @@ def _find_page_r_code(layout: Layout, book_name: str, page: int) -> str:
 
 def book_rel_from_arg(layout: Layout, raw: str) -> PurePosixPath:
     """`도서`, `contents/도서`, `contents/도서/파일.pdf`, `contents/파일.pdf` 입력을 도서 경로로 바꾼다."""
-    input_path = Path(raw)
-    resolved_path = input_path if input_path.is_absolute() else layout.root / input_path
+    normalized_raw = unicodedata.normalize("NFC", raw)
+    input_path = Path(normalized_raw)
+    resolved_path = (input_path if input_path.is_absolute() else layout.root / input_path).resolve()
     if resolved_path.suffix.lower() == ".pdf":
+        contents_root = layout.contents.resolve()
         parent_dir = resolved_path.parent
-        book_rel_path = (
-            PurePosixPath(resolved_path.stem)
-            if parent_dir == layout.contents
-            else PurePosixPath(*parent_dir.relative_to(layout.contents).parts)
-        )
-        return book_rel_path
+        if parent_dir == contents_root:
+            return PurePosixPath(unicodedata.normalize("NFC", resolved_path.stem))
+        try:
+            rel_parts = parent_dir.relative_to(contents_root).parts
+        except ValueError as exc:
+            raise ValueError(f"contents/ 아래에 있는 PDF 경로가 아닙니다: {raw!r}") from exc
+        return PurePosixPath(*(unicodedata.normalize("NFC", part) for part in rel_parts))
 
-    cleaned_arg = raw.strip().strip("/")
+    cleaned_arg = normalized_raw.strip().strip("/")
     for prefix in ("contents/", "content_data/", "practice/", "scripts/"):
         cleaned_arg = cleaned_arg.removeprefix(prefix)
 
@@ -401,7 +406,8 @@ def create_book(
     created_files: list[Path] = []
     init_file = data_dir / "__init__.py"
     if not init_file.exists():
-        init_file.write_text(
+        atomic_write_text(
+            init_file,
             INIT_TEMPLATE.format(
                 rel=rel.as_posix(),
                 title=book_title,
@@ -411,7 +417,6 @@ def create_book(
                 requires=list(requires or []),
                 extras=list(extras or []),
             ),
-            encoding="utf-8",
         )
         created_files.append(init_file)
     return data_dir, created_files
@@ -436,9 +441,12 @@ def create_item(
     """
     from handcrafted.loader import format_items_txt
 
+    if page < 1 or line < 0:
+        raise ValueError(f"유효하지 않은 페이지/줄 번호입니다: page={page}, line={line} (page>=1, line>=0)")
+
     book_name = rel.name
     data_dir, _ = create_book(layout, rel)
-    scripts_dir = layout.scripts / book_name
+    scripts_dir = layout.scripts.joinpath(*rel.parts)
     scripts_dir.mkdir(parents=True, exist_ok=True)
 
     item_txt_name = layout.make_item_filename(book_name, page, line, ext=".txt")
@@ -512,11 +520,11 @@ def create_item(
                 ],
             }
             header = f"《{book_title}》 p.{page} L{line} 실습 예제 중간결과물 (IR)"
-        data_file.write_text(format_items_txt([item_dict], header_comment=header), encoding="utf-8")
+        atomic_write_text(data_file, format_items_txt([item_dict], header_comment=header))
 
     if not script_file.exists():
         script_code = render_item_generator_script(book_name, page, line)
-        script_file.write_text(script_code, encoding="utf-8")
+        atomic_write_text(script_file, script_code)
         script_file.chmod(script_file.stat().st_mode | 0o111)
 
     return (data_file if data_file.exists() else legacy_py_data), script_file

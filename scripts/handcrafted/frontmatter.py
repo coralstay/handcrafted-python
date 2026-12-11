@@ -23,6 +23,12 @@ EXCLUDE_DIRS = {".skeleton", "assets", "__pycache__", "cases"}
 
 _HASH_BANNER_RE = re.compile(r"\A# =+\n(?:# @[^\n]*\n)+# =+\n\n?")
 _MD_BANNER_RE = re.compile(r"\A<!--\n=+\n(?:@[^\n]*\n)+=+\n-->\n\n?")
+_NEWLINE_RE = re.compile(r"[\r\n]+")
+
+
+def _clean_field(value: str) -> str:
+    """프론트매터 메타데이터 값에서 줄바꿈 문자를 제거해 단일 행 배너 불변식을 유지한다."""
+    return _NEWLINE_RE.sub(" ", value)
 
 
 def file_id(practice_rel: PurePosixPath) -> str:
@@ -33,21 +39,33 @@ def file_id(practice_rel: PurePosixPath) -> str:
 
 def banner(practice_rel: PurePosixPath, citation: str) -> str:
     """파일 종류에 맞는 프론트매터 문자열 (끝에 빈 줄 포함)."""
-    fields = (f"@file: {file_id(practice_rel)}", f"@path: practice/{practice_rel.as_posix()}", f"@book: {citation}")
+    fields = (
+        f"@file: {_clean_field(file_id(practice_rel))}",
+        f"@path: practice/{_clean_field(practice_rel.as_posix())}",
+        f"@book: {_clean_field(citation)}",
+    )
     if practice_rel.suffix in EXT_MD:
         return "<!--\n" + "\n".join((RULE, *fields, RULE)) + "\n-->\n\n"
     return "\n".join(f"# {line}" for line in (RULE, *fields, RULE)) + "\n\n"
 
 
 def apply_banner(text: str, practice_rel: PurePosixPath, citation: str) -> str:
-    """기존 프론트매터를 지우고 새 배너를 붙인다 (셔뱅은 맨 위에 유지)."""
+    """기존 프론트매터(중복·CRLF 포함)를 지우고 새 배너를 붙인다 (셔뱅은 맨 위에 유지)."""
+    normalized = text.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
     shebang = ""
-    body = text
+    body = normalized
     if practice_rel.suffix in EXT_HASH and body.startswith("#!"):
         shebang, _, body = body.partition("\n")
         shebang += "\n"
     pattern = _MD_BANNER_RE if practice_rel.suffix in EXT_MD else _HASH_BANNER_RE
-    body = pattern.sub("", body.lstrip("\n"), count=1)
+    body = body.lstrip("\n")
+    while True:
+        match = pattern.match(body)
+        if match is None:
+            break
+        body = body[match.end() :]
+        if pattern.match(body.lstrip("\n")) is not None:
+            body = body.lstrip("\n")
     return shebang + banner(practice_rel, citation) + body
 
 
@@ -69,15 +87,15 @@ def apply_all(layout: Layout) -> tuple[int, int]:
             scanned += 1
             practice_rel = PurePosixPath(*file_path.relative_to(layout.practice).parts)
             citation = citations.setdefault(file_path.parent, _citation_for(layout, file_path))
-            original_text = file_path.read_text(encoding="utf-8", errors="replace")
+            original_text = file_path.read_bytes().decode("utf-8", errors="replace")
             updated_text = apply_banner(original_text, practice_rel, citation)
             if updated_text == original_text:
                 continue
             from handcrafted.atomic import atomic_write_text
 
             file_mode = stat.S_IMODE(file_path.stat().st_mode)
-            file_path.chmod(file_mode | stat.S_IWUSR)
             atomic_write_text(file_path, updated_text)
-            file_path.chmod(file_mode)
+            if stat.S_IMODE(file_path.stat().st_mode) != file_mode:
+                file_path.chmod(file_mode)
             updated += 1
     return scanned, updated

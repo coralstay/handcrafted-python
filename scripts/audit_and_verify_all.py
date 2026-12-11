@@ -17,18 +17,20 @@ from pathlib import Path
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
+sys.dont_write_bytecode = True
 
 from handcrafted.audit import audit_all, format_audit, write_report  # noqa: E402
 from handcrafted.paths import Layout  # noqa: E402
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="practice/ 전수 감사 및 검증 도구")
+    parser.add_argument("--root", type=Path, default=None, help="프로젝트 루트 (기본: HANDCRAFTED_ROOT 또는 scripts/ 상위)")
     parser.add_argument("book", nargs="?", help="감사할 특정 도서 이름 또는 필터")
     parser.add_argument("--run-tests", action="store_true", help="모든 항목의 pytest 테스트 실행 검증")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
-    layout = Layout.resolve()
+    layout = Layout.resolve(args.root)
     print("[*] practice/ 전체 감사 및 검증 시작...")
     results = audit_all(layout, book_filter=args.book, run_tests=args.run_tests)
     report_text = format_audit(results)

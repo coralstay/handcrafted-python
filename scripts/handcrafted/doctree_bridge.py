@@ -22,8 +22,21 @@ class DoctreeResult:
 
 
 def doctree_bin() -> str | None:
-    """doctree 실행 파일 경로 (HANDCRAFTED_DOCTREE 환경 변수 → PATH)."""
-    return os.environ.get(DOCTREE_ENV) or shutil.which("doctree")
+    """doctree 실행 파일 경로 (HANDCRAFTED_DOCTREE 환경 변수 → PATH → 프로젝트/형제 .venv)."""
+    if DOCTREE_ENV in os.environ:
+        return os.environ[DOCTREE_ENV] or None
+    which_bin = shutil.which("doctree")
+    if which_bin:
+        return which_bin
+    from handcrafted.paths import DEFAULT_ROOT
+
+    for candidate in (
+        DEFAULT_ROOT / ".venv" / "bin" / "doctree",
+        DEFAULT_ROOT.parent / "doctree" / ".venv" / "bin" / "doctree",
+    ):
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
 
 
 def _call(*args: str) -> DoctreeResult:
@@ -55,14 +68,22 @@ def run_snippets(root: Path, args: list[str] | None = None) -> int:
     argv = list(args or [])
     exe = doctree_bin()
     if exe is not None:
-        return subprocess.call([exe, "snippet", *argv], cwd=root)
+        has_path = any(a == "--path" or a.startswith("--path=") for a in argv)
+        is_help = any(a in ("-h", "--help") for a in argv)
+        cmd = [exe, "snippet", *([] if (has_path or is_help) else ["--path", str(root)]), *argv]
+        return subprocess.call(cmd, cwd=root)
 
-    query = argv[0] if argv else "@snippet"
+    skip_parts = {".skeleton", "__pycache__", "cases"}
+    positional = [arg for arg in argv if not arg.startswith("-")]
+    query = positional[0] if positional else "@snippet"
     for folder in (root / "practice", root / "tips"):
         if not folder.is_dir():
             continue
         for fpath in sorted(folder.rglob("*")):
             if not fpath.is_file() or fpath.suffix not in {".py", ".md"}:
+                continue
+            rel_parts = fpath.relative_to(folder).parts
+            if any(part in skip_parts or part.startswith(".") for part in rel_parts):
                 continue
             for lineno, line in enumerate(fpath.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
                 if query in line:

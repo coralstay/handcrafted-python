@@ -241,10 +241,13 @@ class ScenarioSuiteTest(unittest.TestCase):
 
     def test_scenario_a7_legacy_experiment_code_is_disabled(self) -> None:
         """A-7: 구형 단일패스 실험 모듈은 import 불가, 구형 하위명령(run-all 등)은 인자 오류로 거부된다."""
+        import importlib.machinery
         import importlib.util
 
         for mod in ("handcrafted.exp_round0", "handcrafted.exp_rounds", "handcrafted.sample_cli", "sample"):
-            self.assertIsNone(importlib.util.find_spec(mod), mod)
+            spec = importlib.util.find_spec(mod)
+            self.assertTrue(spec is None or spec.loader is None, f"{mod}: {spec!r}")
+            self.assertIsNone(importlib.machinery.PathFinder.find_spec(mod, [str(SCRIPTS_DIR)]), mod)
         legacy_files = [
             SCRIPTS_DIR / "handcrafted" / "exp_round0.py.legacy",
             SCRIPTS_DIR / "handcrafted" / "exp_rounds.py.legacy",

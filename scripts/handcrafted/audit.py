@@ -10,11 +10,13 @@ PITFALLS.md 등 4대 표준 파일 검사는 doctree practice --check 가 담당
 
 from __future__ import annotations
 
+import os
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from handcrafted.atomic import atomic_write_text
 from handcrafted.catalog import Book, discover_books
 from handcrafted.generator import SKELETON_DIR, WORK_FILES
 from handcrafted.paths import Layout
@@ -44,6 +46,8 @@ def _syntax_error(path: Path) -> str | None:
         compile(path.read_text(encoding="utf-8"), str(path), "exec")
     except SyntaxError as syntax_err:
         return f"줄 {syntax_err.lineno}: {syntax_err.msg}"
+    except (ValueError, UnicodeDecodeError, OSError) as err:
+        return str(err)
     return None
 
 
@@ -58,21 +62,26 @@ def _tool_available(exe: Path | None) -> bool:
 
 
 def _ruff_lint(ruff_exe: Path | None, path: Path) -> list[str]:
-    if not _tool_available(ruff_exe) or not path.is_file():
+    if not ruff_exe or not path.is_file():
         return []
-    result = subprocess.run([str(ruff_exe), "check", str(path), "--quiet"], capture_output=True, text=True)
+    result = subprocess.run([str(ruff_exe), "check", "--no-cache", str(path), "--quiet"], capture_output=True, text=True)
     if result.returncode != 0 and result.stdout.strip():
         return [line.strip() for line in result.stdout.strip().splitlines() if line.strip()]
     return []
 
 
-def _run_test(item_path: Path, runner_exe: Path) -> str | None:
+def _run_test(item_path: Path, runner_exe: Path, *, use_pytest: bool = False) -> str | None:
     test_file = item_path / "test_main.py" if (item_path / "test_main.py").is_file() else item_path / "test.py"
     if not test_file.is_file():
         return "테스트 파일 없음"
-    command = [str(runner_exe), test_file.name]
+    command = [str(runner_exe), "-p", "no:cacheprovider", test_file.name] if use_pytest else [str(runner_exe), test_file.name]
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(item_path) + (os.pathsep + env.get("PYTHONPATH", "") if env.get("PYTHONPATH") else "")
+    addopts = env.get("PYTEST_ADDOPTS", "")
+    if "no:cacheprovider" not in addopts:
+        env["PYTEST_ADDOPTS"] = f"{addopts} -p no:cacheprovider".strip()
     try:
-        process = subprocess.run(command, cwd=item_path, capture_output=True, text=True, timeout=30)
+        process = subprocess.run(command, cwd=item_path, env=env, capture_output=True, text=True, timeout=30)
     except subprocess.TimeoutExpired:
         return "시간 초과 (>30s)"
     if process.returncode == 0:
@@ -86,10 +95,12 @@ def audit_book(layout: Layout, book: Book, *, run_tests: bool = False) -> BookAu
     result = BookAudit(book=book, items=len(report.items), data_issues=len(report.issues))
     expected_items: set[tuple[str, str]] = set()
     runnable_dirs: list[Path] = []
-    ruff_exe = layout.find_ruff()
+    found_ruff = layout.find_ruff()
+    ruff_exe = found_ruff if _tool_available(found_ruff) else None
     python_exe = layout.find_python(book.rel.name)
     pytest_exe = layout.find_pytest(book.rel.name)
-    runner_exe = pytest_exe if _tool_available(pytest_exe) else python_exe
+    use_pytest = _tool_available(pytest_exe)
+    runner_exe = pytest_exe if use_pytest and pytest_exe is not None else python_exe
 
     for item in report.items:
         expected_items.add((item.section_dir, item.item_dir))
@@ -115,7 +126,7 @@ def audit_book(layout: Layout, book: Book, *, run_tests: bool = False) -> BookAu
 
     if run_tests:
         with ThreadPoolExecutor(max_workers=8) as pool:
-            futures = [pool.submit(_run_test, item_dir, runner_exe) for item_dir in runnable_dirs]
+            futures = [pool.submit(_run_test, item_dir, runner_exe, use_pytest=use_pytest) for item_dir in runnable_dirs]
             for item_dir, future in zip(runnable_dirs, futures, strict=True):
                 error_msg = future.result()
                 if error_msg:
@@ -175,5 +186,5 @@ def format_audit(results: list[BookAudit]) -> str:
 def write_report(layout: Layout, text: str) -> Path:
     """cpp와 같이 프로젝트 루트에 audit_report.txt 를 저장한다."""
     path = layout.root / REPORT_NAME
-    path.write_text(text + "\n", encoding="utf-8")
+    atomic_write_text(path, text + "\n")
     return path

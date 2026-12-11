@@ -17,19 +17,21 @@ from pathlib import Path
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
+sys.dont_write_bytecode = True
 
 from handcrafted.catalog import Book, discover_books, find_book  # noqa: E402
 from handcrafted.generator import generate_book  # noqa: E402
 from handcrafted.paths import Layout  # noqa: E402
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="practice/ 실습 패키지 생성 도구")
+    parser.add_argument("--root", type=Path, default=None, help="프로젝트 루트 (기본: HANDCRAFTED_ROOT 또는 scripts/ 상위)")
     parser.add_argument("book", nargs="?", help="생성할 특정 도서 이름 또는 경로")
     parser.add_argument("--force", action="store_true", help="main.py, test_main.py 등 기존 작업 파일도 덮어씀")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
-    layout = Layout.resolve()
+    layout = Layout.resolve(args.root)
     books: list[Book] = []
 
     if args.book:

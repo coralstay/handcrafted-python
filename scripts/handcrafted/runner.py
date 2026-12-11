@@ -8,11 +8,12 @@ reset  항목(또는 장·도서 하위 전체)의 작업 파일을 .skeleton/ �
 from __future__ import annotations
 
 import os
+import stat
 import subprocess
 import sys
 from pathlib import Path
 
-from handcrafted.atomic import atomic_write_text
+from handcrafted.atomic import atomic_write_bytes
 from handcrafted.catalog import book_for_practice_path
 from handcrafted.generator import SKELETON_DIR
 from handcrafted.paths import Layout
@@ -58,6 +59,15 @@ def _pytest_available(pytest_exe: Path | None) -> bool:
         return False
 
 
+def _item_env(item_dir: Path) -> dict[str, str]:
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(item_dir) + (os.pathsep + env.get("PYTHONPATH", "") if env.get("PYTHONPATH") else "")
+    addopts = env.get("PYTEST_ADDOPTS", "")
+    if "no:cacheprovider" not in addopts:
+        env["PYTEST_ADDOPTS"] = f"{addopts} -p no:cacheprovider".strip()
+    return env
+
+
 def run(layout: Layout, raw_target: str, args: list[str]) -> int:
     """항목의 main.py(또는 지정한 .py 파일)를 항목 디렉토리에서 실행한다."""
     target = layout.practice_target(raw_target)
@@ -72,10 +82,7 @@ def run(layout: Layout, raw_target: str, args: list[str]) -> int:
     book_name = resolved[0].rel.name if resolved else None
     python_exe = layout.find_python(book_name)
 
-    env = os.environ.copy()
-    env["PYTHONPATH"] = str(script.parent) + (os.pathsep + env.get("PYTHONPATH", "") if env.get("PYTHONPATH") else "")
-
-    return subprocess.call([str(python_exe), script.name, *args], cwd=script.parent, env=env)
+    return subprocess.call([str(python_exe), script.name, *args], cwd=script.parent, env=_item_env(script.parent))
 
 
 def _run_single_test(layout: Layout, item_dir: Path, pytest_exe: Path | None, python_exe: Path) -> int:
@@ -87,11 +94,9 @@ def _run_single_test(layout: Layout, item_dir: Path, pytest_exe: Path | None, py
         print(f"테스트 파일을 찾을 수 없습니다: {layout.rel(item_dir)}", file=sys.stderr)
         return 1
 
-    env = os.environ.copy()
-    env["PYTHONPATH"] = str(item_dir) + (os.pathsep + env.get("PYTHONPATH", "") if env.get("PYTHONPATH") else "")
-
+    env = _item_env(item_dir)
     if _pytest_available(pytest_exe):
-        return subprocess.call([str(pytest_exe), test_file.name, "-v"], cwd=item_dir, env=env)
+        return subprocess.call([str(pytest_exe), "-p", "no:cacheprovider", test_file.name, "-v"], cwd=item_dir, env=env)
     return subprocess.call([str(python_exe), test_file.name], cwd=item_dir, env=env)
 
 
@@ -108,8 +113,12 @@ def test(layout: Layout, raw_target: str, extra_args: list[str] | None = None) -
     use_pytest = _pytest_available(pytest_exe)
 
     if target.is_file():
-        runner_exe = pytest_exe if use_pytest else python_exe
-        return subprocess.call([str(runner_exe), target.name, *(extra_args or [])], cwd=target.parent)
+        cmd = (
+            [str(pytest_exe), "-p", "no:cacheprovider", target.name, *(extra_args or [])]
+            if use_pytest
+            else [str(python_exe), target.name, *(extra_args or [])]
+        )
+        return subprocess.call(cmd, cwd=target.parent, env=_item_env(target.parent))
 
     item_dirs = _item_dirs(target)
     if not item_dirs:
@@ -123,10 +132,16 @@ def test(layout: Layout, raw_target: str, extra_args: list[str] | None = None) -
     for item_dir in item_dirs:
         test_file = item_dir / "test_main.py" if (item_dir / "test_main.py").is_file() else item_dir / "test.py"
         if not test_file.is_file():
+            print(f"[FAIL] {layout.rel(item_dir)} (테스트 파일 없음)")
+            failed_items.append(layout.rel(item_dir))
             continue
 
-        command = [str(pytest_exe), test_file.name, "-q"] if use_pytest else [str(python_exe), test_file.name]
-        process = subprocess.run(command, cwd=item_dir, capture_output=True, text=True)
+        command = (
+            [str(pytest_exe), "-p", "no:cacheprovider", test_file.name, "-q"]
+            if use_pytest
+            else [str(python_exe), test_file.name]
+        )
+        process = subprocess.run(command, cwd=item_dir, env=_item_env(item_dir), capture_output=True, text=True)
         status_label = "PASS" if process.returncode == 0 else "FAIL"
         print(f"[{status_label}] {layout.rel(item_dir)}")
         if process.returncode != 0:
@@ -150,13 +165,19 @@ def reset(layout: Layout, raw_target: str) -> int:
         if (target / SKELETON_DIR).is_dir()
         else sorted(candidate for candidate in target.rglob(SKELETON_DIR) if candidate.is_dir())
     )
+    if not skeleton_dirs:
+        print(f"초기화할 {SKELETON_DIR}/ 디렉토리를 찾을 수 없습니다: {layout.rel(target)}", file=sys.stderr)
+        return 1
+
     for skeleton_dir in skeleton_dirs:
         item_dir = skeleton_dir.parent
-        for source_file in sorted(skeleton_dir.iterdir()):
+        for source_file in sorted(skeleton_dir.rglob("*")):
             if not source_file.is_file():
                 continue
-            dest_file = item_dir / source_file.name
-            atomic_write_text(dest_file, source_file.read_text(encoding="utf-8"))
-            dest_file.chmod(0o644)
+            rel_path = source_file.relative_to(skeleton_dir)
+            dest_file = item_dir / rel_path
+            atomic_write_bytes(dest_file, source_file.read_bytes())
+            if stat.S_IMODE(dest_file.stat().st_mode) != 0o644:
+                dest_file.chmod(0o644)
         print(f"초기화 완료: {layout.rel(item_dir)}")
     return 0

@@ -43,7 +43,7 @@ def imported_modules(code: str) -> set[str]:
     """코드에서 절대 import 된 최상위 모듈 이름 집합 (구문 오류면 빈 집합)."""
     try:
         tree = ast.parse(code)
-    except SyntaxError:
+    except (SyntaxError, ValueError):
         return set()
     names: set[str] = set()
     for node in ast.walk(tree):
@@ -97,7 +97,7 @@ def _local_names(layout: Layout) -> set[str]:
     return {file_path.stem for file_path in layout.practice.rglob("*.py")} | {"main", "test"}
 
 
-def resolve(name: str) -> ModuleRef:
+def resolve(name: str, pkg_dists: dict[str, list[str]] | None = None) -> ModuleRef:
     module_ref = ModuleRef(name)
     if name in sys.builtin_module_names:
         module_ref.kind, module_ref.origin = "내장 모듈", "built-in"
@@ -115,7 +115,8 @@ def resolve(name: str) -> ModuleRef:
         module_ref.kind = "표준 라이브러리"
         return module_ref
     module_ref.kind = "외부 패키지"
-    distributions = importlib.metadata.packages_distributions().get(name, [])
+    dists_map = importlib.metadata.packages_distributions() if pkg_dists is None else pkg_dists
+    distributions = sorted(dists_map.get(name, []))
     if distributions:
         try:
             module_ref.distribution = f"{distributions[0]} {importlib.metadata.version(distributions[0])}"
@@ -130,9 +131,10 @@ def collect(layout: Layout) -> dict[str, ModuleRef]:
     for label, code in _code_sources(layout):
         for module_name in imported_modules(code) - local_modules:
             usage[module_name].add(label)
+    pkg_dists = importlib.metadata.packages_distributions() if usage else {}
     refs: dict[str, ModuleRef] = {}
     for module_name in sorted(usage):
-        module_ref = resolve(module_name)
+        module_ref = resolve(module_name, pkg_dists=pkg_dists)
         module_ref.used_in = usage[module_name]
         refs[module_name] = module_ref
     return refs
@@ -186,13 +188,19 @@ def write_index(layout: Layout) -> tuple[Path, dict[str, ModuleRef]]:
     path = layout.root / OUTPUT_NAME
     block = f"{BEGIN_MARKER}\n{render(layout, refs)}{END_MARKER}"
     if path.is_file():
-        existing = path.read_text(encoding="utf-8")
-        if BEGIN_MARKER in existing and END_MARKER in existing:
-            before, _, rest = existing.partition(BEGIN_MARKER)
-            _, _, after = rest.partition(END_MARKER)
+        existing = path.read_text(encoding="utf-8", errors="replace")
+        begin_idx = existing.find(BEGIN_MARKER)
+        end_idx = existing.find(END_MARKER, begin_idx + len(BEGIN_MARKER)) if begin_idx >= 0 else -1
+        if begin_idx >= 0 and end_idx >= 0:
+            before = existing[:begin_idx]
+            after = existing[end_idx + len(END_MARKER) :]
             updated = before + block + after
             if updated != existing:
                 atomic_write_text(path, updated)
+            return path, refs
+        if existing.strip():
+            updated = existing.rstrip("\n") + "\n\n" + block + "\n"
+            atomic_write_text(path, updated)
             return path, refs
     atomic_write_text(path, block + "\n")
     return path, refs

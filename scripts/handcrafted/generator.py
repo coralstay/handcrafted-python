@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import re
 import stat
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -53,18 +54,26 @@ class GenerateStats:
         )
 
 
+_CASE_FILE_RE = re.compile(r"^(?P<num>\d{2,})\.(?:in|out)$")
+
+
 def write_file(path: Path, text: str, mode: int, stats: GenerateStats, root: Path) -> None:
     """내용이 바뀐 경우에만 임시 파일(.tmp) + os.replace 로 원자적 기록하고 권한을 맞춘다."""
     from handcrafted.atomic import atomic_write_text
 
     path.parent.mkdir(parents=True, exist_ok=True)
+    encoded = text.encode("utf-8")
     if path.is_file():
-        if path.read_text(encoding="utf-8") == text:
-            path.chmod(mode)
-            return
-        path.chmod(path.stat().st_mode | stat.S_IWUSR)
+        try:
+            if path.read_bytes() == encoded:
+                if stat.S_IMODE(path.stat().st_mode) != mode:
+                    path.chmod(mode)
+                return
+        except OSError:
+            pass
     atomic_write_text(path, text)
-    path.chmod(mode)
+    if stat.S_IMODE(path.stat().st_mode) != mode:
+        path.chmod(mode)
     try:
         stats.written.append(path.relative_to(root).as_posix())
     except ValueError:
@@ -136,6 +145,13 @@ def generate_item(book: Book, item: Item, *, force: bool, stats: GenerateStats, 
         for suffix, case_text in ((".in", stdin_text), (".out", stdout_text)):
             content = case_text if case_text.endswith("\n") or not case_text else case_text + "\n"
             write_file(item_path / CASES_DIR / f"{case_num:02d}{suffix}", content, READ_ONLY, stats, root)
+    cases_dir = item_path / CASES_DIR
+    if cases_dir.is_dir():
+        for existing_case in sorted(cases_dir.iterdir()):
+            case_match = _CASE_FILE_RE.match(existing_case.name)
+            if case_match and int(case_match.group("num")) > len(item.cases):
+                existing_case.chmod(WRITABLE)
+                existing_case.unlink(missing_ok=True)
 
     for extra_filename, extra_content in item.extra_files:
         write_file(item_path / SKELETON_DIR / extra_filename, extra_content, READ_ONLY, stats, root)

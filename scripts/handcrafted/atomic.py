@@ -42,8 +42,8 @@ def _json_default(obj: Any) -> Any:
     raise TypeError(f"JSON 직렬화 불가 타입: {type(obj).__name__}")
 
 
-def atomic_write_text(path: Path, content: str, *, encoding: str = "utf-8") -> bool:
-    """내용이 변경된 경우에만 임시 파일(.tmp) + fsync + os.replace 로 원자적으로 기록한다.
+def atomic_write_bytes(path: Path, data: bytes) -> bool:
+    """내용이 변경된 경우에만 임시 파일(.tmp) + fsync + os.replace 로 원자적으로 바이트를 기록한다.
 
     반환값:
         True  : 파일을 새로 생성했거나 내용이 달라 갱신함
@@ -52,15 +52,15 @@ def atomic_write_text(path: Path, content: str, *, encoding: str = "utf-8") -> b
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.is_file():
         try:
-            if path.read_text(encoding=encoding) == content:
+            if path.read_bytes() == data:
                 return False
         except OSError:
             pass
 
     tmp_path = path.parent / f".{path.name}.tmp.{_next_tmp_suffix()}"
     try:
-        with tmp_path.open("w", encoding=encoding) as file_handle:
-            file_handle.write(content)
+        with tmp_path.open("wb") as file_handle:
+            file_handle.write(data)
             file_handle.flush()
             os.fsync(file_handle.fileno())
         os.replace(tmp_path, path)
@@ -68,6 +68,16 @@ def atomic_write_text(path: Path, content: str, *, encoding: str = "utf-8") -> b
     finally:
         if tmp_path.exists():
             tmp_path.unlink(missing_ok=True)
+
+
+def atomic_write_text(path: Path, content: str, *, encoding: str = "utf-8") -> bool:
+    """내용이 변경된 경우에만 임시 파일(.tmp) + fsync + os.replace 로 원자적으로 기록한다.
+
+    반환값:
+        True  : 파일을 새로 생성했거나 내용이 달라 갱신함
+        False : 기존 파일과 바이트 단위로 동일하여 디스크 쓰기를 생략함 (멱등성 보장)
+    """
+    return atomic_write_bytes(path, content.encode(encoding))
 
 
 def atomic_write_json(path: Path, data: Any) -> bool:

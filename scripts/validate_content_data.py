@@ -18,6 +18,7 @@ from pathlib import Path
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
+sys.dont_write_bytecode = True
 
 from handcrafted.catalog import Book, discover_books, find_book  # noqa: E402
 from handcrafted.paths import Layout  # noqa: E402
@@ -25,36 +26,42 @@ from handcrafted.schema import Item  # noqa: E402
 
 
 def _verify_run(layout: Layout, book: Book, item: Item) -> str | None:
-    """item.target_code를 실행하여 item.expected_output과 일치하는지 확인한다."""
-    if not item.expected_output:
+    """item.target_code를 실행하여 item.cases 또는 item.expected_output과 일치하는지 확인한다."""
+    runs = [
+        (f"예제 {idx}", stdin_text, expected_out) for idx, (stdin_text, expected_out) in enumerate(item.cases, 1)
+    ] or ([("실행", "", item.expected_output)] if item.expected_output else [])
+    if not runs:
         return None
     python_exe = layout.find_python(book.rel.name)
-    try:
-        proc = subprocess.run(
-            [str(python_exe), "-c", item.target_code],
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-    except subprocess.TimeoutExpired:
-        return "시간 초과 (>10s)"
+    for label, stdin_text, expected_out in runs:
+        try:
+            proc = subprocess.run(
+                [str(python_exe), "-c", item.target_code],
+                input=stdin_text,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+        except subprocess.TimeoutExpired:
+            return f"{label} 시간 초과 (>10s)"
 
-    if proc.returncode != 0:
-        return f"실행 실패 (종료 코드 {proc.returncode}): {proc.stderr.strip()}"
-    actual = proc.stdout.strip()
-    expected = item.expected_output.strip()
-    if actual != expected:
-        return f"출력 불일치: 실제 {actual!r} != 예상 {expected!r}"
+        if proc.returncode != 0:
+            return f"{label} 실행 실패 (종료 코드 {proc.returncode}): {proc.stderr.strip()}"
+        actual = proc.stdout.strip()
+        expected = expected_out.strip()
+        if actual != expected:
+            return f"{label} 출력 불일치: 실제 {actual!r} != 예상 {expected!r}"
     return None
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="content_data 검증 도구")
+    parser.add_argument("--root", type=Path, default=None, help="프로젝트 루트 (기본: HANDCRAFTED_ROOT 또는 scripts/ 상위)")
     parser.add_argument("book", nargs="?", help="검증할 특정 도서 이름 또는 경로")
     parser.add_argument("--run", action="store_true", help="target_code 실행 및 expected_output 대조 검증")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
-    layout = Layout.resolve()
+    layout = Layout.resolve(args.root)
     books: list[Book] = []
 
     if args.book:

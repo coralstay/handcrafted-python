@@ -7,6 +7,7 @@ cpp 버전은 트랙별 하드코딩(TRACK_TITLES)과 README 정규식으로 장
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -100,12 +101,17 @@ def locate_path(layout: Layout, path: Path) -> Location:
 
 def search(layout: Layout, keyword: str, limit: int = 15) -> list[Location]:
     """도서·장·항목 제목, 개념 설명, 목표 코드에서 키워드를 찾는다."""
-    needle = keyword.lower()
+    if limit <= 0:
+        return []
+    needle = unicodedata.normalize("NFC", keyword).lower()
     results: list[Location] = []
     for book in discover_books(layout):
         for item in book.load().items:
-            haystack = " ".join(
-                (book.title, str(book.rel), item.section_title, item.title, item.slug, item.concept, item.target_code)
+            haystack = unicodedata.normalize(
+                "NFC",
+                " ".join(
+                    (book.title, str(book.rel), item.section_title, item.title, item.slug, item.concept, item.target_code)
+                ),
             )
             if needle in haystack.lower():
                 results.append(_location(layout, book, item))
@@ -117,8 +123,10 @@ def search(layout: Layout, keyword: str, limit: int = 15) -> list[Location]:
 def tree(layout: Layout, book_filter: str | None = None) -> str:
     """도서 → 장 목차와 장별 항목 수·생성 수를 출력용 문자열로 만든다."""
     lines = ["📚 handcrafted-python 도서·장 목차"]
+    norm_filter = unicodedata.normalize("NFC", book_filter).lower() if book_filter else None
     for book in discover_books(layout):
-        if book_filter and book_filter.lower() not in f"{book.rel} {book.title}".lower():
+        book_label = unicodedata.normalize("NFC", f"{book.rel} {book.title}").lower()
+        if norm_filter and norm_filter not in book_label:
             continue
         report = book.load()
         lines.append(

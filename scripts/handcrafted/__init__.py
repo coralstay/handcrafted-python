@@ -44,3 +44,21 @@
     - doctree_bridge : 외부 `doctree` CLI 연동 브리지
     - cli            : 최상위 통합 CLI 진입점(`hc` / `scripts/hc`)
 """
+
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+
+
+def _ensure_doctree_on_path() -> None:
+    """`doctree` 패키지가 sys.path에 없을 때 형제 저장소 `../doctree/src`를 자동 연결한다."""
+    if importlib.util.find_spec("doctree") is not None:
+        return
+    sibling_src = Path(__file__).resolve().parents[3] / "doctree" / "src"
+    if (sibling_src / "doctree").is_dir() and str(sibling_src) not in sys.path:
+        sys.path.append(str(sibling_src))
+
+
+_ensure_doctree_on_path()
