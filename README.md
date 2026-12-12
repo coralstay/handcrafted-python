@@ -3,7 +3,7 @@
 # handcrafted-python — 통합 아키텍처 · CLI 시나리오 · OCR/VLM 무인 검증 실험 마스터 문서
 
 > freeride (`handcrafted` 프로필) 표준 규격을 따르는 자체 완비형 파이썬 손코딩(Kata) 실습 및 VLM/OCR 고정밀 전사 검증 워크스페이스입니다.
-> 본 문서는 기존의 루트 `README.md`, `PROJECT_STRUCTURE.md`, `PRACTICE_GUIDE.md`, `sample/README.md`, 그리고 VLM+OCR 결합 순서 문헌 조사서를 **단 한 줄의 누락도 없이 하나로 통합한 단일 마스터 문서(Single Source of Truth)**입니다.
+> 본 문서는 기존의 루트 `README.md`, `PROJECT_STRUCTURE.md`, `PRACTICE_GUIDE.md`, `sample/README.md`, 그리고 VLM+OCR 결합 순서 문헌 조사서를 <strong>단 한 줄의 누락도 없이 하나로 통합한 단일 마스터 문서(Single Source of Truth)</strong>입니다.
 
 ---
 
@@ -33,7 +33,7 @@
    - 5.2 시나리오별 실제 실행되는 파일 호출 순서 (`1 → 2 → 3 → …` Trace)
 6. **[Part VI. 무작위 표본 기반 OCR·VLM 인식률 무인 검증 실험 설계서 (v2.0 — CVPR / SOTA 벤치마크 고도화)](#part-vi-무작위-표본-기반-ocrvlm-인식률-무인-검증-실험-설계서-v20--cvpr--sota-벤치마크-고도화)**
    - 6.1 실험 요약 및 `sample/` 디렉토리 구조
-   - 6.2 모집단($N=7,344$쪽, 13권)과 층화 비복원 추출 원칙
+   - 6.2 모집단($`N=7,344`$쪽, 13권)과 층화 비복원 추출 원칙
    - 6.3 VLM + OCR 결합 순서 문헌 비교 (방식 A 힌트형 vs 방식 B 대조형 vs 방식 C 보정형)
    - 6.4 초기 실험 설계의 한계·학술적 근거 및 1·2·3차(CVPR/SOTA 20대 에이전트 포함 총 40대 서브에이전트) 감사·개선 내역
      - 6.4.1 1차 감사: 초기 실험 설계에서 부족했던 11가지 핵심 한계 · 학술 문헌 근거 · 개선 방법
@@ -41,7 +41,7 @@
      - 6.4.3 3차 감사: CVPR / SOTA 실험방법론 20대 서브에이전트 전면 고도화 (v2.0 — [`실험방법참고.md`](./실험방법참고.md) 82편 전수 매핑)
    - 6.5 9대 무인 자동 판정 체계 (`verify_rules.auto_verify_page` — R1~R9) 및 3단계 계층적 게이트키핑
    - 6.6 전체 실험 흐름도 (Mermaid) 및 0라운드 상세 설계 (20쪽 층화 추출 및 합성+실제 오류 베낌·모달리티 충돌 측정)
-   - 6.7 본 실험 상세 설계: 30라운드 × 50쪽 = 최대 1,500쪽 ($p_0 = 98\%, \alpha = 0.0005$, `SequentialPlan` 경계표)
+   - 6.7 본 실험 상세 설계: 30라운드 × 50쪽 = 최대 1,500쪽 ($`p_0 = 98\%, \alpha = 0.0005`$, `SequentialPlan` 경계표)
 7. **[Part VII. 학술 참고 문헌 (References) 및 `실험방법참고.md` (82편 전수 링크)](#part-vii-학술-참고-문헌-references-및-실험방법참고md-82편-전수-링크)**
 8. **[Part VIII. 부록 — 외부 소스 색인 · 스니펫 레지스트리 · 원문 설계서 전수 수록](#part-viii-부록--외부-소스-색인--스니펫-레지스트리--원문-설계서-전수-수록)**
    - 8.1 외부 소스 색인 (`EXTERNAL_LIBRARIES` — `hc extlibs` 자동 갱신)
@@ -71,7 +71,7 @@
 
 ## 1.2 도서 및 예제 파일 대칭 명명 규칙 (`<도서명>_<PPP>_<LL>.txt` / `.py`)
 
-`handcrafted-python`에서는 도서별로 디렉토리를 나누고(별도 영문 슬러그 변환 없이 PDF 파일명 그대로 사용), 중간결과물 IR을 **`도서명_몇페이지_몇째줄.txt`**(섹션형 평문 IR)로, 개별 실행 래퍼를 **`scripts/<도서명>/도서명_몇페이지_몇째줄.py`**로 관리합니다 *(기존 `*.py` 데이터 모듈은 로더에서 하위호환)*.
+`handcrafted-python`에서는 도서별로 디렉토리를 나누고(별도 영문 슬러그 변환 없이 PDF 파일명 그대로 사용), 중간결과물 IR을 **`도서명_몇페이지_몇째줄.txt`**(섹션형 평문 IR)로, 개별 실행 래퍼를 <strong>`scripts/<도서명>/도서명_몇페이지_몇째줄.py`</strong>로 관리합니다 *(기존 `*.py` 데이터 모듈은 로더에서 하위호환)*.
 
 ```text
 content_data/<도서명>/
@@ -96,7 +96,7 @@ practice/<도서명>/<장>/<항목>/
 
 ## 1.3 고성능 PDF OCR 및 원서 인제스천 파이프라인 (`ocr_pdf.swift` + `vlm_pipeline.py` + `structurer.py`)
 
-스캔본 및 텍스트 PDF 교재로부터 파이썬 실습 콘텐츠를 초고속·고정밀로 수집하기 위해 macOS 네이티브 엔진(`Apple Vision` + `PDFKit`)과 VLM 대조형 전사(`gemini-2.5-pro`), 그리고 장·절·문단 자동 구조화 파서(`structurer.py`)를 결합했습니다. 이때 **원서 도서의 모든 콘텐츠(산문 본문·표·수식·그림/차트/그래프·파이썬 코드·R 코드)가 단 한 줄의 누락이나 절단 없이 중간 결과물(`content_data/`)과 학습자용 `README.md`(`practice/`)에 100% 포함($\text{원서 콘텐츠} \subseteq \text{content\_data/} \subseteq \text{practice/.../README.md}$)** 됩니다:
+스캔본 및 텍스트 PDF 교재로부터 파이썬 실습 콘텐츠를 초고속·고정밀로 수집하기 위해 macOS 네이티브 엔진(`Apple Vision` + `PDFKit`)과 VLM 대조형 전사(`gemini-2.5-pro`), 그리고 장·절·문단 자동 구조화 파서(`structurer.py`)를 결합했습니다. 이때 **원서 도서의 모든 콘텐츠(산문 본문·표·수식·그림/차트/그래프·파이썬 코드·R 코드)가 단 한 줄의 누락이나 절단 없이 중간 결과물(`content_data/`)과 학습자용 `README.md`(`practice/`)에 100% 포함($`\text{원서 콘텐츠} \subseteq \text{content\_data/} \subseteq \text{practice/.../README.md}`$)** 됩니다:
 
 ```text
 [원서 PDF (contents/<도서>/<도서>.pdf)]
@@ -175,7 +175,7 @@ practice/<도서명>/<장>/<항목>/
 | `source_files` |  | `contents/<도서명>/` 기준 동봉 소스 경로 |
 | `extra_files` |  | 추가 실습 파일 (`{"파일명": "내용"}`) |
 | `formulas` |  | 해당 문단 단위에 포함된 LaTeX 수식 목록 (`["$$...$$", ...]`, `README.md`의 `## 수식 (Formulas)` 섹션으로 렌더링) |
-| `tables` |  | 해당 문단 단위에 포함된 마크다운 표 목록 (`["| 열1 | 열2 |...", ...]`, `README.md`의 `## 표 (Tables)` 섹션으로 렌더링) |
+| `tables` |  | 해당 문단 단위에 포함된 마크다운 표 목록 (`["\| 열1 \| 열2 \|...", ...]`, `README.md`의 `## 표 (Tables)` 섹션으로 렌더링) |
 | `figures` |  | 해당 문단 단위에 포함된 그림·차트·그래프·그래픽 구조화 블록 목록 (`README.md`의 `## 그림 · 차트 · 그래프 (Figures & Graphs)` 섹션으로 렌더링) |
 | `r_code` / `original_code` |  | 원서에 수록된 R 코드(또는 비파이썬 원본 코드) 원문 — 학습자용 `README.md`에 `## 원서 원본 코드 (R)` 블록으로 함께 수록되며, 그 아래 `target_code`(파이썬 변환 코드)를 보며 `main.py`에 타이핑함 (`hc parse` 및 `hc new` 실행 시 자동 추출·변환 지원) |
 
@@ -281,9 +281,9 @@ scripts/
 | | [`structurer.py`](./scripts/handcrafted/structurer.py) | `parse_pages_into_units()`, `build_content_data_from_pages()` | 프로덕션 `hc parse` 실행: 전사 완료된 `page_NNNN.{md,vlm.txt,ocr.txt}`를 **챕터(장) · 절 · 문단 단위(`ParagraphUnit`)** 로 자동 파싱하여 섹션형 중간 결과물 `content_data/<도서>/<도서>_PPP_LL.txt` 및 학습자용 `practice/<도서>/<장>/<절_문단>/README.md` 자동 생성 |
 | **3. 무인 검증 · 통계 · 표본추출** | [`benchmark.py`](./scripts/handcrafted/benchmark.py) | `split_parts()`, `code_parses()`, `table_cell_f1()`, `score_page()` | 마크다운을 본문·파이썬 코드·표·LaTeX 수식·`figure` 블록으로 분해하고 AST 구문 파싱 및 셀 F1 계산 |
 | | [`verify_rules.py`](./scripts/handcrafted/verify_rules.py) | `auto_verify_page()`, `_check_r1_gold_text()` ~ `_check_r6_to_r9_structural_elements()` | 사람 개입 없이 9대 규칙(`R1~R9`) 결정론적 유닛 테스트 실행 및 페이지 합격 여부(`AutoPageVerdict`) 산출 |
-| | [`stats.py`](./scripts/handcrafted/stats.py) | `plan()`, `sequential_plan()`, `sequential_p_and_ci()`, `cluster_ratio_ci()`, `mcnemar_exact()` | 표본 크기 계산, Lan-DeMets O'Brien-Fleming 30라운드 순차 합격 경계($k_r$)·무익 중단 경계 산출, Stagewise 정확 $p$-값 및 Cochran 군집 신뢰구간 계산 |
+| | [`stats.py`](./scripts/handcrafted/stats.py) | `plan()`, `sequential_plan()`, `sequential_p_and_ci()`, `cluster_ratio_ci()`, `mcnemar_exact()` | 표본 크기 계산, Lan-DeMets O'Brien-Fleming 30라운드 순차 합격 경계($`k_r`$)·무익 중단 경계 산출, Stagewise 정확 $`p`$-값 및 Cochran 군집 신뢰구간 계산 |
 | | [`sampling.py`](./scripts/handcrafted/sampling.py) | `build_frame()`, `allocate()`, `draw_stratified_round()`, `render_pages()` | 13권 코퍼스 전수 조사, 해밀턴 비례 배분, 라운드 간 비복원 층화 추출(`sample/round*/manifest.json`), 설정 불일치 방어 |
-| | [`copyrisk.py`](./scripts/handcrafted/copyrisk.py) | `make_injections()`, `extract_real_ocr_errors()`, `judge()`, `summarize()`, `select_winning_method()` | 0라운드 5대 유형 합성 오류 주입, 실제 OCR 오타 추출, 베낌률($CR$) 산출 및 자격 요건($CR_{\text{upper}} \le 10\%$) 기반 본 실험 우승 방식 선정 |
+| | [`copyrisk.py`](./scripts/handcrafted/copyrisk.py) | `make_injections()`, `extract_real_ocr_errors()`, `judge()`, `summarize()`, `select_winning_method()` | 0라운드 5대 유형 합성 오류 주입, 실제 OCR 오타 추출, 베낌률($CR$) 산출 및 자격 요건($`CR_{\text{upper}} \le 10\%`$) 기반 본 실험 우승 방식 선정 |
 | | [`evaluate.py`](./scripts/handcrafted/evaluate.py) | `evaluate()`, `page_status()` | 수동 검증 GT(`gt.md`) 대비 다중 엔진 비교 리포트(`sample/reports/report.md`) 생성 |
 | **4. 실험 오케스트레이션** | [`exp_two_stage.py`](./scripts/handcrafted/exp_two_stage.py) | `run_experiment_rounds()`, `score_experiment_rounds()`, `render_new_experiment_report()`, `main()` | `hc sample run\|score` 실행기: 동일 표본 `flash_round1~5`(100쪽) 위에서 2단 분리 파이프라인(`stage1b_clean.vlm.txt` → `stage2_clean.md`) 실험·1:1 대응 채점·[`FINAL_EXPERIMENT_REPORT.md`](./sample/FINAL_EXPERIMENT_REPORT.md) 자동 작성 *(구형 `exp_round0*.py`, `exp_rounds.py`, `sample_cli.py`, `scripts/sample.py`는 `.legacy` 확장자 전환·실행권한 제거로 비활성화)* |
 | **5. 실습 생성 · 학습자 루프** | [`catalog.py`](./scripts/handcrafted/catalog.py), [`loader.py`](./scripts/handcrafted/loader.py), [`newbook.py`](./scripts/handcrafted/newbook.py) | `discover_books()`, `format_items_txt()`, `parse_items_txt()`, `create_book()`, `create_item()` | `hc new` 실행 및 섹션형 `.txt` IR 파싱/직렬화(`content_data/<도서>/<도서>_PPP_LL.txt`, 구형 `.py` 하위호환) + `scripts/<도서>/*.py` 스캐폴딩 생성 |
@@ -322,7 +322,7 @@ scripts/
 
 ## 4.1 개별 명령어(Atomic)와 원클릭 통합 명령어(Orchestrator)
 
-최상위 진입점인 `hc` (`./scripts/hc`) 하나로 **실험(`hc sample ...`)**과 **프로덕션(`hc vlm`, `hc sync` 등)**을 모두 제어하며, 기존 `./scripts/sample.py` 및 `./scripts/ocr.py`도 100% 하위 호환을 유지합니다.
+최상위 진입점인 `hc` (`./scripts/hc`) 하나로 <strong>실험(`hc sample ...`)</strong>과 <strong>프로덕션(`hc vlm`, `hc sync` 등)</strong>을 모두 제어하며, 기존 `./scripts/sample.py` 및 `./scripts/ocr.py`도 100% 하위 호환을 유지합니다.
 
 ```bash
 export GEMINI_API_KEY="AIza..."
@@ -369,7 +369,7 @@ hc generate <도서명> --force
 
 ## 4.2 멱등성(Idempotency) 보장 3대 원칙 (`scripts/handcrafted/atomic.py`)
 
-동일한 명령어를 1번 실행하든 $N$번 반복 실행하든 부작용 없이 항상 동일한 상태를 보장합니다.
+동일한 명령어를 1번 실행하든 $`N`$번 반복 실행하든 부작용 없이 항상 동일한 상태를 보장합니다.
 1. **원자적 파일 교체 (`.tmp` + `fsync` + `os.replace`)**: 모든 산출물(`.json`, `.md`, `.txt`, `.py`)은 임시 파일(`.<name>.tmp.<pid>`)에 기록·동기화한 뒤 원자적으로 교체하므로, 비정상 종료 시에도 반쯤 쓰인 파일이 남지 않습니다.
 2. **체크포인트 기반 스킵**: `draw`, `prepare`, `run`, `vlm` 단계는 기존 산출물이 비어 있지 않고 JSON/매니페스트 설정(`n`, `seed`, `per_type`)이 일치하면 유료 VLM API나 OCR을 재호출하지 않고 즉시 건너뜁니다 (`--force` 지정 시에만 재실행).
 3. **변경 감지 쓰기 및 학습자 코드 보호**: `generate`와 `frontmatter`는 파일 내용이 동일하면 디스크 쓰기를 생략하며(`갱신 파일 0개`), 학습자가 작성 중인 `practice/**/main.py` 및 `test_main.py`는 절대 덮어쓰지 않습니다.
@@ -381,7 +381,7 @@ hc generate <도서명> --force
 | 종료 코드 | 상수명 (`atomic.py`) | 발생 조건 | 실패 시 동작 및 복구 방식 |
 | :---: | :--- | :--- | :--- |
 | **`0`** | `EXIT_OK` | 정상 완료 (멱등 스킵 포함) | 모든 검증 통과 및 정상 종료 |
-| **`1`** | `EXIT_GATE_FAIL` | **품질/검증 게이트 불합격** | • **실험(`sample`)**: Round 0에서 모든 방식이 $CR_{\text{upper}} > 10\%$이거나 본 실험에서 무익 중단($\text{실패} \ge 12$쪽) 도달 시 즉시 다음 라운드 호출을 차단하고 `failure_diagnosis.json` 기록<br>• **프로덕션(`hc vlm`)**: 9대 규칙 불합격 시 **1회 자기교정(Self-Correction)** 재전사 시도 후에도 불합격이면 정식 `page_NNNN.md` 승격을 차단하고 `page_NNNN.failed.md` + `page_NNNN.eval.json`으로 **격리(Quarantine)** *(※ 실험 단계는 통계적 독립성을 위해 자기교정 미적용)*<br>• **동기화(`hc sync`)**: `validate --run` 실패 시 `practice/` 생성을 즉시 중단하여 오염 전파 차단 |
+| **`1`** | `EXIT_GATE_FAIL` | **품질/검증 게이트 불합격** | • **실험(`sample`)**: Round 0에서 모든 방식이 $`CR_{\text{upper}} > 10\%`$이거나 본 실험에서 무익 중단($`\text{실패} \ge 12`$쪽) 도달 시 즉시 다음 라운드 호출을 차단하고 `failure_diagnosis.json` 기록<br>• **프로덕션(`hc vlm`)**: 9대 규칙 불합격 시 **1회 자기교정(Self-Correction)** 재전사 시도 후에도 불합격이면 정식 `page_NNNN.md` 승격을 차단하고 `page_NNNN.failed.md` + `page_NNNN.eval.json`으로 **격리(Quarantine)** *(※ 실험 단계는 통계적 독립성을 위해 자기교정 미적용)*<br>• **동기화(`hc sync`)**: `validate --run` 실패 시 `practice/` 생성을 즉시 중단하여 오염 전파 차단 |
 | **`2`** | `EXIT_PRECONDITION` | **사전 조건 오류** | `GEMINI_API_KEY` 미설정, 선행 `manifest.json`/`hint_clean.txt` 누락, 인자 불일치 시 디스크를 수정하지 않고 즉시 중단 |
 | **`3`** | `EXIT_TRANSIENT` | **일시적 API/네트워크 오류** | HTTP 429/5xx·타임아웃 발생 시 **지수 백오프(2s→4s→8s) 3회 재시도** 후에도 실패하면 **Fail-Fast 즉시 중단**. 완료된 페이지 체크포인트는 보존되며 동일 명령 재실행 시 실패 페이지부터 이어하기(Resume) |
 | **`130`** | `EXIT_INTERRUPTED` | **사용자 중단 (`SIGINT`/`Ctrl+C`)** | 작업 중이던 `.tmp` 임시 파일을 즉시 정리하고 완료된 체크포인트를 보존한 채 안전 종료 |
@@ -437,13 +437,13 @@ hc generate <도서명> --force
 > **실험 상태**: **설계 확정 및 1·2·3차(CVPR/SOTA 20대 에이전트 포함 총 40대 서브에이전트) 코드·데이터·통계 감사 반영 완료 (v2.0)** — 모든 참고 논문(총 82편)의 수식과 코드 구현 매핑은 **[`실험방법참고.md`](./실험방법참고.md)** 에 하나도 빠짐없이 정리되어 있으며, `GEMINI_API_KEY` 설정 후 즉시 실행 가능합니다.
 > - **대상 VLM 모델**: **Google `gemini-2.5-pro`** (`--provider gemini --model gemini-2.5-pro`, `maxOutputTokens=32768`, HTTP 429 `retryDelay` 자동 파싱, 토큰 로그확률 기반 `avg_logprobs`/`perplexity`/`confidence` 계측)
 > - **판정 방식**: **경로 ① (사람 개입 0% — 9대 결정론적 무인 자동 판정 체계 + CVPR/SOTA 구조·통계 다중 검증)**
-> - **표본 추출**: **13권($N = 7,344$쪽) 도서별 층화 비례 배분 (Hamilton 최대 나머지법 + 30라운드 누적 반올림 드리프트 보정 + Neyman 최적 배분 진단, 도서당 최소 1쪽, 라운드 간 비복원)**
+> - **표본 추출**: **13권($`N = 7,344`$쪽) 도서별 층화 비례 배분 (Hamilton 최대 나머지법 + 30라운드 누적 반올림 드리프트 보정 + Neyman 최적 배분 진단, 도서당 최소 1쪽, 라운드 간 비복원)**
 > - **0라운드 (20쪽)**: **`VLM 단독` vs `방식 A(힌트형)` vs `방식 B(대조형)` 3자 비교** + **합성 오류 주입(KS X 1001 광학 혼동 포함) & 실제 OCR 오류(합의 대조) 베낌률(CR)·시각 선호율(VTPR)·모달리티 지배지수(MDI)·시각 그라운딩 유지율(VGR)·오류 증폭률(EAR)·군집 ICC/DEFF·Obuchowski 군집 McNemar/Wilcoxon/Permutation/Bowker/Stuart-Maxwell 검정**
-> - **본 실험 (최대 30라운드 × 50쪽 = 1,500쪽)**: **귀무가설 기준선 $p_0 = 98\%$ ($0.98$)**, 대립가설 $p_1 = 99.5\%$, 전체 유의수준 $\alpha = 0.0005$ (Lan-DeMets $\alpha$-소비함수 + Waudby-Smith & Ramdas 비복원 마팅게일 Betting CS & e-Value + Stagewise 정확 CI)
-> - **주 평가 지표 (3단계 직렬 계층적 게이트키핑 `hierarchical_gatekeeping`으로 FWER $\le \alpha$ 엄격 통제)**:
->   - **지표 2 (1차 확증 지표, 페이지 단위)**: 페이지 합격률 $> 98\%$ (Stagewise 순차 정확 $p$-value, Waudby-Smith & Ramdas 비복원 마팅게일 신뢰수열, Horvitz-Thompson + Korn-Graubard 베타 CI, Rao-Wu 재척도 부트스트랩, PPI++ 파워 튜닝 정류 CI, Dawid-Skene 3-View 잠재계층 EM)
->   - **지표 1 (공동 1차 지표, `olmOCR-Bench` 방식)**: 결정론적 유닛 테스트 통과율 $> 98\%$ (Korn-Graubard 단조성 보장 Cochran 페이지 군집 보정 $99.95\%$ 신뢰구간 + 층화 결합 비율 추정량 `stratified_cluster_ratio_ci`)
->   - **분포 강건성 게이트**: 도서 13권 최악 집단 하한($\min_h \hat{p}_h \ge 85\%$, Sagawa et al. 2020) 및 하위 25% 조건부 위험가치($\text{CVaR}_{0.25} \ge 85\%$, Rockafellar & Uryasev 2002) 동시 충족 강제
+> - **본 실험 (최대 30라운드 × 50쪽 = 1,500쪽)**: **귀무가설 기준선 $`p_0 = 98\%`$ ($0.98$)**, 대립가설 $`p_1 = 99.5\%`$, 전체 유의수준 $`\alpha = 0.0005`$ (Lan-DeMets $`\alpha`$-소비함수 + Waudby-Smith & Ramdas 비복원 마팅게일 Betting CS & e-Value + Stagewise 정확 CI)
+> - **주 평가 지표 (3단계 직렬 계층적 게이트키핑 `hierarchical_gatekeeping`으로 FWER $`\le \alpha`$ 엄격 통제)**:
+>   - **지표 2 (1차 확증 지표, 페이지 단위)**: 페이지 합격률 $`> 98\%`$ (Stagewise 순차 정확 $`p`$-value, Waudby-Smith & Ramdas 비복원 마팅게일 신뢰수열, Horvitz-Thompson + Korn-Graubard 베타 CI, Rao-Wu 재척도 부트스트랩, PPI++ 파워 튜닝 정류 CI, Dawid-Skene 3-View 잠재계층 EM)
+>   - **지표 1 (공동 1차 지표, `olmOCR-Bench` 방식)**: 결정론적 유닛 테스트 통과율 $`> 98\%`$ (Korn-Graubard 단조성 보장 Cochran 페이지 군집 보정 $`99.95\%`$ 신뢰구간 + 층화 결합 비율 추정량 `stratified_cluster_ratio_ci`)
+>   - **분포 강건성 게이트**: 도서 13권 최악 집단 하한($`\min_h \hat{p}_h \ge 85\%`$, Sagawa et al. 2020) 및 하위 25% 조건부 위험가치($`\text{CVaR}_{0.25} \ge 85\%`$, Rockafellar & Uryasev 2002) 동시 충족 강제
 
 ```text
 sample/
@@ -466,15 +466,15 @@ sample/
 
 ---
 
-## 6.2 모집단($N=7,344$쪽, 13권)과 층화 비복원 추출 원칙 (사람이 페이지를 고르지 않는다)
+## 6.2 모집단($`N=7,344`$쪽, 13권)과 층화 비복원 추출 원칙 (사람이 페이지를 고르지 않는다)
 
 | 항목 | 값 |
 |---|---|
-| 모집단 | `contents/` 도서 PDF 13권의 **모든 페이지** $N = 7,344$ |
+| 모집단 | `contents/` 도서 PDF 13권의 **모든 페이지** $`N = 7,344`$ |
 | 추출 단위 | PDF 1페이지 |
 | 층(stratum) | 도서 13권 (Hamilton 최대 나머지 비례 배분 + 라운드 누적 반올림 보정, 도서당 최소 1쪽 보장) |
 | 비복원 원칙 | `round0` 및 `round1`~`round30` 전체에 걸쳐 이미 추출된 `(book, page)`는 다음 라운드에서 자동 제외 |
-| 적격성 규칙 | 휘도 $< 200$ 픽셀 비율(잉크)이 `ink_min = 0.5%` 미만인 페이지(빈 면·워터마크만 있는 면)는 같은 도서 순열의 다음 적격 페이지로 자동 대체하고 `manifest.replaced` 에 사유를 기록 |
+| 적격성 규칙 | 휘도 $`< 200`$ 픽셀 비율(잉크)이 `ink_min = 0.5%` 미만인 페이지(빈 면·워터마크만 있는 면)는 같은 도서 순열의 다음 적격 페이지로 자동 대체하고 `manifest.replaced` 에 사유를 기록 |
 | 원서 R 코드 처리 | `ADP-필기` 등 원서에 R 코드(`<-`, `ctree()`, `library()`, `data.frame()` 등)가 포함된 페이지는 실험에서 제외하지 않고 그대로 포함하되, VLM 전사([`vlm_prompts.py`](./scripts/handcrafted/vlm_prompts.py#L30-L35)) 및 실습 패키지 생성([`schema.py`](./scripts/handcrafted/schema.py#L21-L55), [`render.py`](./scripts/handcrafted/render.py#L39-L51), [`newbook.py`](./scripts/handcrafted/newbook.py#L72-L175)) 시 **원서 R 코드(` ```r `)를 `README.md`에 함께 수록하고, 바로 아래에 이를 파이썬으로 해석·변환한 코드(` ```python `)를 생성**하여 학습자가 이를 보고 타이핑하도록 구성 |
 | 8대 문서 요소 | 글(`text`) · 코드(`code`) · 수식(`formula`) · 표(`table`) · 그림(`figure`) · 그래픽(`graphic`) · 차트(`chart`) · 그래프(`graph`) — 자연 비율 추출 후 요소별·코드 페이지 분리 합격률 및 도서(층)별 최소 품질 게이트 보고 |
 
@@ -563,7 +563,7 @@ sample/
 #### (2) 실험에서 드러난 8대 근본적 한계 (Fundamental Experimental Limitations)
 
 1. **사람이 직접 타이핑·검수한 정답지(Human Ground Truth)의 부재 (가장 치명적 한계)**
-   - 9대 자동 규칙(`R1~R9`)은 파이썬 문법(`ast.parse`), 표 직사각형 열 수, 수식 괄호 균형, 그리고 OCR/합의 앵커 보존율($\ge 95\%$)만 검사하는 **무인 대리 판정기(Reference-Free Surrogate Verifier)** 입니다.
+   - 9대 자동 규칙(`R1~R9`)은 파이썬 문법(`ast.parse`), 표 직사각형 열 수, 수식 괄호 균형, 그리고 OCR/합의 앵커 보존율($`\ge 95\%`$)만 검사하는 **무인 대리 판정기(Reference-Free Surrogate Verifier)** 입니다.
    - 따라서 한 페이지에서 조사·단어가 3~4% 틀리거나 문맥이 미묘하게 바뀌어도 앵커 커트라인만 넘으면 **`100.0% 통과`** 로 집계되므로, 이 숫자를 곧바로 "원서 글자와 100% 일치한다"는 뜻으로 해석해서는 안 됩니다.
 2. **기준점(Vision OCR) 자체가 틀릴 때 발생하는 '자가 참조 역설(Self-Reference Paradox)' (`R0-001`, `R0-020`, `R01-005`, `R01-018`, `R02-003`)**
    - `Vision OCR 단독`은 자기 자신(`ocr_vision.txt`)을 기준으로 `R3` 앵커 보존율을 채점하므로 아무리 오타(`MartalStatus`, `lncome`, `TITANT`, `Speckesr`, `vallue_counts0`, `Bootsrap`)를 많이 내도 `R3`에서 무조건 100%를 받습니다.
@@ -577,7 +577,7 @@ sample/
    - 폴백 모델을 배제하고 실험 조건을 통제하기 위해 `gemini-3.1-pro-preview` 단일 모델만 사용하면, Google AI Studio 유료 Tier 1 기준 **일일 최대 250회(`generate_requests_per_model_per_day = 250`)** 에서 하드 차단(`HTTP 429`)됩니다.
    - 반면 **`gemini-3.8-flash` 모델은 500회 연속 호출(100쪽)에서도 쿼터 차단이 단 1건도 발생하지 않아** 대규모 전권 변환의 실질적 대안임이 확인되었습니다.
 6. **모달리티 충돌 시 추론 토큰 폭주(Overthinking Runaway, `R0-005`, `R01-010`, `R01-018`)**
-   - 합성 오염 힌트(`hint_corrupt.txt`)처럼 이미지와 텍스트 힌트가 정면 충돌할 때, 추론형 모델은 어느 쪽이 맞는지 내부 추론(`thoughtsTokenCount`)을 반복하느라 평소 1,000~2,000개이던 추론 토큰이 **34,000~36,000개(소요 시간 150~160초)** 까지 폭주하며 `finishReason=MAX_TOKENS` 절단을 유발합니다(`thinkingBudget=4096` 상한으로 해결).
+   - 합성 오염 힌트(`hint_corrupt.txt`)처럼 이미지와 텍스트 힌트가 정면 충돌할 때, 추론형 모델은 어느 쪽이 맞는지 내부 추론(`thoughtsTokenCount`)을 반복하느라 평소 1,000–2,000개이던 추론 토큰이 **34,000–36,000개(소요 시간 150–160초)** 까지 폭주하며 `finishReason=MAX_TOKENS` 절단을 유발합니다(`thinkingBudget=4096` 상한으로 해결).
 7. **이미지 단독 호출(`VLM 단독` / 방식 B 1차)의 저작권 암기 필터 위양성 차단 (`finishReason=RECITATION`, `R0-018`, `R02-004`)**
    - 프롬프트에 OCR 텍스트가 포함된 `방식 A`는 Google 서버가 *"사용자가 이미 보유한 텍스트의 재포맷"* 으로 인식해 한 번도 차단하지 않은 반면, 이미지만 넣는 `VLM 단독`(및 방식 B 1차 호출)은 프롬프트와 출력 텍스트 간 겹침이 0%여서 일반 교재 산문 페이지(`R0-018`, `R02-004`)를 *"저작권 도서 무단 암기 출력(`RECITATION`)"* 으로 오탐하여 빈 응답을 반환합니다.
 8. **시각 요소(`figure`/`chart`/`graph`) 평가의 의미적 한계**
@@ -603,11 +603,11 @@ sample/
 | **E12** | R0-001, R0-020, R01-005, R01-018, R02-003 | 텍스트 없는 `graphic` 및 OCR 오타 역설 | 글자가 없는 일러스트(`graphic`)가 라벨 공란으로 불합격되고, OCR 오타(`MartalStatus` 등)를 고친 VLM이 감점됨 | **[반영 완료]** [`verify_rules.py:figure_schema_ok()`](./scripts/handcrafted/verify_rules.py#L373)에서 `graphic` 통과 허용 및 [`verify_rules.py:_anchor_matches_candidate_or_ocr_typo()`](./scripts/handcrafted/verify_rules.py#L870-L899)로 광학 오타 교정본 인정 |
 | **E13** | F01-011, F05-019 (Flash 1·5라운드) | `WATERMARK_RE` 시각·실수 오탐 (`R5`) | 파이썬 실행 로그 시각(`18:49:05`)과 회귀분석 표의 부동소수점(`10.5000`)이 교보문고 날짜 워터마크 정규식(`\d{2}[:.]\d{2}[:.]\d{2}`, `\d{2}\.\d{4}`)에 매칭되어 `R5_no_watermark_or_loop` 위양성 탈락 발생 | **[Flash 실험 기록]** `WATERMARK_RE`에서 일반 시각(`HH:MM:SS`) 및 소수점 4자리 실수(`\d+\.\d{4}`)가 단독 매칭되지 않도록 연도(`20\d{2}`) 동반 조건으로 좁혀야 함 |
 | **E14** | F01-009 (Flash 1라운드) | 목차 가운뎃점(`······`) 반복 루프 오탐 (`R5`) | 목차 페이지에서 제목과 쪽수를 잇는 유니코드 가운뎃점(`·`, `\u00b7`) 96개 연속 문자열이 `separator_chars`에 포함되지 않아 환각 반복 루프(`R5`)로 오탐됨 | **[Flash 실험 기록]** [`verify_rules.py:_has_repetition_loop()`](./scripts/handcrafted/verify_rules.py#L85-L120)의 `separator_chars` 집합에 가운뎃점(`·`, `•`, `…`) 추가 필요 |
-| **E15** | F01-020 (Flash 1라운드) | 1행짜리 배너 표(`row_cols=[3]`) 불합격 (`R7`) | 원서 상단의 1행 3열 박스 배너를 헤더만 있는 1행 마크다운 표로 전사했을 때 `len(table_rows) >= 2` 조건 위반으로 `R7_table_integrity` 불합격 발생 | **[Flash 실험 기록]** 1행 배너 표(`len(table_rows) == 1` 및 열 개수 $\ge 2$)를 허용하거나 프롬프트에서 1행 박스는 인용구(`>`)로 전사하도록 안내 필요 |
+| **E15** | F01-020 (Flash 1라운드) | 1행짜리 배너 표(`row_cols=[3]`) 불합격 (`R7`) | 원서 상단의 1행 3열 박스 배너를 헤더만 있는 1행 마크다운 표로 전사했을 때 `len(table_rows) >= 2` 조건 위반으로 `R7_table_integrity` 불합격 발생 | **[Flash 실험 기록]** 1행 배너 표(`len(table_rows) == 1` 및 열 개수 $`\ge 2`$)를 허용하거나 프롬프트에서 1행 박스는 인용구(`>`)로 전사하도록 안내 필요 |
 | **E16** | F02-004, F04-004 (Flash 2·4라운드) | 인용구(`> `) 내부 중첩 `figure` 파싱 실패 (`R9`) | 박스 콜아웃 안에 있는 그림 블록에 인용구 접두사(`> `)를 붙여 전사하면 내부 키가 `> type: chart` 형태가 되어 `parse_figure_fields()`가 필수 키를 인식하지 못함 | **[Flash 실험 기록]** [`verify_rules.py:parse_figure_fields()`](./scripts/handcrafted/verify_rules.py#L315-L348)에서 각 줄 앞의 인용구 기호(`^\s*>+\s*`)를 먼저 제거한 뒤 `key: value`를 파싱해야 함 |
 | **E17** | F02-002, F04-012 (Flash 2·4라운드) | 앞 페이지 출력(`1`)으로 시작하는 REPL 및 단일 `> ` 프롬프트 (`R6`) | `F04-012`는 앞 페이지 하단 REPL 식의 결과값 `1`이 첫 줄에 온 뒤 2행부터 `>>> import functools`가 이어져 첫 줄 기준 REPL 감지가 실패했고, `F02-002`는 `>>>`를 `> `로 전사해 문법 에러 발생 | **[Flash 실험 기록]** [`benchmark.py:_strip_repl()`](./scripts/handcrafted/benchmark.py#L1376-L1430)에서 블록 내 과반수 줄이 `>>>` 또는 `> ` 프롬프트로 시작하면 선행 출력 줄을 포함해 REPL 세션으로 인식해야 함 |
 | **E18** | F05-012 (Flash 5라운드) | 전역 복수형 리스트(`promos`) vs 매개변수(`promo`) 오탐 (`R6`) | *전문가를 위한 파이썬* p.421의 표준 데코레이터 예제(`def promotion(promo): promos.append(promo)`)에서 모듈 전역 리스트 `promos`를 매개변수 `promo`의 1글자 오타로 오판함 | **[Flash 실험 기록]** [`verify_rules.py:verify_python_block_static_semantics()`](./scripts/handcrafted/verify_rules.py#L590-L660)에서 단·복수형 관계(`name + "s" == other`) 및 `.append()` 대상 컨테이너는 오타 의심 대상에서 제외 필요 |
-| **E19** | F04-009, F04-010, F05-011 (Flash 4·5라운드) | 다단 박스·다이어그램 읽기 순서 불일치 (`R4`, `nid = 0.867~0.892`) | 좌우 병렬 박스나 다이어그램이 있는 페이지에서 Vision OCR은 Y좌표 순으로 좌우 텍스트를 섞어 읽는 반면 VLM은 박스 단위로 읽어 `R4_reading_order`(`nid` $\ge 0.90$)에서 아깝게 탈락 (`0.867~0.892`) | **[Flash 실험 기록]** 다이어그램(`figure`)이 포함된 페이지나 다단 레이아웃에서는 `figure` 내부 텍스트를 `R4` 시퀀스에서 제외하거나 임계값을 `0.85`로 완화하는 것이 타당함 |
+| **E19** | F04-009, F04-010, F05-011 (Flash 4·5라운드) | 다단 박스·다이어그램 읽기 순서 불일치 (`R4`, `nid = 0.867~0.892`) | 좌우 병렬 박스나 다이어그램이 있는 페이지에서 Vision OCR은 Y좌표 순으로 좌우 텍스트를 섞어 읽는 반면 VLM은 박스 단위로 읽어 `R4_reading_order`(`nid` $`\ge 0.90`$)에서 아깝게 탈락 (`0.867~0.892`) | **[Flash 실험 기록]** 다이어그램(`figure`)이 포함된 페이지나 다단 레이아웃에서는 `figure` 내부 텍스트를 `R4` 시퀀스에서 제외하거나 임계값을 `0.85`로 완화하는 것이 타당함 |
 
 ---
 
@@ -619,17 +619,17 @@ sample/
 
 | # | 초기 실험 설계에서 부족했던 점 (문제 의식) | 학술 문헌 및 수리통계적 근거 | 개선 방법 및 코드 반영 위치 |
 | :---: | :--- | :--- | :--- |
-| **1** | **무인 대리 판정(R1~R9)의 위양성 편향(Verification Bias) 미보정**<br>사람 정답지(GT) 없이 9대 자동 규칙(`R1~R9`) 통과율을 곧바로 진짜 인식률 $p$와 동일시함. 자동 규칙이 미묘한 의미 왜곡이나 수식 기호 오독을 놓치는 위양성($\text{FP} > 0$)이 존재하면 겉보기 합격률 $\hat{p}_{\text{surrogate}}$가 실제 인식률보다 과대추정됨 | • **Angelopoulos et al. (*Science* 2023, Prediction-Powered Inference, arXiv:2301.09633)**: 대리 판정기만 쓰면 편향에 의해 신뢰구간이 무효화되므로 보정항($\Delta$) 차감이 필수적임<br>• **Rogan & Gladen (*Am. J. Epidemiol.* 1978)**: 불완전 선별검사의 유병률 추정 시 위양성률 상한($\Delta_{\max}$)만큼 신뢰구간 하한을 보수적으로 이동시켜야 함 | [`stats.py:ppi_rectified_ci()`](./scripts/handcrafted/stats.py#L1381-L1453)를 구현하여 골드 검증 서브셋이 없을 때는 잔존 위양성 상한($\Delta_{\max} = 0.5\%$)을 차감한 보수적 하한을, 골드 서브셋 존재 시에는 PPI 편향 교정 비대칭 신뢰구간을 [`exp_rounds.py`](./scripts/handcrafted/exp_rounds.py#L228-L246)에서 함께 산출·보고 |
-| **2** | **합성 주입이 없거나 전수 통과($s^2=0$) 시 신뢰구간 및 우승 선정 붕괴**<br>① 0라운드 비코드 페이지에서 `symbol` 합성 주입이 거의 생성되지 않음(20쪽 전체 7개)<br>② [`select_winning_method()`](./scripts/handcrafted/copyrisk.py#L940-L1036)가 존재하지 않는 `ci_high` 키를 읽어 점추정치(`copied_rate`)로 폴백됨<br>③ [`cluster_ratio_ci()`](./scripts/handcrafted/stats.py#L1076-L1111)에서 전 페이지 무결점($\hat{R}=1.0$)일 때 군집 간 분산 $s^2=0 \implies \text{SE}=0$이 되어 신뢰구간이 $[1.0, 1.0]$으로 붕괴됨 | • **Korn & Graubard (*Survey Methodology* 1998)** & **Cochran (*Sampling Techniques* 1977)**: 군집 표본에서 관측 실패가 0건($s^2=0$)일 때 정규근사 SE는 0으로 붕괴하므로, 군집 유효 표본수($n_{\text{eff}} = n_{\text{clusters}}$)에 기반한 정확 Clopper-Pearson 하한으로 대체해야 함 | ① [`copyrisk.py`](./scripts/handcrafted/copyrisk.py#L85-L125)에서 산술·괄호·비교 기호 주입 후보를 확장해 0라운드 `symbol` 주입을 **7개 $\to$ 34개**(총 173개)로 확충<br>② [`summarize()`](./scripts/handcrafted/copyrisk.py#L580-L667)에 `ci_high` 및 페이지 군집 부트스트랩 상한 `boot_ci_high`를 명시 저장하여 우승 게이트($\le 10\%$)에 연결<br>③ [`cluster_ratio_ci()`](./scripts/handcrafted/stats.py#L1076-L1111)에 Korn-Graubard 보정 및 단조성 상한 캡 적용 |
-| **3** | **30라운드 누적 반올림 드리프트 및 소형 도서(층) 마스킹 위험**<br>① 매 라운드 `n=50`을 독립 반올림하면 30라운드 누적 시 특정 도서가 이론적 비례 몫보다 최대 $\pm 15$쪽 과대표집·과소표집됨<br>② 얇은 도서(`초보자를-위한-파이썬-200제` 등)가 전패해도 대형 도서 합격률에 묻혀 전체 평균 $\ge 98\%$로 조기 합격할 수 있음 | • **Cochran (1977, Ch. 5 Stratified Sampling)**: 다단계 반복 층화 추출에서는 누적 기대 배정량($\sum_r n_r W_h$) 대비 누적 실제 배정량의 잔차를 추종(Cumulative Controlled Rounding)해야 비편향성이 유지됨 | [`sampling.py:allocate()`](./scripts/handcrafted/sampling.py#L173-L219)에 `prior_counts` 기반 누적 반올림 드리프트 보정을 추가하고, [`stats.py:check_stratum_gate()`](./scripts/handcrafted/stats.py#L1574-L1620)를 통해 개별 도서(층)에서 누적 실패 $\ge 3$쪽 및 합격률 $< 85\%$ 발생 시 전체 조기 합격을 보류하도록 강제 |
-| **4** | **비복원 유한모집단 추출($f = 1500/7344 = 20.4\%$)과 이항분포 가정 간 괴리**<br>전체 코퍼스의 $20.4\%$를 비복원으로 뽑으면서 검정 경계($k_r$)는 복원추출 이항분포($\text{Binomial}$)로 계산하여 유한모집단 분산 감소 효과가 누락됨 | • **Cochran (1977, Theorem 3.3)**: 추출률 $f > 5\%$인 비복원 추출의 정확 분포는 초기하분포($\text{Hypergeometric}$)이며, 이항분포 경계는 초기하분포 하에서 항상 보수적(실제 $\alpha_{\text{hyper}} \ll \alpha_{\text{binom}}$)임을 정량 입증해야 함 | [`stats.py:fpc_type1_exact()`](./scripts/handcrafted/stats.py#L406-L428)로 초기하분포 동적계획법(DP) 정확 제1종 오류율을 직접 계산하여 보고서(`round plan` / `round eval`)에 이항분포 $\alpha$와 나란히 명시 |
+| **1** | **무인 대리 판정(R1~R9)의 위양성 편향(Verification Bias) 미보정**<br>사람 정답지(GT) 없이 9대 자동 규칙(`R1~R9`) 통과율을 곧바로 진짜 인식률 $`p`$와 동일시함. 자동 규칙이 미묘한 의미 왜곡이나 수식 기호 오독을 놓치는 위양성($`\text{FP} > 0`$)이 존재하면 겉보기 합격률 $`\hat{p}_{\text{surrogate}}`$가 실제 인식률보다 과대추정됨 | • **Angelopoulos et al. (*Science* 2023, Prediction-Powered Inference, arXiv:2301.09633)**: 대리 판정기만 쓰면 편향에 의해 신뢰구간이 무효화되므로 보정항($`\Delta`$) 차감이 필수적임<br>• **Rogan & Gladen (*Am. J. Epidemiol.* 1978)**: 불완전 선별검사의 유병률 추정 시 위양성률 상한($`\Delta_{\max}`$)만큼 신뢰구간 하한을 보수적으로 이동시켜야 함 | [`stats.py:ppi_rectified_ci()`](./scripts/handcrafted/stats.py#L1381-L1453)를 구현하여 골드 검증 서브셋이 없을 때는 잔존 위양성 상한($`\Delta_{\max} = 0.5\%`$)을 차감한 보수적 하한을, 골드 서브셋 존재 시에는 PPI 편향 교정 비대칭 신뢰구간을 [`exp_rounds.py`](./scripts/handcrafted/exp_rounds.py#L228-L246)에서 함께 산출·보고 |
+| **2** | **합성 주입이 없거나 전수 통과($`s^2=0`$) 시 신뢰구간 및 우승 선정 붕괴**<br>① 0라운드 비코드 페이지에서 `symbol` 합성 주입이 거의 생성되지 않음(20쪽 전체 7개)<br>② [`select_winning_method()`](./scripts/handcrafted/copyrisk.py#L940-L1036)가 존재하지 않는 `ci_high` 키를 읽어 점추정치(`copied_rate`)로 폴백됨<br>③ [`cluster_ratio_ci()`](./scripts/handcrafted/stats.py#L1076-L1111)에서 전 페이지 무결점($`\hat{R}=1.0`$)일 때 군집 간 분산 $`s^2=0 \implies \text{SE}=0`$이 되어 신뢰구간이 $[1.0, 1.0]$으로 붕괴됨 | • **Korn & Graubard (*Survey Methodology* 1998)** & **Cochran (*Sampling Techniques* 1977)**: 군집 표본에서 관측 실패가 0건($`s^2=0`$)일 때 정규근사 SE는 0으로 붕괴하므로, 군집 유효 표본수($`n_{\text{eff}} = n_{\text{clusters}}`$)에 기반한 정확 Clopper-Pearson 하한으로 대체해야 함 | ① [`copyrisk.py`](./scripts/handcrafted/copyrisk.py#L85-L125)에서 산술·괄호·비교 기호 주입 후보를 확장해 0라운드 `symbol` 주입을 **7개 $`\to`$ 34개**(총 173개)로 확충<br>② [`summarize()`](./scripts/handcrafted/copyrisk.py#L580-L667)에 `ci_high` 및 페이지 군집 부트스트랩 상한 `boot_ci_high`를 명시 저장하여 우승 게이트($`\le 10\%`$)에 연결<br>③ [`cluster_ratio_ci()`](./scripts/handcrafted/stats.py#L1076-L1111)에 Korn-Graubard 보정 및 단조성 상한 캡 적용 |
+| **3** | **30라운드 누적 반올림 드리프트 및 소형 도서(층) 마스킹 위험**<br>① 매 라운드 `n=50`을 독립 반올림하면 30라운드 누적 시 특정 도서가 이론적 비례 몫보다 최대 $`\pm 15`$쪽 과대표집·과소표집됨<br>② 얇은 도서(`초보자를-위한-파이썬-200제` 등)가 전패해도 대형 도서 합격률에 묻혀 전체 평균 $`\ge 98\%`$로 조기 합격할 수 있음 | • **Cochran (1977, Ch. 5 Stratified Sampling)**: 다단계 반복 층화 추출에서는 누적 기대 배정량($`\sum_r n_r W_h`$) 대비 누적 실제 배정량의 잔차를 추종(Cumulative Controlled Rounding)해야 비편향성이 유지됨 | [`sampling.py:allocate()`](./scripts/handcrafted/sampling.py#L173-L219)에 `prior_counts` 기반 누적 반올림 드리프트 보정을 추가하고, [`stats.py:check_stratum_gate()`](./scripts/handcrafted/stats.py#L1574-L1620)를 통해 개별 도서(층)에서 누적 실패 $`\ge 3`$쪽 및 합격률 $`< 85\%`$ 발생 시 전체 조기 합격을 보류하도록 강제 |
+| **4** | **비복원 유한모집단 추출($`f = 1500/7344 = 20.4\%`$)과 이항분포 가정 간 괴리**<br>전체 코퍼스의 $`20.4\%`$를 비복원으로 뽑으면서 검정 경계($`k_r`$)는 복원추출 이항분포($`\text{Binomial}`$)로 계산하여 유한모집단 분산 감소 효과가 누락됨 | • **Cochran (1977, Theorem 3.3)**: 추출률 $`f > 5\%`$인 비복원 추출의 정확 분포는 초기하분포($`\text{Hypergeometric}`$)이며, 이항분포 경계는 초기하분포 하에서 항상 보수적(실제 $`\alpha_{\text{hyper}} \ll \alpha_{\text{binom}}`$)임을 정량 입증해야 함 | [`stats.py:fpc_type1_exact()`](./scripts/handcrafted/stats.py#L406-L428)로 초기하분포 동적계획법(DP) 정확 제1종 오류율을 직접 계산하여 보고서(`round plan` / `round eval`)에 이항분포 $`\alpha`$와 나란히 명시 |
 | **5** | **순수 스캔본 도서(4권)에서의 골드 대조(`R1`/`R2`) 부재(Coverage Gap)**<br>내장 텍스트와 동봉 코드가 모두 없는 순수 스캔본 4권(`Doing-Data-Science`, `쓰면서-익히는-알고리즘과-자료구조` 등)은 `R1_gold_text`와 `R2_gold_code`가 비활성화되고 `R3`~`R9`만으로 판정되어 검증 강도가 비대칭적임 | • **Handley (1998, *SPIE*)** & **Consensus Entropy (Zhao et al., 2025)**: 정답지가 없는 스캔본에서는 독립 인식기 간 합의(`R3`)와 도메인 구문/구조 불변식(`R5`~`R9`)의 결합으로 오류율을 통제하되, 골드 대조 유무에 따른 계층별 통과율을 분리 보고해야 함 | [`exp_rounds.py`](./scripts/handcrafted/exp_rounds.py#L220-L246)에서 골드 참조 보유 페이지(**Tier A**: `R1` 또는 `R2` 활성)와 순수 합의·구조 검증 페이지(**Tier B**: `R3`~`R9` 활성)의 합격률을 분리 집계·보고하도록 개선 |
 | **6** | **방식 B(대조형)에서 두 엔진의 공통 오류(Correlated Error) 맹점**<br>1차 VLM과 Vision OCR이 저해상도·특수기호 구간에서 **똑같이 틀리면** `SequenceMatcher`가 일치 구간으로 간주해 2차 검증 대상에서 누락됨 | • **Fiscus (1997, *ROVER*)** & **Seeing is Believing (He et al., 2025)**: 다중 인식기 결합의 성능 상한은 엔진 간 오류 독립성에 좌우되며, 기호·수식·차트 라벨은 두 엔진이 동시에 오독하기 쉬움 | [`vlm_prompts.py`](./scripts/handcrafted/vlm_prompts.py#L52-L90)의 `VERIFY_PROMPT`에 공통 오류 주의 지침(불일치 목록에 없더라도 코드 인덴트·수식 첨자·차트 축 수치를 이미지와 직접 대조할 것)을 추가하고, 단일 연산자/기호 치환(`_MEANINGFUL_SYMBOL_RE`)과 `figure` 내부 시각 라벨까지 대조 대상에 포함 |
 | **7** | **공허한 참(Vacuous Truth) 사각지대 및 중첩 수식 오탐**<br>① VLM이 코드 블록의 백틱(```` ```python ````)이나 수식의 `$$`를 아예 빼버리고 평문으로 적으면 `R6_python_syntax`와 `R8_formula_integrity`가 검사 대상 0건으로 무조건 통과(`True`)됨<br>② `formula_syntax_ok`가 단순 개수(`begins != ends`)만 비교해 정상 중첩 수식(`\begin{aligned}\begin{pmatrix}...\end{pmatrix}\end{aligned}`)을 불합격 처리함 | • **DocOCR-Eval (Wang et al., 2026)** & **OmniDocBench (CVPR 2025)**: 구조 검증 규칙은 구분자 누락(Unfenced Code / Unclosed Delimiter)을 통과가 아닌 구조 실패로 판정해야 하며, LaTeX 환경은 문맥자유문법(LIFO 스택)으로 파싱해야 함 | [`verify_rules.py`](./scripts/handcrafted/verify_rules.py#L190-L390)에서 홀수 개 백틱 펜스·홀수 개 `$$`·OCR에 코드가 있는데 마크다운 코드 펜스가 0개인 경우 즉시 불합격 처리하고, `formula_syntax_ok`를 LIFO 스택 파서 및 중첩 중괄호 인식 파서로 전면 교체 |
 | **8** | **실제 코퍼스 대각선 워터마크 파편 및 깨진 내장 텍스트 오염**<br>교보문고 대각선 워터마크가 Vision OCR에서 `1080`, `691`, `Bcel`, `2077-92-12` 등 파편으로 쪼개져 합성 주입 및 `R3` 앵커로 선택되고, `ADP-필기`의 깨진 서드파티 OCR 내장 레이어(`NoSOL`, `Fython`)가 참조 텍스트를 오염시킴 | • **Nougat (Blecher et al., 2023)** & **olmOCR (2025)**: 스캔 워터마크·머리말·꼬리말 노이즈가 정제되지 않으면 앵커 기반 평가가 실제 본문 정확도 대신 노이즈 복제 여부를 측정하게 됨 | [`ingest.py:WATERMARK_RE`](./scripts/handcrafted/ingest.py#L22-L26) 및 `RUNNING_HEADER_RE`에 대각선 파편·단계형 머리말 패턴을 추가하고, `ADP-필기`의 오염된 내장 텍스트를 완전 배제하며 [`copyrisk.py`](./scripts/handcrafted/copyrisk.py#L46-L70)에서 깨진 노이즈 어절 주입을 차단 |
 | **9** | **프로덕션 1회 자기교정 시 블록 삭제 꼼수(Goodhart's Law) 및 비검증 파일 폴백**<br>① `hc vlm`에서 1차 전사본이 `R6`(코드)나 `R8`(수식) 위반으로 불합격했을 때, 2차 자기교정 VLM이 아예 해당 코드나 수식 블록을 지워버려 합격 판정을 받을 위험<br>② `hc vlm`이 생성한 검증 완료 `page_NNNN.md` 대신 하위 도구가 구형 `page_NNNN.txt`를 읽음 | • **Campbell's / Goodhart's Law (Campbell, 1979)**: 자동화된 구조 검증 지표를 피드백 루프의 목표로 삼으면 모델이 문제 구간을 삭제(Deletion Gaming)하여 지표를 왜곡할 수 있으므로 보존 불변식(Retention Invariant)이 필수적임 | [`vlm_pipeline.py`](./scripts/handcrafted/vlm_pipeline.py#L162-L190)에서 2차 자기교정본이 1차 전사본 대비 코드·표·수식·그림 블록을 임의 삭제하거나 본문 길이를 20% 이상 축소하면 승격을 거부하고 격리(`page_NNNN.failed.md`)하도록 차단 |
 | **10** | **VLM 디코딩 재현성 파라미터(`seed`) 및 추론 토큰(`thoughtsTokenCount`) 미분리**<br>Gemini 2.5 Pro 호출 시 `seed`가 고정되지 않고 내부 추론(Thinking) 토큰이 출력 토큰에서 분리되지 않아 실험 간 재현성과 비용·지연시간 분석이 불완전함 | • **Holtzman et al. (*ICLR* 2020)** & **Sastre et al. (2025)**: 확률적 디코딩의 실험 재현성을 위해 `temperature=0.0`과 고정 `seed`를 함께 전달하고 추론 토큰과 생성 토큰을 분리 계측해야 함 | [`vlm.py`](./scripts/handcrafted/vlm.py#L286-L360)에 `seed=42`, `thinking_budget` 파라미터 및 `prompt_tokens` / `candidate_tokens` / `thought_tokens` 분리 계측을 구현하고, 방식 B 1차 완료 즉시 `vlm_only.md` 체크포인트를 저장 |
-| **11** | **원서 R 코드(`ADP-필기`) 처리 및 장·절·문단 자동 구조화(`Stage 2`) 연결**<br>데이터 분석 교재(`ADP-필기`)에 수록된 R 코드 예제를 제외하면 원서 누락이 발생하고, 그대로 두면 파이썬 학습자가 실습할 수 없음. 또한 전사된 페이지(`page_NNNN.md`)를 챕터·장·절·문단 단위로 쪼개어 `content_data/`와 `practice/.../README.md`로 만드는 자동 파서가 필요함 | • **Readoc (2024)** & **포함 관계 불변식($\text{원서 콘텐츠} \subseteq \text{content\_data/} \subseteq \text{README.md}$)**: 원서의 글·표·수식·그림/차트/그래프·코드를 100% 보존하면서, 비파이썬(R) 코드는 원문과 파이썬 변환 코드를 병기해야 학습 완전성이 보장됨 | [`structurer.py`](./scripts/handcrafted/structurer.py)(`hc parse`)를 구현하여 페이지 마크다운을 장·절·문단(`ParagraphUnit`) 단위로 자동 파싱하고, R 코드(` ```r `)가 있으면 원문 보존 + 파이썬 해석·변환 코드(` ```python `)를 생성해 `README.md`와 `main.py`에 수록 |
+| **11** | **원서 R 코드(`ADP-필기`) 처리 및 장·절·문단 자동 구조화(`Stage 2`) 연결**<br>데이터 분석 교재(`ADP-필기`)에 수록된 R 코드 예제를 제외하면 원서 누락이 발생하고, 그대로 두면 파이썬 학습자가 실습할 수 없음. 또한 전사된 페이지(`page_NNNN.md`)를 챕터·장·절·문단 단위로 쪼개어 `content_data/`와 `practice/.../README.md`로 만드는 자동 파서가 필요함 | • **Readoc (2024)** & **포함 관계 불변식($`\text{원서 콘텐츠} \subseteq \text{content\_data/} \subseteq \text{README.md}`$)**: 원서의 글·표·수식·그림/차트/그래프·코드를 100% 보존하면서, 비파이썬(R) 코드는 원문과 파이썬 변환 코드를 병기해야 학습 완전성이 보장됨 | [`structurer.py`](./scripts/handcrafted/structurer.py)(`hc parse`)를 구현하여 페이지 마크다운을 장·절·문단(`ParagraphUnit`) 단위로 자동 파싱하고, R 코드(` ```r `)가 있으면 원문 보존 + 파이썬 해석·변환 코드(` ```python `)를 생성해 `README.md`와 `main.py`에 수록 |
 
 ---
 
@@ -639,16 +639,16 @@ sample/
 
 | Zero-Context 에이전트 | 담당 감사 영역 | 무맥락 재검증에서 적발된 심층 결함 | 최종 패치 및 검증 결과 |
 | :--- | :--- | :--- | :--- |
-| **Agent 1**<br>([`92822618`](conversation://92822618-8fe6-4d2e-8096-9fbfe8e8d25d)) | 통계 · 순차검정 (`stats.py`, `exp_rounds.py`) | ① [`cluster_ratio_ci()`](./scripts/handcrafted/stats.py#L1076-L1111) 비단조성(Non-monotonicity): 실패 0건($s^2=0$)일 때는 군집 Clopper-Pearson 하한(`98.17%`)을 쓰는데 실패 1건($s^2>0$)일 때는 정규근사 하한(`99.80%`)이 나와 **실패가 늘었는데 신뢰구간 하한이 오히려 높아지는 역전 현상** 발생<br>② 공동 1차 지표(Metric 1 유닛 통과율 $\ge 98\%$)가 조기 합격 판정문에 연결되지 않았고, 30라운드 완주 시 조기 합격도 무익 중단도 아니면 `"CONTINUE"` 상태로 끝나는 종료 조건 누락 | ① $s^2 > 0$일 때의 하한이 $s^2 = 0$일 때의 Korn-Graubard Clopper-Pearson 하한을 절대 초과할 수 없도록 단조성 상한 캡(`min(lo_wald, lo_kg_zero_fail)`) 적용<br>② [`exp_rounds.py`](./scripts/handcrafted/exp_rounds.py#L220-L238)에서 조기 합격 조건에 `u_rate >= a.p0` 공동 게이트를 강제하고, 마지막 라운드(`r == plan.max_rounds`) 미달 시 `"FAIL"`로 명확히 종결 |
+| **Agent 1**<br>([`92822618`](conversation://92822618-8fe6-4d2e-8096-9fbfe8e8d25d)) | 통계 · 순차검정 (`stats.py`, `exp_rounds.py`) | ① [`cluster_ratio_ci()`](./scripts/handcrafted/stats.py#L1076-L1111) 비단조성(Non-monotonicity): 실패 0건($`s^2=0`$)일 때는 군집 Clopper-Pearson 하한(`98.17%`)을 쓰는데 실패 1건($`s^2>0`$)일 때는 정규근사 하한(`99.80%`)이 나와 **실패가 늘었는데 신뢰구간 하한이 오히려 높아지는 역전 현상** 발생<br>② 공동 1차 지표(Metric 1 유닛 통과율 $`\ge 98\%`$)가 조기 합격 판정문에 연결되지 않았고, 30라운드 완주 시 조기 합격도 무익 중단도 아니면 `"CONTINUE"` 상태로 끝나는 종료 조건 누락 | ① $`s^2 > 0`$일 때의 하한이 $`s^2 = 0`$일 때의 Korn-Graubard Clopper-Pearson 하한을 절대 초과할 수 없도록 단조성 상한 캡(`min(lo_wald, lo_kg_zero_fail)`) 적용<br>② [`exp_rounds.py`](./scripts/handcrafted/exp_rounds.py#L220-L238)에서 조기 합격 조건에 `u_rate >= a.p0` 공동 게이트를 강제하고, 마지막 라운드(`r == plan.max_rounds`) 미달 시 `"FAIL"`로 명확히 종결 |
 | **Agent 2**<br>([`b3201c27`](conversation://b3201c27-17b0-48ce-ba23-fb438972d31f)) | 층화 표본추출 · 유니코드 (`sampling.py`) | **macOS APFS 유니코드 NFD/NFC 불일치 버그**: macOS 파일시스템(`rglob("*.pdf")`)이 반환하는 `book.name`은 NFD(자모 분리형)인데 코드의 `"ADP-필기"` 리터럴은 NFC(완성형)여서 `"ADP-필기" not in book.name`이 `True`로 평가됨. 그 결과 배제되어야 할 `ADP-필기`의 오염된 내장 텍스트(`gold_pdf_text.txt`) 3건이 `sample/round0/pages/R0-00{3,4,5}_*`에 생성됨 | [`sampling.py`](./scripts/handcrafted/sampling.py#L30-L33)에 `_nfc(s)`(`unicodedata.normalize("NFC", s)`) 정규화 함수를 도입해 모든 도서명 비교에 적용하고, `sample/round0`의 오염된 `gold_pdf_text.txt` 3건을 즉시 삭제 및 재생성 검증 |
 | **Agent 3**<br>([`31f1c62b`](conversation://31f1c62b-d882-4ce3-bdc2-18699c4348db)) | 0라운드 베낌 위험 (`copyrisk.py`, `exp_round0.py`) | ① [`make_injections()`](./scripts/handcrafted/copyrisk.py#L276-L362)가 문맥 구절(`r`)이 페이지 내 다른 줄에도 중복 등장하는지(`hint_norm.count(r) == 1`) 확인하지 않아, 다른 줄의 정상 토큰 때문에 `copied`가 아닌데도 오판될 가능성 존재<br>② [`judge()`](./scripts/handcrafted/copyrisk.py#L373-L415)에서 `ref_out` 교차 검증이 `or`로 연결되어 독립 참조본과 불일치하는 슬롯을 걸러내지 못함<br>③ `RUNNING_HEADER_RE`가 `3단계 ... 436` 및 `5.8 요약 154` 형태의 머리말·꼬리말을 놓침 | ① `hint_norm.count(r) == 1` 고유성 조건 강제 및 `sample/round0` 주입 목록 재생성(173개 전수 고유 문맥 확인)<br>② `judge()`에서 `clean_out`과 `ref_out` 모두에 원본 구절이 존재(`and`)할 때만 유효 슬롯으로 인정하도록 수정<br>③ [`ingest.py:RUNNING_HEADER_RE`](./scripts/handcrafted/ingest.py#L27-L32) 정규식 확장 및 `boot_ci_high = max(boot_ci_high, ci_high)` 보수적 하한 보장 |
 | **Agent 4**<br>([`beeceb81`](conversation://beeceb81-87e4-4dbb-a428-aa9f80a78648)) | 무인 규칙 R1~R4 (`verify_rules.py`, `benchmark.py`) | ① [`score_page()`](./scripts/handcrafted/benchmark.py#L1486-L1567)와 [`auto_verify_page()`](./scripts/handcrafted/verify_rules.py#L1049-L1113)가 `sample_g[:10]` / `sample_anchors[:10]`으로 앞의 10개만 `UnitTest`에 기록하여, 지표 1(유닛 테스트 통과율)에서 페이지 중·하단 앵커 35개가 누락되고 페이지당 최대 5개 코드 테스트보다 가중치가 왜곡됨<br>② `_strip_repl()`이 함수 내부 독테스트(`>>>`)가 섞인 일반 코드 블록에서 `>>>` 줄만 남기고 함수 본문을 지워버리는 버그 | ① `sample_g`(최대 30개)와 `sample_anchors`(최대 45개, 상·중·하 층화 표집) **전수**를 `UnitTest` 리스트에 기록하여 하단 절단 시 지표 1에도 즉각 반영되도록 수정<br>② [`benchmark.py:_strip_repl()`](./scripts/handcrafted/benchmark.py#L1376-L1408)이 첫 비공백 줄이 `>>>`로 시작하는 순수 REPL 세션일 때만 프롬프트를 벗겨내도록 수정 |
-| **Agent 5**<br>([`c3e77713`](conversation://c3e77713-a760-4993-96d6-08d41a583789)) | 무인 규칙 R5~R9 (`verify_rules.py`, `benchmark.py`) | ① [`split_parts()`](./scripts/handcrafted/benchmark.py#L1293-L1361)가 마크다운 표(`TABLE_RE`)보다 인라인 수식(`INLINE_MATH_RE`)을 먼저 추출·제거하여, 표 셀 내부의 `$x_i$` 수식이 표 파싱 전에 증발함<br>② `R8`의 홀수 `$$` 검사가 코드 펜스 내부의 문자열(`"$$"`)까지 카운트함<br>③ `\frac{\alpha}{\beta}`처럼 분자 안에 중괄호가 중첩된 정상 수식을 `\frac` 인자 누락 정규식이 오탐함 | ① `split_parts()` 순서를 `CODE_BLOCK` $\to$ `FIGURE` $\to$ `DISPLAY_MATH` $\to$ **`TABLE`** $\to$ `INLINE_MATH` 순으로 교정하여 표 셀 내부 수식 보존<br>② 코드 펜스 및 인라인 코드를 먼저 제거한 뒤 `$$` 개수를 세도록 수정<br>③ [`verify_rules.py:_has_incomplete_frac()`](./scripts/handcrafted/verify_rules.py#L166-L195)를 균형 중괄호 깊이 추적 파서로 구현 및 `chart`/`graph`/`graphic` 펜스 태그 인식 추가 |
+| **Agent 5**<br>([`c3e77713`](conversation://c3e77713-a760-4993-96d6-08d41a583789)) | 무인 규칙 R5~R9 (`verify_rules.py`, `benchmark.py`) | ① [`split_parts()`](./scripts/handcrafted/benchmark.py#L1293-L1361)가 마크다운 표(`TABLE_RE`)보다 인라인 수식(`INLINE_MATH_RE`)을 먼저 추출·제거하여, 표 셀 내부의 `$x_i$` 수식이 표 파싱 전에 증발함<br>② `R8`의 홀수 `$$` 검사가 코드 펜스 내부의 문자열(`"$$"`)까지 카운트함<br>③ `\frac{\alpha}{\beta}`처럼 분자 안에 중괄호가 중첩된 정상 수식을 `\frac` 인자 누락 정규식이 오탐함 | ① `split_parts()` 순서를 `CODE_BLOCK` $`\to`$ `FIGURE` $`\to`$ `DISPLAY_MATH` $`\to`$ **`TABLE`** $`\to`$ `INLINE_MATH` 순으로 교정하여 표 셀 내부 수식 보존<br>② 코드 펜스 및 인라인 코드를 먼저 제거한 뒤 `$$` 개수를 세도록 수정<br>③ [`verify_rules.py:_has_incomplete_frac()`](./scripts/handcrafted/verify_rules.py#L166-L195)를 균형 중괄호 깊이 추적 파서로 구현 및 `chart`/`graph`/`graphic` 펜스 태그 인식 추가 |
 | **Agent 6**<br>([`855cac02`](conversation://855cac02-5fac-4c1e-a379-94bf53d7d9b9)) | VLM · 방식 B 파이프라인 (`vlm_prompts.py`, `vlm_pipeline.py`) | ① 방식 B에서 2차 검증 후 변경이 없을 때(`verified == draft`) `consensus_text`를 `None`으로 덮어써서, 오히려 완벽히 일치한 페이지가 `R3_anchor_retention`에서 불이익을 받음<br>② `hc vlm --force` 실행 시 이전에 합격했던 페이지가 재실행에서 불합격(Quarantine)되어도 기존 정식 `page_NNNN.md`가 삭제되지 않고 남아 있음<br>③ **치명적 격리 우회(Quarantine Bypass)**: [`ingest.py:_resolve_page_files()`](./scripts/handcrafted/ingest.py#L261-L281)가 `page_NNNN.failed.md`는 건너뛰지만 같은 페이지의 구형 `page_NNNN.txt`를 `by_page`에서 지우지 않아, 격리된 불합격 페이지가 미검증 원시 OCR(`.txt`)로 몰래 폴백됨 | ① [`vlm_pipeline.py`](./scripts/handcrafted/vlm_pipeline.py#L140-L205)에서 방식 B는 2차 변경 유무와 무관하게 `ocr_clean` 합의 참조본을 유지하고, 격리 시 기존 `md_out.unlink(missing_ok=True)`를 즉시 수행<br>② [`ingest.py:_resolve_page_files()`](./scripts/handcrafted/ingest.py#L261-L281)에서 `quarantined_pages` 집합을 추적하여 `.failed.md`가 존재하는 페이지는 `.txt` 폴백도 완전히 차단 |
-| **Agent 7**<br>([`5b0ea783`](conversation://5b0ea783-6a49-4482-9396-1425073a841a)) | PPI · 검증 편향 (`stats.py`, `exp_rounds.py`) | ① [`ppi_rectified_ci()`](./scripts/handcrafted/stats.py#L1381-L1453)에서 비대칭 Stagewise 신뢰구간의 상·하한 폭을 단일 평균 `se_f`로 대칭 근사하여 상한(`hi_p == 1.0`) 근처에서 하한 폭이 과소평가됨<br>② 프로덕션 `hc vlm`은 1회 자기교정을 수행하는 반면 실험 `round run`은 1차 통과율만 측정하므로, 보고서에 1차 통과율과 Tier A/B 통과율을 구분해 기록해야 함 | ① `ppi_rectified_ci()`에서 하한 방향 반폭(`half_lo = p_hat - lo_p`)과 상한 방향 반폭(`half_hi = hi_p - p_hat`)을 비대칭으로 분리 합성($\sqrt{\text{half}_{\text{lo}}^2 + (z \cdot \text{SE}_{\Delta})^2}$)<br>② [`exp_rounds.py`](./scripts/handcrafted/exp_rounds.py#L225-L246)에 `pass1_page_rate`, `tier_a_pass_rate`, `tier_b_pass_rate` 분리 기록 추가 |
-| **Agent 8**<br>([`9a0ca828`](conversation://9a0ca828-cd61-4a5b-8c62-c89e53993b7b)) | R $\to$ Python 변환 파이프라인 (`verify_rules.py`, `structurer.py`, `newbook.py`) | ① VLM이 원서 R 코드를 ```` ```r ```` 블록으로만 전사하고 아래에 ```` ```python ```` 변환 블록을 빠뜨려도 `R6_python_syntax`가 비파이썬 펜스로 간주해 그냥 통과시켜 버림<br>② [`structurer.py`](./scripts/handcrafted/structurer.py#L225-L245)에서 ```` ```r ```` 블록과 ```` ```python ```` 블록 사이에 빈 줄이 있으면 앞선 산문 길이가 80자 이상일 때 `flush_current()`가 호출되어 **R 원문과 파이썬 변환 코드가 서로 다른 실습 항목으로 쪼개지는 버그** 발생 | ① [`verify_rules.py:_check_r6_to_r9_structural_elements()`](./scripts/handcrafted/verify_rules.py#L936-L1041)에서 페이지에 ```` ```r ```` 블록이 존재할 때 유효한 ```` ```python ```` 변환 블록이 없으면 즉시 `R6_python_syntax = False`로 불합격 처리<br>② [`structurer.py`](./scripts/handcrafted/structurer.py#L220-L248)에서 직전 블록이 R 코드이고 다음 비공백 줄이 ```` ```python ```` 펜스이면 빈 줄에서 절대 문단을 분리하지 않도록 수정 |
+| **Agent 7**<br>([`5b0ea783`](conversation://5b0ea783-6a49-4482-9396-1425073a841a)) | PPI · 검증 편향 (`stats.py`, `exp_rounds.py`) | ① [`ppi_rectified_ci()`](./scripts/handcrafted/stats.py#L1381-L1453)에서 비대칭 Stagewise 신뢰구간의 상·하한 폭을 단일 평균 `se_f`로 대칭 근사하여 상한(`hi_p == 1.0`) 근처에서 하한 폭이 과소평가됨<br>② 프로덕션 `hc vlm`은 1회 자기교정을 수행하는 반면 실험 `round run`은 1차 통과율만 측정하므로, 보고서에 1차 통과율과 Tier A/B 통과율을 구분해 기록해야 함 | ① `ppi_rectified_ci()`에서 하한 방향 반폭(`half_lo = p_hat - lo_p`)과 상한 방향 반폭(`half_hi = hi_p - p_hat`)을 비대칭으로 분리 합성($`\sqrt{\text{half}_{\text{lo}}^2 + (z \cdot \text{SE}_{\Delta})^2}`$)<br>② [`exp_rounds.py`](./scripts/handcrafted/exp_rounds.py#L225-L246)에 `pass1_page_rate`, `tier_a_pass_rate`, `tier_b_pass_rate` 분리 기록 추가 |
+| **Agent 8**<br>([`9a0ca828`](conversation://9a0ca828-cd61-4a5b-8c62-c89e53993b7b)) | R $`\to`$ Python 변환 파이프라인 (`verify_rules.py`, `structurer.py`, `newbook.py`) | ① VLM이 원서 R 코드를 ```` ```r ```` 블록으로만 전사하고 아래에 ```` ```python ```` 변환 블록을 빠뜨려도 `R6_python_syntax`가 비파이썬 펜스로 간주해 그냥 통과시켜 버림<br>② [`structurer.py`](./scripts/handcrafted/structurer.py#L225-L245)에서 ```` ```r ```` 블록과 ```` ```python ```` 블록 사이에 빈 줄이 있으면 앞선 산문 길이가 80자 이상일 때 `flush_current()`가 호출되어 **R 원문과 파이썬 변환 코드가 서로 다른 실습 항목으로 쪼개지는 버그** 발생 | ① [`verify_rules.py:_check_r6_to_r9_structural_elements()`](./scripts/handcrafted/verify_rules.py#L936-L1041)에서 페이지에 ```` ```r ```` 블록이 존재할 때 유효한 ```` ```python ```` 변환 블록이 없으면 즉시 `R6_python_syntax = False`로 불합격 처리<br>② [`structurer.py`](./scripts/handcrafted/structurer.py#L220-L248)에서 직전 블록이 R 코드이고 다음 비공백 줄이 ```` ```python ```` 펜스이면 빈 줄에서 절대 문단을 분리하지 않도록 수정 |
 | **Agent 9**<br>([`4e93f749`](conversation://4e93f749-c89e-4760-9694-69f7c070644a)) | 장·절·문단 파서 · 포함관계 (`structurer.py`) | ① `# 제1장 데이터 분석`처럼 마크다운 `#`이 붙은 한글 장 제목이 `_HEADING_MD_RE`에 먼저 걸려 장 번호 대신 `00_들어가며`로 분류되고, `3.14` 같은 소수점으로 시작하는 일반 문장이 절 제목(`_SEC_KOR_RE`)으로 오인됨<br>② 한 줄에 여는 `$$`만 있고 여러 줄 뒤에 닫는 `$$`가 오는 다중 행 수식이 닫히지 않음<br>③ 한 페이지에 여러 문단 항목이 있을 때 첫 항목의 파일만 생성되어 `content_data/<도서>/<도서>_PPP_LL.py` 1:1 매핑 및 `doctree practice` 보강이 누락됨 | ① 장/절 정규식 우선순위를 교정하고 절 제목 뒤에 공백+문자가 올 때만 매칭하도록 수정<br>② 다중 행 `$$...$$` 클로징 조건 교정<br>③ 모든 문단 항목마다 고유 시작 줄(`start_line`) 기반 `<도서>_PPP_LL.py` 및 `scripts/<도서>/<도서>_PPP_LL.py`를 1:1 생성하고 `--generate` 시 `doctree_bridge.practice_backfill()`까지 자동 호출 |
-| **Agent 10**<br>([`c302e1c2`](conversation://c302e1c2-99b0-4792-89bf-99d88b65357e)) | 문서 · CLI 일관성 (`README.md`, `cli.py`) | ① `cli.py`의 `HELP_CHEATSHEET` 및 `README.md`의 표 3.3, 시나리오 B-5에 신규 추가된 `hc parse` 명령어가 누락됨<br>② `README.md` 내 모듈 개수(`25개` $\to$ `26개`), 전체 테스트 개수(`37개` $\to$ `40개`), 0라운드 합성 주입 개수(`164개`/`172개` $\to$ `173개`) 표기 불일치 | [`cli.py:HELP_CHEATSHEET`](./scripts/handcrafted/cli.py#L372-L377) 및 본 문서의 전 섹션(목차, 1.3, 1.5, 3.1~3.3, 5.1~5.2, 6.1~6.6) 수치·명령어·링크를 코드 및 디스크 산출물과 100% 일치하도록 동기화 완료 |
+| **Agent 10**<br>([`c302e1c2`](conversation://c302e1c2-99b0-4792-89bf-99d88b65357e)) | 문서 · CLI 일관성 (`README.md`, `cli.py`) | ① `cli.py`의 `HELP_CHEATSHEET` 및 `README.md`의 표 3.3, 시나리오 B-5에 신규 추가된 `hc parse` 명령어가 누락됨<br>② `README.md` 내 모듈 개수(`25개` $`\to`$ `26개`), 전체 테스트 개수(`37개` $`\to`$ `40개`), 0라운드 합성 주입 개수(`164개`/`172개` $`\to`$ `173개`) 표기 불일치 | [`cli.py:HELP_CHEATSHEET`](./scripts/handcrafted/cli.py#L372-L377) 및 본 문서의 전 섹션(목차, 1.3, 1.5, 3.1~3.3, 5.1~5.2, 6.1~6.6) 수치·명령어·링크를 코드 및 디스크 산출물과 100% 일치하도록 동기화 완료 |
 
 ---
 
@@ -661,16 +661,16 @@ sample/
 
 | 에이전트 (대화 링크) | 전문 역할 (CVPR / SOTA 도메인) | 기존 방식의 한계 (학부생 수준) | 도입한 CVPR / SOTA 실험방법론 및 코드베이스 구현 링크 |
 | :--- | :--- | :--- | :--- |
-| **Subagent 1 & 12**<br>([`d0303ebe`](conversation://d0303ebe-7f20-4b4f-a0c0-e9a9d53ca2dd), [`1d612287`](conversation://1d612287-d03c-4150-851c-4b0b4c90cfad)) | OmniDocBench & Hungarian Bipartite NED | 페이지 전체 텍스트를 하나로 이어 붙여 편집 거리를 재면 다단 레이아웃 블록 순서만 바뀌어도 문자 오류율이 폭증함 | **Ouyang et al. (CVPR 2025, OmniDocBench)** & **Kuhn (1955)**: 문단 블록 분할 후 $O(N^3)$ 헝가리안 최소 비용 이분 매칭 기반 정규화 편집 거리([`hungarian_min_cost_match`](./scripts/handcrafted/benchmark.py#L152-L222), [`bipartite_ned_score`](./scripts/handcrafted/benchmark.py#L246-L314)) 및 스무딩 BLEU-4([`bleu4`](./scripts/handcrafted/benchmark.py#L126-L149)) 구현 |
+| **Subagent 1 & 12**<br>([`d0303ebe`](conversation://d0303ebe-7f20-4b4f-a0c0-e9a9d53ca2dd), [`1d612287`](conversation://1d612287-d03c-4150-851c-4b0b4c90cfad)) | OmniDocBench & Hungarian Bipartite NED | 페이지 전체 텍스트를 하나로 이어 붙여 편집 거리를 재면 다단 레이아웃 블록 순서만 바뀌어도 문자 오류율이 폭증함 | **Ouyang et al. (CVPR 2025, OmniDocBench)** & **Kuhn (1955)**: 문단 블록 분할 후 $`O(N^3)`$ 헝가리안 최소 비용 이분 매칭 기반 정규화 편집 거리([`hungarian_min_cost_match`](./scripts/handcrafted/benchmark.py#L152-L222), [`bipartite_ned_score`](./scripts/handcrafted/benchmark.py#L246-L314)) 및 스무딩 BLEU-4([`bleu4`](./scripts/handcrafted/benchmark.py#L126-L149)) 구현 |
 | **Subagent 2**<br>([`d8ace97e`](conversation://d8ace97e-567c-4721-838f-39b27a22e92c)) | Table TEDS & GriTS | 표를 셀 문자열 집합(Bag-of-Cells)으로만 비교하여 행·열 전치(Transpose)나 병합 셀(`rowspan`/`colspan`) 위상 파괴를 전혀 감지하지 못함 | **Zhong et al. (ECCV 2020, TEDS)** & **Zhang & Shasha (SIAM J. Comput. 1989)** & **Smock et al. (ICDAR 2023, GriTS)**: 순서 있는 트리 편집 거리([`zhang_shasha_ted`](./scripts/handcrafted/benchmark.py#L721-L807), [`teds_score`](./scripts/handcrafted/benchmark.py#L810-L826)) 및 Factored 2D-MSS 기반 위상·내용 유사도([`grits_top_score`](./scripts/handcrafted/benchmark.py#L864-L896), [`grits_con_score`](./scripts/handcrafted/benchmark.py#L899-L922)) 구현 |
 | **Subagent 3**<br>([`09ca887e`](conversation://09ca887e-158c-48ec-8f79-5d4cea14f62e)) | Formula CDM & LaTeX AST | `\frac{1}{2}` vs `\dfrac{1}{2}`, `x_i^2` vs `x^2_i` 등 동치 수식이 문자열 불일치로 감점되고 행렬 열 정렬 오류가 통과됨 | **Wang et al. (CVPR 2025, CDM)** & **Deng et al. (ICML 2017)** & **Knuth (1984)**: LaTeX AST 정준 정규화([`norm_latex`](./scripts/handcrafted/benchmark.py#L522-L528)), 공간-문자 토큰 이분 매칭([`formula_cdm_f1`](./scripts/handcrafted/benchmark.py#L567-L591)), 행렬 `&` 열 정렬·이중 첨자·이항 연산자 Arity 정적 진단기([`diagnose_formula_syntax`](./scripts/handcrafted/verify_rules.py#L202-L294)) 구현 |
-| **Subagent 4**<br>([`ad35fa74`](conversation://ad35fa74-f67b-462c-a9f1-b51478059536)) | Reading Order & Permutation Theory | 인접 앵커 $\pi(k) > \pi(k-1)$만 비교하여 플로팅 박스 1개만 이동해도 순서 점수가 급락함 | **Kendall (Biometrika 1938)** & **Diaconis & Graham (JRSS-B 1977)** & **Schensted (1961)** & **Wang et al. (ACL 2021, LayoutReader)**: 정규화 전도 거리(NID), Kendall $\tau_b$, $O(m\log m)$ Patience Sorting LIS 유사도, Spearman Footrule, ARD, 다단 블록 응집도([`compute_sota_reading_order_metrics`](./scripts/handcrafted/verify_rules.py#L431-L513)) 구현 |
+| **Subagent 4**<br>([`ad35fa74`](conversation://ad35fa74-f67b-462c-a9f1-b51478059536)) | Reading Order & Permutation Theory | 인접 앵커 $`\pi(k) > \pi(k-1)`$만 비교하여 플로팅 박스 1개만 이동해도 순서 점수가 급락함 | **Kendall (Biometrika 1938)** & **Diaconis & Graham (JRSS-B 1977)** & **Schensted (1961)** & **Wang et al. (ACL 2021, LayoutReader)**: 정규화 전도 거리(NID), Kendall $`\tau_b`$, $`O(m\log m)`$ Patience Sorting LIS 유사도, Spearman Footrule, ARD, 다단 블록 응집도([`compute_sota_reading_order_metrics`](./scripts/handcrafted/verify_rules.py#L431-L513)) 구현 |
 | **Subagent 5 & 15**<br>([`a9f70c98`](conversation://a9f70c98-e593-426f-8de5-3673ecb8291b), [`176ac837`](conversation://176ac837-634b-47f9-b8c1-968f2995f7a0)) | CodeBLEU & R-to-Python Semantic Alignment | 파이썬 코드를 일반 산문처럼 문자 편집 거리로만 비교하고, R 코드 변환이 `lm`/`t.test`/`chisq.test` 등 8대 통계 패밀리의 실제 통계량을 검증하지 못함 | **Ren et al. (2020, CodeBLEU)** & **Allamanis et al. (2018)** & **Rozière et al. (NeurIPS 2020, TransCoder)**: 토큰 BLEU + 키워드 가중 BLEU + AST 부분트리 + 변수 Def-Use 데이터흐름 그래프([`compute_codebleu`](./scripts/handcrafted/benchmark.py#L1071-L1146)), 미정의 심볼·동형문자 정적 분석([`verify_python_block_static_semantics`](./scripts/handcrafted/verify_rules.py#L647-L704)), 8대 R 통계 패밀리 결정론적 번역기([`translate_r_to_python`](./scripts/handcrafted/newbook.py#L141-L328)) 구현 |
 | **Subagent 6**<br>([`d4f56f2a`](conversation://d4f56f2a-09ad-4286-ae79-a99bfed56d3a)) | Chart DePlot & Figure Grounding | 도해 블록에 문자열 몇 글자만 있어도 통과되어 차트 수치 누락이나 축/노드 왜곡을 검증하지 못함 | **Liu et al. (ACL 2023, DePlot)** & **Masry et al. (ACL 2022, ChartQA)**: 6대 시각 스키마 슬롯 검증([`figure_schema_ok`](./scripts/handcrafted/verify_rules.py#L351-L374)) 및 상대 수치 집합 유사도 RNSS([`deplot_rnss`](./scripts/handcrafted/verify_rules.py#L377-L397)) · 레이블-수치 매핑 유사도 RMS([`deplot_rms`](./scripts/handcrafted/verify_rules.py#L400-L418)) 구현 |
-| **Subagent 7 & 14**<br>([`62620392`](conversation://62620392-290a-4244-941a-e4aa9fd89fda), [`89412fa5`](conversation://89412fa5-16d6-4923-8ec1-082c82b0de6a)) | Modality Conflict & Paired Nonparametric Tests | 단순 종성 `+1` 이동으로 비현실적 한글 음절을 생성하고, 페이지 단위 대응표본에서 이진 McNemar만 수행함 | **Leng et al. (CVPR 2024, VCD)** & **Tong et al. (CVPR 2024, MMVP)** & **Guan et al. (CVPR 2024, HallusionBench)**: KS X 1001 한글 광학 혼동 행렬([`_shift_jong`](./scripts/handcrafted/copyrisk.py#L158-L178)), VTPR/VGR/EAR/MDI/$F_{\text{acc}}$/ICC/DEFF 계측([`summarize`](./scripts/handcrafted/copyrisk.py#L580-L667)), Wilcoxon 부호순위·$2^K$ 순열검정·Bowker·Stuart-Maxwell·Obuchowski 군집 McNemar([`stats.py`](./scripts/handcrafted/stats.py#L143-L323)) 구현 |
-| **Subagent 8 & 11**<br>([`9044ce97`](conversation://9044ce97-6f48-49b8-830a-1d027e73ee6a), [`b1d955be`](conversation://b1d955be-8340-446a-8c3e-755cefb3f27d)) | Anytime-Valid Martingale Betting CS & Lan-DeMets | 고정 라운드 그리드에만 의존하고 중간 라운드 스킵 후 지연 종료 시 Stagewise CI가 역전될 수 있음 | **Waudby-Smith & Ramdas (JRSS-B 2024)** & **Lan & DeMets (Biometrika 1983)**: 유한 모집단 비복원 켈리 베팅 테스트 마팅게일 e-Value([`e_value_without_replacement`](./scripts/handcrafted/stats.py#L929-L978)), 비복원 신뢰수열([`betting_cs_without_replacement`](./scripts/handcrafted/stats.py#L989-L1041)), Lan-DeMets OBF/Pocock $\alpha$-소비함수([`lan_demets_boundaries`](./scripts/handcrafted/stats.py#L617-L687)) 구현 |
-| **Subagent 9 & 10**<br>([`65c8de3f`](conversation://65c8de3f-51e5-49c6-89da-038b5f4c91a8), [`b8d4ab10`](conversation://b8d4ab10-1de1-4371-8e08-b4dc33f96363)) | PPI++, Dawid-Skene EM & Survey Sampling | 층화·군집 설계효과와 다중 검증 뷰의 민감도·특이도를 동시 추정하지 못함 | **Angelopoulos et al. (Science 2023, PPI/PPI++)** & **Dawid & Skene (JRSS-C 1979)** & **Horvitz & Thompson (JASA 1952)** & **Rao & Wu (JASA 1988)**: 파워 튜닝 $\lambda^*$ 정류 추론([`ppi_rectified_ci`](./scripts/handcrafted/stats.py#L1381-L1453)), 3-View 잠재계층 EM([`dawid_skene_em`](./scripts/handcrafted/stats.py#L1456-L1544)), Horvitz-Thompson + Korn-Graubard 베타 CI([`horvitz_thompson_stratified_ci`](./scripts/handcrafted/stats.py#L1145-L1207)), Rao-Wu 재척도 부트스트랩([`rao_wu_rescaled_bootstrap`](./scripts/handcrafted/stats.py#L1279-L1335)) 구현 |
-| **Subagent 13, 16~20**<br>([`3d2bc408`](conversation://3d2bc408-72eb-4ac1-bcd5-18ccbe032e30), [`d6d5157d`](conversation://d6d5157d-0f34-4a10-ba65-66df52a1e894), [`b1db0636`](conversation://b1db0636-feba-4348-980f-28f26372edb1), [`1266bb1b`](conversation://1266bb1b-0987-474f-87ff-bf504a387329), [`78f9aece`](conversation://78f9aece-fd1e-4e67-9c8e-2c4e8a88844d), [`76c1c0b4`](conversation://76c1c0b4-4a39-43f1-8c6e-81c481a9672b)) | Lost-in-the-Middle, Reflexion No-Regression, Gatekeeping & CVaR, Cross-Page Stitching | 불일치 목록 순서가 임의적이어서 핵심 숫자/코드가 묻히고, 자기교정 시 기존 통과 규칙이 퇴행할 수 있으며, 페이지 경계 절단 문단이 분리됨 | **Liu et al. (TACL 2024)** 위험도 우선순위 정렬([`_score_disagreement`](./scripts/handcrafted/vlm_prompts.py#L292-L302)), **Shinn et al. (NeurIPS 2023)** & **Huang et al. (ICLR 2024)** 비퇴행 가드 자기교정([`vlm_pipeline.py`](./scripts/handcrafted/vlm_pipeline.py#L118-L162)), **Dmitrienko et al. (2008)** & **Rockafellar & Uryasev (2002)** 3단계 게이트키핑 & $\text{CVaR}_{0.25}$([`hierarchical_gatekeeping`](./scripts/handcrafted/stats.py#L1623-L1674), [`stratum_cvar`](./scripts/handcrafted/stats.py#L1552-L1571)), 교차 페이지 스티칭 & 무손실 포함 감사([`_should_stitch_across_page`](./scripts/handcrafted/structurer.py#L399-L431), [`verify_content_inclusion`](./scripts/handcrafted/structurer.py#L102-L179)) 구현 |
+| **Subagent 7 & 14**<br>([`62620392`](conversation://62620392-290a-4244-941a-e4aa9fd89fda), [`89412fa5`](conversation://89412fa5-16d6-4923-8ec1-082c82b0de6a)) | Modality Conflict & Paired Nonparametric Tests | 단순 종성 `+1` 이동으로 비현실적 한글 음절을 생성하고, 페이지 단위 대응표본에서 이진 McNemar만 수행함 | **Leng et al. (CVPR 2024, VCD)** & **Tong et al. (CVPR 2024, MMVP)** & **Guan et al. (CVPR 2024, HallusionBench)**: KS X 1001 한글 광학 혼동 행렬([`_shift_jong`](./scripts/handcrafted/copyrisk.py#L158-L178)), VTPR/VGR/EAR/MDI/$`F_{\text{acc}}`$/ICC/DEFF 계측([`summarize`](./scripts/handcrafted/copyrisk.py#L580-L667)), Wilcoxon 부호순위·$`2^K`$ 순열검정·Bowker·Stuart-Maxwell·Obuchowski 군집 McNemar([`stats.py`](./scripts/handcrafted/stats.py#L143-L323)) 구현 |
+| **Subagent 8 & 11**<br>([`9044ce97`](conversation://9044ce97-6f48-49b8-830a-1d027e73ee6a), [`b1d955be`](conversation://b1d955be-8340-446a-8c3e-755cefb3f27d)) | Anytime-Valid Martingale Betting CS & Lan-DeMets | 고정 라운드 그리드에만 의존하고 중간 라운드 스킵 후 지연 종료 시 Stagewise CI가 역전될 수 있음 | **Waudby-Smith & Ramdas (JRSS-B 2024)** & **Lan & DeMets (Biometrika 1983)**: 유한 모집단 비복원 켈리 베팅 테스트 마팅게일 e-Value([`e_value_without_replacement`](./scripts/handcrafted/stats.py#L929-L978)), 비복원 신뢰수열([`betting_cs_without_replacement`](./scripts/handcrafted/stats.py#L989-L1041)), Lan-DeMets OBF/Pocock $`\alpha`$-소비함수([`lan_demets_boundaries`](./scripts/handcrafted/stats.py#L617-L687)) 구현 |
+| **Subagent 9 & 10**<br>([`65c8de3f`](conversation://65c8de3f-51e5-49c6-89da-038b5f4c91a8), [`b8d4ab10`](conversation://b8d4ab10-1de1-4371-8e08-b4dc33f96363)) | PPI++, Dawid-Skene EM & Survey Sampling | 층화·군집 설계효과와 다중 검증 뷰의 민감도·특이도를 동시 추정하지 못함 | **Angelopoulos et al. (Science 2023, PPI/PPI++)** & **Dawid & Skene (JRSS-C 1979)** & **Horvitz & Thompson (JASA 1952)** & **Rao & Wu (JASA 1988)**: 파워 튜닝 $`\lambda^*`$ 정류 추론([`ppi_rectified_ci`](./scripts/handcrafted/stats.py#L1381-L1453)), 3-View 잠재계층 EM([`dawid_skene_em`](./scripts/handcrafted/stats.py#L1456-L1544)), Horvitz-Thompson + Korn-Graubard 베타 CI([`horvitz_thompson_stratified_ci`](./scripts/handcrafted/stats.py#L1145-L1207)), Rao-Wu 재척도 부트스트랩([`rao_wu_rescaled_bootstrap`](./scripts/handcrafted/stats.py#L1279-L1335)) 구현 |
+| **Subagent 13, 16~20**<br>([`3d2bc408`](conversation://3d2bc408-72eb-4ac1-bcd5-18ccbe032e30), [`d6d5157d`](conversation://d6d5157d-0f34-4a10-ba65-66df52a1e894), [`b1db0636`](conversation://b1db0636-feba-4348-980f-28f26372edb1), [`1266bb1b`](conversation://1266bb1b-0987-474f-87ff-bf504a387329), [`78f9aece`](conversation://78f9aece-fd1e-4e67-9c8e-2c4e8a88844d), [`76c1c0b4`](conversation://76c1c0b4-4a39-43f1-8c6e-81c481a9672b)) | Lost-in-the-Middle, Reflexion No-Regression, Gatekeeping & CVaR, Cross-Page Stitching | 불일치 목록 순서가 임의적이어서 핵심 숫자/코드가 묻히고, 자기교정 시 기존 통과 규칙이 퇴행할 수 있으며, 페이지 경계 절단 문단이 분리됨 | **Liu et al. (TACL 2024)** 위험도 우선순위 정렬([`_score_disagreement`](./scripts/handcrafted/vlm_prompts.py#L292-L302)), **Shinn et al. (NeurIPS 2023)** & **Huang et al. (ICLR 2024)** 비퇴행 가드 자기교정([`vlm_pipeline.py`](./scripts/handcrafted/vlm_pipeline.py#L118-L162)), **Dmitrienko et al. (2008)** & **Rockafellar & Uryasev (2002)** 3단계 게이트키핑 & $`\text{CVaR}_{0.25}`$([`hierarchical_gatekeeping`](./scripts/handcrafted/stats.py#L1623-L1674), [`stratum_cvar`](./scripts/handcrafted/stats.py#L1552-L1571)), 교차 페이지 스티칭 & 무손실 포함 감사([`_should_stitch_across_page`](./scripts/handcrafted/structurer.py#L399-L431), [`verify_content_inclusion`](./scripts/handcrafted/structurer.py#L102-L179)) 구현 |
 
 ---
 
@@ -680,23 +680,27 @@ sample/
 
 | 규칙 ID | 규칙명 | 적용 조건 | 자동 판정 기준 (결정론적 유닛 테스트) | 근거 문헌 |
 |---|---|---|---|---|
-| **`R1_gold_text`** | **디지털 원본 텍스트 대조** | PDF 내장 텍스트 보유 도서 (`gold_pdf_text.txt` 존재 시, 오염된 `ADP-필기` 제외) | OCR 실행 시에는 `--mode ocr`(광학 강제)로 스캔본 조건과 동일하게 맞추고, 채점 시에만 PDF 내장 텍스트와 교차 검증된 상·중·하 층화 골드 앵커(최대 30개 전수 기록) 보존율 $\ge \min(98\%, \frac{m-1}{m})$ 검사 | `Nougat` (Blecher et al., 2023), `Readoc` (2024) |
-| **`R2_gold_code`** | **동봉 `.py` 소스코드 대조** | 도서별 동봉 예제 코드(`contents/<책>/code/`) 매칭 페이지 (`flunt-python`, `Deep-Learning-from-Scratch` 등) | 후보 파이썬 코드블록과 원본 `.py` 파일의 슬라이딩 윈도우 공백 정규화 유사도 $\ge 98\%$ 검사 (매칭 후보 하한 `0.50` 적용) | `Readoc` (2024), `olmOCR-Bench` (2025) |
-| **`R3_anchor_retention`** | **고신뢰 합의 앵커 보존** | 합의 참조본 존재 및 앵커 $\ge 3$개 페이지 | 머리말·꼬리말·워터마크·수식 파편을 제외한 핵심 키워드·어절·수치 중 `VLM 1차`와 `Vision OCR`이 공통 인식한 상·중·하 층화 고신뢰 앵커(최대 45개 전수 기록) 보존율 $\ge \min(95\%, \frac{m-1}{m})$ | `ROVER` (Fiscus, 1997), `Consensus Entropy` (2025) |
-| **`R4_reading_order`** | **읽기 순서(Reading Order) 단조성** | 고유 앵커 4개 이상 페이지 | 페이지 내 1회 등장하는 고유 앵커들이 위$\to$아래 문서 흐름에 따라 역전(inversion) 없이 단조 증가하는지 Kendall 순서 일치율 $\ge 90\%$ 검사 (동일 줄 박스 15자 허용 오차) | `OmniDocBench` (CVPR 2025), `olmOCR-Bench` (2025) |
-| **`R5_no_watermark_or_loop`** | **워터마크 제거 및 무한 반복 부재** | 모든 페이지 (**Hard Gate**) | 전자책 워터마크(`WATERMARK_RE`: `KYOBO` 변형, 대각선 숫자 파편, 바코드, 날짜 스탬프) 미포함 + 24자 이상 구절 4회 이상 연속 반복 환각(contiguous loop) 부재 + 최소 분량($\ge 10$자) 충족 | `Nougat` (2023), `olmOCR` (2025) |
-| **`R6_python_syntax`** | **파이썬 전용 코드 AST · 오타 · R$\to$Python 변환 검증** | 코드블록 포함 페이지 (**Hard Gate**) | 닫히지 않은 백틱 펜스나 코드 펜스 누락 시 즉시 불합격; 원서 ```` ```r ```` 블록 존재 시 대응하는 ```` ```python ```` 변환 블록 필수 포함; 모든 파이썬 코드블록이 [`code_parses(allow_fragment=True)`](./scripts/handcrafted/benchmark.py#L354-L387)를 통과하고 상습 OCR 오타 식별자(`np.artay`, `pd.DataFrarne`, `plt.pl0t` 등)가 0건일 것 | `DOCR-Inspector` (2024), `DocOCR-Eval` (2026) |
+| **`R1_gold_text`** | **디지털 원본 텍스트 대조** | PDF 내장 텍스트 보유 도서 (`gold_pdf_text.txt` 존재 시, 오염된 `ADP-필기` 제외) | OCR 실행 시에는 `--mode ocr`(광학 강제)로 스캔본 조건과 동일하게 맞추고, 채점 시에만 PDF 내장 텍스트와 교차 검증된 상·중·하 층화 골드 앵커(최대 30개 전수 기록) 보존율 $`\ge \min(98\%, \frac{m-1}{m})`$ 검사 | `Nougat` (Blecher et al., 2023), `Readoc` (2024) |
+| **`R2_gold_code`** | **동봉 `.py` 소스코드 대조** | 도서별 동봉 예제 코드(`contents/<책>/code/`) 매칭 페이지 (`flunt-python`, `Deep-Learning-from-Scratch` 등) | 후보 파이썬 코드블록과 원본 `.py` 파일의 슬라이딩 윈도우 공백 정규화 유사도 $`\ge 98\%`$ 검사 (매칭 후보 하한 `0.50` 적용) | `Readoc` (2024), `olmOCR-Bench` (2025) |
+| **`R3_anchor_retention`** | **고신뢰 합의 앵커 보존** | 합의 참조본 존재 및 앵커 $`\ge 3`$개 페이지 | 머리말·꼬리말·워터마크·수식 파편을 제외한 핵심 키워드·어절·수치 중 `VLM 1차`와 `Vision OCR`이 공통 인식한 상·중·하 층화 고신뢰 앵커(최대 45개 전수 기록) 보존율 $`\ge \min(95\%, \frac{m-1}{m})`$ | `ROVER` (Fiscus, 1997), `Consensus Entropy` (2025) |
+| **`R4_reading_order`** | **읽기 순서(Reading Order) 단조성** | 고유 앵커 4개 이상 페이지 | 페이지 내 1회 등장하는 고유 앵커들이 위$`\to`$아래 문서 흐름에 따라 역전(inversion) 없이 단조 증가하는지 Kendall 순서 일치율 $`\ge 90\%`$ 검사 (동일 줄 박스 15자 허용 오차) | `OmniDocBench` (CVPR 2025), `olmOCR-Bench` (2025) |
+| **`R5_no_watermark_or_loop`** | **워터마크 제거 및 무한 반복 부재** | 모든 페이지 (**Hard Gate**) | 전자책 워터마크(`WATERMARK_RE`: `KYOBO` 변형, 대각선 숫자 파편, 바코드, 날짜 스탬프) 미포함 + 24자 이상 구절 4회 이상 연속 반복 환각(contiguous loop) 부재 + 최소 분량($`\ge 10`$자) 충족 | `Nougat` (2023), `olmOCR` (2025) |
+| **`R6_python_syntax`** | **파이썬 전용 코드 AST · 오타 · R$`\to`$Python 변환 검증** | 코드블록 포함 페이지 (**Hard Gate**) | 닫히지 않은 백틱 펜스나 코드 펜스 누락 시 즉시 불합격; 원서 ```` ```r ```` 블록 존재 시 대응하는 ```` ```python ```` 변환 블록 필수 포함; 모든 파이썬 코드블록이 [`code_parses(allow_fragment=True)`](./scripts/handcrafted/benchmark.py#L354-L387)를 통과하고 상습 OCR 오타 식별자(`np.artay`, `pd.DataFrarne`, `plt.pl0t` 등)가 0건일 것 | `DOCR-Inspector` (2024), `DocOCR-Eval` (2026) |
 | **`R7_table_integrity`** | **표(Table) 직사각형 열 정렬 무결성** | 마크다운 표 포함 페이지 (**Hard Gate**) | 표 내부 인라인 수식(`$...$`)·인라인 코드·이스케이프 파이프(`\|`)를 보존한 [`_split_table_row()`](./scripts/handcrafted/benchmark.py#L1198-L1221) 기준 모든 행의 열 개수가 헤더 열 개수와 정확히 일치하고 비어 있지 않은 유효 셀이 행 수 이상 존재할 것 | `OmniDocBench` (2025), `olmOCR-Bench` (2025) |
 | **`R8_formula_integrity`** | **수식(Formula) LaTeX 괄호·환경 무결성** | 수식(`$...$`, `$$...$$`) 포함 페이지 (**Hard Gate**) | 코드 펜스 외부 홀수 개 `$$` 존재 시 즉시 불합격; 중괄호 `{...}` 균형, `\left`–`\right` 쌍 일치, LIFO 스택 기반 중첩 `\begin{...}`–`\end{...}` 환경 일치 및 중첩 중괄호를 고려한 잘린 매크로(`\frac`, `\sqrt` 인자 누락) 부재 | `OmniDocBench` (2025), `CDM` (2025) |
 | **`R9_figure_schema`** | **그림·차트·그래프 스키마 무결성** | `figure`/`chart`/`graph`/`graphic` 블록 포함 페이지 (**Hard Gate**) | 다중 행 YAML을 포함하여 `type` (`figure`\|`graphic`\|`chart`\|`graph`), `description/summary`, 시각 요소(`caption`/`labels`/`data`/`x_axis`/`y_axis`/`legend`) 필수 키를 모두 갖출 것 | `Readoc` (2024), `OmniDocBench` (2025) |
 
 ### 두 가지 주 평가 지표 및 다중검정 통제 (계층적 게이트키핑)
 1. **지표 2 (페이지 합격률, 1차 확증 지표)**:
-    - 해당 페이지에 적용된 모든 활성 규칙($\text{R1}\sim\text{R9}$)을 통과하면 **페이지 합격(`page_passed = True`)**으로 판정합니다 (`bool(rules) and all(rules.values())`).
-    - 30라운드 그룹 순차 검정($H_0: p \le 0.98$, 전체 $\alpha = 0.0005$)으로 조기 종료 및 Stagewise 정확 $p$-value·신뢰구간을 산출합니다.
+    - 해당 페이지에 적용된 모든 활성 규칙($`\text{R1}\sim\text{R9}`$)을 통과하면 <strong>페이지 합격(`page_passed = True`)</strong>으로 판정합니다 (`bool(rules) and all(rules.values())`).
+    - 30라운드 그룹 순차 검정($`H_0: p \le 0.98`$, 전체 $`\alpha = 0.0005`$)으로 조기 종료 및 Stagewise 정확 $`p`$-value·신뢰구간을 산출합니다.
 2. **지표 1 (유닛 테스트 통과율, 공동 1차 지표 — `olmOCR-Bench` 방식)**:
-    $$\text{Unit Pass Rate} = \frac{\sum_{i=1}^{n} U_i}{\sum_{i=1}^{n} M_i} > 98\%$$
-    - 지표 2가 기각된 시점에서 게이트키핑(Hierarchical Gatekeeping) 방식으로 $\alpha$ 추가 소모 없이 검증하며(`u_rate >= p0` 동시 충족 시에만 조기 합격 승인), 페이지 내 규칙 간 상관성을 보정한 **Korn-Graubard 단조성 보장 Cochran 군집 비율 $99.95\%$ 신뢰구간**([`cluster_ratio_ci()`](./scripts/handcrafted/stats.py#L1076-L1111))을 함께 보고합니다.
+
+```math
+\text{Unit Pass Rate} = \frac{\sum_{i=1}^{n} U_i}{\sum_{i=1}^{n} M_i} > 98\%
+```
+
+    - 지표 2가 기각된 시점에서 게이트키핑(Hierarchical Gatekeeping) 방식으로 $`\alpha`$ 추가 소모 없이 검증하며(`u_rate >= p0` 동시 충족 시에만 조기 합격 승인), 페이지 내 규칙 간 상관성을 보정한 **Korn-Graubard 단조성 보장 Cochran 군집 비율 $`99.95\%`$ 신뢰구간**([`cluster_ratio_ci()`](./scripts/handcrafted/stats.py#L1076-L1111))을 함께 보고합니다.
 
 ---
 
@@ -732,39 +736,39 @@ flowchart TD
     - `ADP` PDF 내부의 기존 텍스트 레이어는 구형 서드파티 OCR 오타(`NoSOL`, `(-`, `@`)로 오염되어 있음이 확인되어 유니코드 NFC 정규화 필터로 실험(`gold_pdf_text.txt`) 및 `contents/ADP.../.ocr`에서 완전히 배제·삭제하고, 전 도서 `--mode ocr`(순수 광학 인식)로 통일.
     - `copyrisk run` 실행 후 20쪽 전체에서 `vlm_only.md`(시각 독립 전사)와 `hint_clean.txt`(광학 OCR) 사이의 실제 Vision OCR 오독 어절을 자동 추출하여 **방식 A와 방식 B가 실제 Vision OCR 오류를 베끼는지(`copied`) 이미지로 교정하는지(`corrected`)** 함께 채점.
 3. **9대 무인 자동 판정 3자 비교 및 본 실험 진출 방식 자동 선정 (`select_winning_method`)**:
-    - 자격 요건($\max(\text{CP } CI_{\text{high}}, \text{Bootstrap } CI_{\text{high}}) \le 10\%$, 실제 OCR 오류 5건 이상 시 $\text{real\_cr} \le 15\%$)을 만족하는 후보 중 9대 무인 규칙 페이지 합격률·유닛 통과율이 가장 높은 방식(동률 시 `B > only > A`)을 자동 채택.
+    - 자격 요건($`\max(\text{CP } CI_{\text{high}}, \text{Bootstrap } CI_{\text{high}}) \le 10\%`$, 실제 OCR 오류 5건 이상 시 $`\text{real\_cr} \le 15\%`$)을 만족하는 후보 중 9대 무인 규칙 페이지 합격률·유닛 통과율이 가장 높은 방식(동률 시 `B > only > A`)을 자동 채택.
 
 ---
 
-## 6.7 본 실험 상세 설계: 30라운드 × 50쪽 = 최대 1,500쪽 ($p_0 = 98\%, \alpha = 0.0005$)
+## 6.7 본 실험 상세 설계: 30라운드 × 50쪽 = 최대 1,500쪽 ($`p_0 = 98\%, \alpha = 0.0005`$)
 
 ### 6.7.1 통계적 설계 파라미터 (`hc sample round plan`)
-- **모집단**: 13권 $N = 7,344$쪽 (라운드 간 완전 비복원 층화 비례 추출 + 누적 반올림 드리프트 보정)
-- **귀무가설 ($H_0$)**: $p \le 0.98$ (합격률 $98\%$ 이하) vs **대립가설 ($H_1$)**: $p = 0.995$ (합격률 $99.5\%$)
-- **전체 제1종 오류율 ($\alpha$)**: $\alpha = 0.0005$ (이산 합성곱 정확 계산 실제 제1종 오류율 $= 0.000494 \le 0.0005$)
-- **검정력 ($1 - \beta$)**: $94.5\%$
-  - $H_1 (p = 0.995)$ 하 기대 판정 쪽수 $\mathbb{E}[n \mid H_1] = \mathbf{898.3}\text{쪽}$
-  - $H_0 (p = 0.980)$ 하 무익 중단 반영 기대 판정 쪽수 $\mathbb{E}[n \mid H_0] = \mathbf{624.3}\text{쪽}$
-- **무익 중단(Futility Stopping) 규칙**: 30라운드(1,500쪽) 최종 합격 임계값이 $k_{30} = 1,489$쪽(최대 11쪽 실패 허용)이므로, 어느 라운드에서든 **누적 불합격 페이지가 12쪽 이상 발생하면 즉시 중단**합니다.
+- **모집단**: 13권 $`N = 7,344`$쪽 (라운드 간 완전 비복원 층화 비례 추출 + 누적 반올림 드리프트 보정)
+- **귀무가설 ($`H_0`$)**: $`p \le 0.98`$ (합격률 $`98\%`$ 이하) vs **대립가설 ($`H_1`$)**: $`p = 0.995`$ (합격률 $`99.5\%`$)
+- **전체 제1종 오류율 ($`\alpha`$)**: $`\alpha = 0.0005`$ (이산 합성곱 정확 계산 실제 제1종 오류율 $`= 0.000494 \le 0.0005`$)
+- **검정력 ($`1 - \beta`$)**: $`94.5\%`$
+  - $`H_1 (p = 0.995)`$ 하 기대 판정 쪽수 $`\mathbb{E}[n \mid H_1] = \mathbf{898.3}\text{쪽}`$
+  - $`H_0 (p = 0.980)`$ 하 무익 중단 반영 기대 판정 쪽수 $`\mathbb{E}[n \mid H_0] = \mathbf{624.3}\text{쪽}`$
+- **무익 중단(Futility Stopping) 규칙**: 30라운드(1,500쪽) 최종 합격 임계값이 $`k_{30} = 1,489`$쪽(최대 11쪽 실패 허용)이므로, 어느 라운드에서든 **누적 불합격 페이지가 12쪽 이상 발생하면 즉시 중단**합니다.
 
 ### 6.7.2 1~30라운드 순차 종료 경계표 (`SequentialPlan`)
 
-| 라운드 | 누적 쪽수 ($n_m$) | 조기 성공 종료 임계값 ($k_m$) | 허용 누적 실패 쪽수 | 판정 규칙 |
+| 라운드 | 누적 쪽수 ($`n_m`$) | 조기 성공 종료 임계값 ($`k_m`$) | 허용 누적 실패 쪽수 | 판정 규칙 |
 |---:|---:|---:|---:|---|
-| **R01 ~ R08** | 50 ~ 400쪽 | **불가** | — | $0.98^{400} = 0.00031 > \alpha_{\text{look}}$ 이므로 무결점이어도 아직 종료 불가 |
-| **R09** | **450쪽** | **450쪽** | **$\le 0$쪽** | **최소 조기 종료 지점**: 450쪽 연속 무결점 시 즉시 성공 종료 |
-| **R10 ~ R11** | 500 ~ 550쪽 | 500 / 550쪽 | $\le 0$쪽 | 무결점 유지 시 조기 성공 종료 |
-| **R12 ~ R13** | **600 ~ 650쪽** | **599 / 649쪽** | **$\le 1$쪽** | 누적 오답 1쪽 이하 시 성공 종료 ($H_0$ 기대 무익 중단 구간: $624.3$쪽) |
-| **R14 ~ R15** | **700 ~ 750쪽** | **698 / 748쪽** | **$\le 2$쪽** | 누적 오답 2쪽 이하 시 조기 성공 종료 |
-| **R16 ~ R17** | **800 ~ 850쪽** | **797 / 847쪽** | **$\le 3$쪽** | 누적 오답 3쪽 이하 시 조기 성공 종료 |
-| **R18 ~ R19** | **900 ~ 950쪽** | **896 / 946쪽** | **$\le 4$쪽** | 누적 오답 4쪽 이하 시 성공 종료 ($H_1$ 기대 종료 구간: $898.3$쪽) |
-| **R20** | **1,000쪽** | **995쪽** | **$\le 5$쪽** | 누적 오답 5쪽 이하 시 조기 성공 종료 |
-| **R21 ~ R22** | 1,050 ~ 1,100쪽 | 1,044 / 1,094쪽 | $\le 6$쪽 | 누적 오답 6쪽 이하 시 조기 성공 종료 |
-| **R23 ~ R24** | 1,150 ~ 1,200쪽 | 1,143 / 1,193쪽 | $\le 7$쪽 | 누적 오답 7쪽 이하 시 조기 성공 종료 |
-| **R25** | 1,250쪽 | 1,242쪽 | $\le 8$쪽 | 누적 오답 8쪽 이하 시 조기 성공 종료 |
-| **R26 ~ R27** | 1,300 ~ 1,350쪽 | 1,291 / 1,341쪽 | $\le 9$쪽 | 누적 오답 9쪽 이하 시 조기 성공 종료 |
-| **R28** | 1,400쪽 | 1,390쪽 | $\le 10$쪽 | 누적 오답 10쪽 이하 시 조기 성공 종료 |
-| **R29 ~ R30** | **1,450 ~ 1,500쪽** | **1,439 / 1,489쪽** | **$\le 11$쪽** | 최종 판정 (**누적 실패 $\ge 12$쪽 발생 시 즉시 무익 중단**) |
+| **R01 ~ R08** | 50 ~ 400쪽 | **불가** | — | $`0.98^{400} = 0.00031 > \alpha_{\text{look}}`$ 이므로 무결점이어도 아직 종료 불가 |
+| **R09** | **450쪽** | **450쪽** | **$`\le 0`$쪽** | **최소 조기 종료 지점**: 450쪽 연속 무결점 시 즉시 성공 종료 |
+| **R10 ~ R11** | 500 ~ 550쪽 | 500 / 550쪽 | $`\le 0`$쪽 | 무결점 유지 시 조기 성공 종료 |
+| **R12 ~ R13** | **600 ~ 650쪽** | **599 / 649쪽** | **$`\le 1`$쪽** | 누적 오답 1쪽 이하 시 성공 종료 ($`H_0`$ 기대 무익 중단 구간: $624.3$쪽) |
+| **R14 ~ R15** | **700 ~ 750쪽** | **698 / 748쪽** | **$`\le 2`$쪽** | 누적 오답 2쪽 이하 시 조기 성공 종료 |
+| **R16 ~ R17** | **800 ~ 850쪽** | **797 / 847쪽** | **$`\le 3`$쪽** | 누적 오답 3쪽 이하 시 조기 성공 종료 |
+| **R18 ~ R19** | **900 ~ 950쪽** | **896 / 946쪽** | **$`\le 4`$쪽** | 누적 오답 4쪽 이하 시 성공 종료 ($`H_1`$ 기대 종료 구간: $898.3$쪽) |
+| **R20** | **1,000쪽** | **995쪽** | **$`\le 5`$쪽** | 누적 오답 5쪽 이하 시 조기 성공 종료 |
+| **R21 ~ R22** | 1,050 ~ 1,100쪽 | 1,044 / 1,094쪽 | $`\le 6`$쪽 | 누적 오답 6쪽 이하 시 조기 성공 종료 |
+| **R23 ~ R24** | 1,150 ~ 1,200쪽 | 1,143 / 1,193쪽 | $`\le 7`$쪽 | 누적 오답 7쪽 이하 시 조기 성공 종료 |
+| **R25** | 1,250쪽 | 1,242쪽 | $`\le 8`$쪽 | 누적 오답 8쪽 이하 시 조기 성공 종료 |
+| **R26 ~ R27** | 1,300 ~ 1,350쪽 | 1,291 / 1,341쪽 | $`\le 9`$쪽 | 누적 오답 9쪽 이하 시 조기 성공 종료 |
+| **R28** | 1,400쪽 | 1,390쪽 | $`\le 10`$쪽 | 누적 오답 10쪽 이하 시 조기 성공 종료 |
+| **R29 ~ R30** | **1,450 ~ 1,500쪽** | **1,439 / 1,489쪽** | **$`\le 11`$쪽** | 최종 판정 (**누적 실패 $`\ge 12`$쪽 발생 시 즉시 무익 중단**) |
 
 ---
 
@@ -805,8 +809,8 @@ flowchart TD
 17. **Consensus Entropy** — Zhao, M., et al. (2025). *Consensus Entropy: Reference-Free Evaluation of Vision-Language Document Transcription via Multi-View Agreement*. (VLM과 광학 OCR 간 교차 합의를 통한 정답지 없는 무인 검증 참조)
 18. **Prediction-Powered Inference (PPI)** — Angelopoulos, A. N., Bates, S., Fannjiang, C., Jordan, M. I., & Zrnic, T. (2023). *Prediction-Powered Inference*. Science, 382(6671), 669–674. arXiv:2301.09633. (자동 판정 규칙과 골드 서브셋 결합 시 편향 교정 유효 신뢰구간 이론 참조)
 19. **Sampling Techniques (Finite-Population & Cluster Ratio)** — Cochran, W. G. (1977). *Sampling Techniques* (3rd ed.). John Wiley & Sons. (층화 비복원 추출 시 유한모집단 초기하분포 및 군집 비율 추정량 분산 보정 참조)
-20. **Group Sequential Methods** — Jennison, C., & Turnbull, B. W. (2000). *Group Sequential Methods with Applications to Clinical Trials*. Chapman & Hall/CRC. (Stagewise 순서 공간 정확 신뢰구간 및 Lan-DeMets $\alpha$-소모 함수 참조)
-21. **Cluster-Effective Exact Confidence Intervals** — Korn, E. L., & Graubard, B. I. (1998). *Confidence Intervals for Proportions With Small Expected Number of Positive Counts Estimated From Survey Data*. Survey Methodology, 24(2), 193–201. (전수 통과로 군집 간 표본분산 $s^2=0$ 발생 시 군집 유효 표본수 기반 Clopper-Pearson 보정 참조)
+20. **Group Sequential Methods** — Jennison, C., & Turnbull, B. W. (2000). *Group Sequential Methods with Applications to Clinical Trials*. Chapman & Hall/CRC. (Stagewise 순서 공간 정확 신뢰구간 및 Lan-DeMets $`\alpha`$-소모 함수 참조)
+21. **Cluster-Effective Exact Confidence Intervals** — Korn, E. L., & Graubard, B. I. (1998). *Confidence Intervals for Proportions With Small Expected Number of Positive Counts Estimated From Survey Data*. Survey Methodology, 24(2), 193–201. (전수 통과로 군집 간 표본분산 $`s^2=0`$ 발생 시 군집 유효 표본수 기반 Clopper-Pearson 보정 참조)
 22. **Imperfect Screening Prevalence Estimation** — Rogan, W. J., & Gladen, B. (1978). *Estimating Prevalence from the Results of a Screening Test*. American Journal of Epidemiology, 107(1), 71–76. (대리 판정 규칙의 위양성률 상한 차감 보정 참조)
 23. **Goodhart's / Campbell's Law in Automated Evaluation** — Campbell, D. T. (1979). *Assessing the Impact of Planned Social Change*. Evaluation and Program Planning, 2(1), 67–90. (1회 자기교정 시 평가 대상 블록 삭제로 자동 규칙을 우회하는 현상 차단 근거)
 
