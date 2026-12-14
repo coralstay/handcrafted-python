@@ -1,3 +1,18 @@
+# ---
+# title: handcrafted.masters
+# description: 파이썬 대가·코어 개발자·오픈소스 창시자 조언 레지스트리 및 문맥 매칭 엔진
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-04'
+# updated_date: '2026-12-12'
+# ---
+# [왜] 기존 select_advice의 1글자 4-튜플 언패킹(a, q, s, u)과 축약어(kw)가 필드 순서 오독 위험을 유발했다(#13).
+#   참고: 루시아노 하말류 『flunt python』(명시적 언패킹), 더스틴 보즈웰 『읽기 쉬운 코드』 §3(오해 없는 이름).
+# [동작] 항목에 명시된 advice를 우선 반영하고, 없으면 도서·제목·개념·코드 키워드 매칭 점수순으로 최대 limit건을 선택한다.
+# [확인] scripts/tests/test_handcrafted.py, test_scenarios.py로 검증한다.
+# [한계] 키워드 부분 문자열 매칭 기반이며 의미론적 임베딩 검색은 수행하지 않는다.
+
 """파이썬 대가·코어 개발자·핵심 오픈소스 창시자 조언 레지스트리 (원문 링크 필수).
 
 `practice/<도서>/<장>/<항목>/README.md` 에 들어갈 '파이썬 대가들의 조언 (Words from the Masters)' 섹션을
@@ -188,12 +203,15 @@ def select_advice(
 ) -> list[MasterAdvice]:
     """항목에 명시된 advice가 있으면 우선 사용하고, 없으면 코드·개념·도서 키워드에 맞춰 대가의 조언을 자동 선택한다."""
     if explicit:
-        return [MasterAdvice(author=a, quote=q, source=s, url=u) for a, q, s, u in explicit]
+        return [
+            MasterAdvice(author=author, quote=quote, source=source, url=url)
+            for author, quote, source, url in explicit
+        ]
 
     haystack = f"{book_name}\n{title}\n{concept}\n{target_code}".lower()
     scored: list[tuple[int, int, MasterAdvice]] = []
     for idx, entry in enumerate(MASTER_REGISTRY):
-        hits = sum(1 for kw in entry.keywords if kw.lower() in haystack)
+        hits = sum(1 for keyword in entry.keywords if keyword.lower() in haystack)
         if hits > 0:
             scored.append((hits, -idx, entry))
 

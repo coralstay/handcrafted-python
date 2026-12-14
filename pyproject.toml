@@ -7,7 +7,7 @@ name = "handcrafted-python"
 version = "0.1.0"
 description = "Self-contained handcrafted Python practice pipeline"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 dependencies = [
     "pytest>=7.0.0",
     "ruff>=0.1.0",
@@ -48,7 +48,7 @@ hc = "handcrafted.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "scripts"}
-py-modules = ["sample", "ocr"]
+py-modules = ["ocr"]
 
 [tool.setuptools.packages.find]
 where = ["scripts"]
@@ -63,7 +63,7 @@ python_functions = ["test_*"]
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py39"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B", "I"]

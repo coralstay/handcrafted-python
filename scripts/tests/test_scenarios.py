@@ -1,3 +1,18 @@
+# ---
+# title: tests.test_scenarios
+# description: 13대 전체 실행 시나리오(정상·멱등·사전조건·일시장애·격리·자기교정·학습자루프) E2E 검증 스위트
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-12-11'
+# updated_date: '2026-12-12'
+# ---
+# [왜] 2단 VLM 실험기·프로덕션 OCR/VLM 파이프라인·hc sync Fail-Closed 게이트·학습자 실습 루프가
+#   실제 CLI 경계에서 종단간(E2E)으로 기대 종료코드와 아티팩트를 생성하는지 검증한다.
+#   참고: 스티브 맥코넬 『Code Complete 2』 §22 (통합·시스템 테스트), source-header decision-1.
+# [동작] 임시 루트에 표본 매니페스트·OCR 파일·content_data IR을 구성하고 hc/ocr CLI를 호출해 결과를 단언한다.
+# [확인] 2026-12-12 기준 pytest scripts/tests/test_scenarios.py 8/8 전수 통과.
+# [한계] 원격 VLM 응답은 unittest.mock.patch로 주입하며 실제 외부 API 호출은 수행하지 않는다.
 """13대 전체 실행 시나리오(정상·멱등성·사전조건·일시적오류·게이트격리·자기교정·학습자루프) E2E 검증 테스트."""
 
 from __future__ import annotations
@@ -172,7 +187,19 @@ class ScenarioSuiteTest(unittest.TestCase):
         report = (self.root / "sample" / "FINAL_EXPERIMENT_REPORT.md").read_text(encoding="utf-8")
         self.assertIn("기존 단일패스 실험 파이프라인", report)
         self.assertIn("visual_consult_log", report)
-        self.assertTrue((self.root / "sample" / "reports" / "two_stage_eval_2p.json").is_file())
+        self.assertIn("판정 기준 · 검증 범위 및 잔존 한계", report)
+        eval_json = self.root / "sample" / "reports" / "two_stage_eval_2p.json"
+        self.assertTrue(eval_json.is_file())
+        eval_summary = json.loads(eval_json.read_text(encoding="utf-8"))
+        self.assertIn("unit_failed", eval_summary["gate1_stage1b"])
+        self.assertIn("pages_with_unit_failures", eval_summary["gate1_stage1b"])
+        self.assertIn("unit_failed", eval_summary["gate2_stage2"])
+
+        # [A-2b] 구 캐시(two_stage_eval.json page_passed=True)가 남아 있어도 산출물을 현행 검증기로 공정 재채점
+        first_page_dir = sorted((round_dir / "pages").iterdir())[0]
+        (first_page_dir / "stage2_clean.md").write_text("```python\ndef broken(:\n```\n", encoding="utf-8")
+        rc4, _ = self.run_hc("sample", "score", "--rounds", "flash_round1")
+        self.assertEqual(rc4, EXIT_GATE_FAIL)
 
     def test_scenario_a4_precondition_failures(self) -> None:
         """A-4: 매니페스트 누락 · API 키 누락 · 402 크레딧 소진은 재시도 없이 EXIT_PRECONDITION(2)."""

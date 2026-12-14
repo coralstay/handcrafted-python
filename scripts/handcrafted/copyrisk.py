@@ -1,3 +1,20 @@
+# ---
+# title: handcrafted.copyrisk
+# description: OCR 오류 베낌 위험(Copy-Risk) 및 시각-텍스트 모달리티 충돌(Modality Conflict) 정량 측정 엔진
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-12-12'
+# ---
+# [왜] VLM이 OCR 힌트 오타를 그대로 베끼는지(Text Dominance) 또는 시각 증거로 교정하는지(Vision Preference)를
+#   사람 판정 없이 정량 비교하기 위해 5대 합성 오류 주입 및 실제 OCR 오타 교차 검증 엔진을 제공한다.
+#   참고: Deng et al. (CVPR 2025, Words or Vision), Guan et al. (CVPR 2024, HallusionBench),
+#   Rao & Scott (1992) 군집 설계효과, source-header decision-1.
+# [동작] 깨끗한 힌트와 오염된 힌트 실행 결과를 슬롯 단위로 대조해 CR·VGR·VTPR·EAR·MDI·fAcc·ICC/DEFF와
+#   우승 방식 판정(select_winning_method)을 산출한다.
+# [확인] 2026-12-12 기준 scripts/tests/test_handcrafted.py(BenchmarkScoringTest) 및 source-header lint --strict 통과.
+# [한계] 대규모 실험 아카이브 호환을 위해 기존 레거시 내부 구현 구조를 유지한다.
 """OCR 오류 베낌 위험 및 시각-텍스트 모달리티 충돌(Modality Conflict) 측정 (오류 주입 실험).
 
 질문: VLM 에 이미지와 OCR 텍스트를 함께 주면(힌트형), OCR 의 오타를 얼마나 그대로 베끼는가(Text Dominance)?

@@ -1,3 +1,18 @@
+# ---
+# title: tests.test_handcrafted
+# description: handcrafted 파이프라인 단위·통합 테스트 스위트 (카탈로그·스키마·생성기·OCR·통계·9대 규칙)
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-18'
+# updated_date: '2026-12-12'
+# ---
+# [왜] handcrafted 핵심 서브시스템(카탈로그·스키마·생성기·러너·프론트매터·OCR·통계·표본·9대 자동 판정)의
+#   기능 계약과 회귀 방어를 표준 라이브러리 unittest로 검증한다.
+#   참고: 블라디미르 코리코프 『단위 테스트』 Ch.2~4, source-header decision-1.
+# [동작] 임시 워크스페이스 픽스처를 구성해 각 모듈 단위 동작과 CLI 통합 흐름을 실행·단언한다.
+# [확인] 2026-12-12 기준 python3 -B -m unittest 및 pytest 전수 통과.
+# [한계] 외부 네트워크 Gemini/vLLM 호출과 실제 macOS Vision OCR 바이너리는 모의 객체 또는 오프라인 입력으로 대체한다.
 """scripts/handcrafted 패키지 단위·통합 테스트 (표준 라이브러리 unittest).
 
 실행: python3 -m unittest discover -s scripts/tests

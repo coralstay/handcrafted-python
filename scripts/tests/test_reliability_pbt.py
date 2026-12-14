@@ -486,6 +486,12 @@ class RegressionReliabilityTest(unittest.TestCase):
         code_list, out_list = self._cli("doc", "--list", "json")
         self.assertEqual(code_list, EXIT_OK, out_list)
         self.assertIn("json", out_list)
+        self.assertIn("  • ", out_list)
+        self.assertGreaterEqual(len(out_list.strip().splitlines()), 2)
+
+        code_missing_arg, out_missing_arg = self._cli("doc")
+        self.assertEqual(code_missing_arg, 2)
+        self.assertIn("입력", out_missing_arg)
 
         code_miss, out_miss = self._cli("doc", "nonexistent_symbol_xyz_9999")
         self.assertEqual(code_miss, 1)
@@ -719,6 +725,13 @@ class RegressionReliabilityTest(unittest.TestCase):
         self.assertEqual(rc_loc, 1)
         self.assertIn("일치하는 실습 항목이 없습니다", out_loc)
 
+        # validation_service 실제 서브프로세스 타임아웃 검증
+        from handcrafted.services import validation_service
+
+        rc_timeout, msg_timeout = validation_service.run_target_code("import time; time.sleep(5)", timeout_seconds=0.1)
+        self.assertEqual(rc_timeout, -1)
+        self.assertIn("시간 초과", msg_timeout)
+
     def test_audit_and_runner_no_cache_leak_and_corrupt_file_safe(self) -> None:
         rc_new, _ = self._cli("new", "감사-도서", "1", "1", "--num", "01", "--title", "항목1")
         self.assertEqual(rc_new, EXIT_OK)
@@ -745,25 +758,46 @@ class RegressionReliabilityTest(unittest.TestCase):
         self.assertIn("실패 1개", out_multi)
         self.assertEqual(list(self.root.rglob(".pytest_cache")), [])
 
-    def test_snippets_fallback_skips_skeleton_and_ignores_flags(self) -> None:
+    def test_snippets_fallback_skips_skeleton_and_enforces_cli_contract(self) -> None:
         item = self.root / "practice" / "스니펫책" / "01" / "01_예제"
         (item / ".skeleton").mkdir(parents=True)
         (item / ".skeleton" / "main.py").write_text("# @snippet hidden_skeleton\n", encoding="utf-8")
-        (item / "main.py").write_text("# @snippet visible_fn\ndef f():\n    return 1\n", encoding="utf-8")
+        (item / "main.py").write_text("# @snippet visible_fn\n# -foo literal_dash\ndef f():\n    return 1\n", encoding="utf-8")
 
         old_env = os.environ.get(doctree_bridge.DOCTREE_ENV)
         os.environ[doctree_bridge.DOCTREE_ENV] = ""
         try:
             buf1 = io.StringIO()
             with contextlib.redirect_stdout(buf1):
-                rc1 = doctree_bridge.run_snippets(self.root, ["--list"])
+                rc1 = doctree_bridge.run_snippets(self.root, [])
             buf2 = io.StringIO()
             with contextlib.redirect_stdout(buf2):
-                rc2 = doctree_bridge.run_snippets(self.root, ["--list"])
+                rc2 = doctree_bridge.run_snippets(self.root, [])
             self.assertEqual((rc1, rc2), (0, 0))
             self.assertEqual(buf1.getvalue(), buf2.getvalue())
             self.assertIn("visible_fn", buf1.getvalue())
             self.assertNotIn("hidden_skeleton", buf1.getvalue())
+
+            # 오프라인 폴백에서 doctree 전용 옵션(--list)은 stderr 안내 후 rc=1
+            err_list = io.StringIO()
+            with contextlib.redirect_stderr(err_list):
+                rc_list = doctree_bridge.run_snippets(self.root, ["--list"])
+            self.assertEqual(rc_list, 1)
+            self.assertIn("doctree", err_list.getvalue())
+
+            # 미지 옵션은 exit 2, `-- -foo`는 리터럴 `-foo` 검색
+            err_unk = io.StringIO()
+            with contextlib.redirect_stderr(err_unk):
+                rc_unk = doctree_bridge.run_snippets(self.root, ["--unknown-flag-xyz"])
+            self.assertEqual(rc_unk, 2)
+            self.assertIn("--unknown-flag-xyz", err_unk.getvalue())
+
+            out_dash = io.StringIO()
+            with contextlib.redirect_stdout(out_dash):
+                rc_dash = doctree_bridge.run_snippets(self.root, ["--", "-foo"])
+            self.assertEqual(rc_dash, 0)
+            self.assertIn("literal_dash", out_dash.getvalue())
+            self.assertNotIn("visible_fn", out_dash.getvalue())
         finally:
             if old_env is None:
                 os.environ.pop(doctree_bridge.DOCTREE_ENV, None)

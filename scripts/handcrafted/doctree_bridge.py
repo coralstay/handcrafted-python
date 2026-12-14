@@ -1,91 +1,58 @@
-"""doctree CLI 호출 (handcrafted-cpp와 같은 doctree 종속 부분).
+# ---
+# title: handcrafted.doctree_bridge
+# description: 외부 doctree CLI 연동 하위 호환 파사드(구현: handcrafted.adapters.doctree_cli, CLI 무의존)
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-12-12'
+# ---
+# [왜] 기존 doctree_bridge.py가 하위 어댑터에서 상위 handcrafted.cli.common.CLI_VERSION을 역방향 임포트하고
+#   CLI UI 문자열을 내장해 계층 역전(adapter -> cli)이 발생했다. 순수 외부 호출 어댑터는 handcrafted.adapters.doctree_cli로
+#   통합하고 CLI UI·버전 출력은 handcrafted.cli.snippets_cmds로 분리해 역방향 의존을 완전히 제거한다.
+#   참고: 톰 홈버그 『만들면서 배우는 클린아키텍처』(Dependency Rule · Ports & Adapters),
+#   마틴 파울러 『리팩터링 2판』(Extract Module · Facade), 로버트 C. 마틴 『클린 소프트웨어』(DIP).
+# [동작] 순수 어댑터 심볼을 handcrafted.adapters.doctree_cli에서 재노출하고,
+#   레거시 run_snippets() 호출은 CLI 임포트 없이 execute_snippet_command() 결과를 출력한다.
+# [확인] scripts/tests/test_handcrafted.py, test_reliability_pbt.py, test_advanced_quality.py 및 계층 피트니스 통과.
+# [한계] 도움말·버전 문자열을 포함한 완전한 CLI UI는 handcrafted.cli.snippets_cmds를 통해 제공한다.
 
-doctree practice <practice/<도서>>          PITFALLS.md · .skeleton/ 보강 (README·main·test가 이미 있으면 보존)
-doctree practice <practice/<도서>> --check  README.md · PITFALLS.md · main.* · test.* 4대 파일 검사
-"""
+"""doctree CLI 호출 하위 호환 브리지 파사드 (CLI 무의존)."""
 
 from __future__ import annotations
 
-import os
-import shutil
-import subprocess
-from dataclasses import dataclass
+import sys
 from pathlib import Path
 
-DOCTREE_ENV = "HANDCRAFTED_DOCTREE"
+from handcrafted.adapters.doctree_cli import (
+    DOCTREE_ENV,
+    DoctreeResult,
+    call_doctree,
+    doctree_bin,
+    execute_snippet_command,
+    practice_backfill,
+    practice_check,
+)
 
-
-@dataclass(frozen=True)
-class DoctreeResult:
-    ok: bool
-    output: str
-
-
-def doctree_bin() -> str | None:
-    """doctree 실행 파일 경로 (HANDCRAFTED_DOCTREE 환경 변수 → PATH → 프로젝트/형제 .venv)."""
-    if DOCTREE_ENV in os.environ:
-        return os.environ[DOCTREE_ENV] or None
-    which_bin = shutil.which("doctree")
-    if which_bin:
-        return which_bin
-    from handcrafted.paths import DEFAULT_ROOT
-
-    for candidate in (
-        DEFAULT_ROOT / ".venv" / "bin" / "doctree",
-        DEFAULT_ROOT.parent / "doctree" / ".venv" / "bin" / "doctree",
-    ):
-        if candidate.is_file() and os.access(candidate, os.X_OK):
-            return str(candidate)
-    return None
-
-
-def _call(*args: str) -> DoctreeResult:
-    exe = doctree_bin()
-    if exe is None:
-        return DoctreeResult(False, "doctree 실행 파일을 찾을 수 없습니다 (PATH 또는 HANDCRAFTED_DOCTREE 확인).")
-    proc = subprocess.run([exe, *args], capture_output=True, text=True)
-    return DoctreeResult(proc.returncode == 0, (proc.stdout + proc.stderr).strip())
-
-
-def practice_check(target: Path) -> DoctreeResult:
-    return _call("practice", str(target), "--check")
-
-
-def practice_backfill(target: Path) -> DoctreeResult:
-    """누락된 PITFALLS.md·.skeleton/ 을 doctree practice로 채우고 --check로 확인한다.
-
-    doctree practice는 보강할 것이 없으면 종료 코드 1을 돌려주므로, 최종 판정은 --check 결과로 한다.
-    """
-    if practice_check(target).ok:
-        return DoctreeResult(True, "이미 4대 표준 파일이 모두 있습니다.")
-    filled = _call("practice", str(target))
-    checked = practice_check(target)
-    return DoctreeResult(checked.ok, "\n".join(x for x in (filled.output, checked.output) if x))
+_call = call_doctree
 
 
 def run_snippets(root: Path, args: list[str] | None = None) -> int:
-    """doctree snippet 명령을 위임 호출하거나, doctree 미설치 시 로컬에서 @snippet을 검색한다."""
-    argv = list(args or [])
-    exe = doctree_bin()
-    if exe is not None:
-        has_path = any(a == "--path" or a.startswith("--path=") for a in argv)
-        is_help = any(a in ("-h", "--help") for a in argv)
-        cmd = [exe, "snippet", *([] if (has_path or is_help) else ["--path", str(root)]), *argv]
-        return subprocess.call(cmd, cwd=root)
+    """레거시 호출자용 snippets 실행 래퍼(CLI 계층 역의존 없음)."""
+    outcome = execute_snippet_command(root, args)
+    if outcome.error_message:
+        print(outcome.error_message, file=sys.stderr)
+    for rel_label, lineno, line in outcome.matches:
+        print(f"{rel_label}:{lineno}:{line}")
+    return outcome.returncode
 
-    skip_parts = {".skeleton", "__pycache__", "cases"}
-    positional = [arg for arg in argv if not arg.startswith("-")]
-    query = positional[0] if positional else "@snippet"
-    for folder in (root / "practice", root / "tips"):
-        if not folder.is_dir():
-            continue
-        for fpath in sorted(folder.rglob("*")):
-            if not fpath.is_file() or fpath.suffix not in {".py", ".md"}:
-                continue
-            rel_parts = fpath.relative_to(folder).parts
-            if any(part in skip_parts or part.startswith(".") for part in rel_parts):
-                continue
-            for lineno, line in enumerate(fpath.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
-                if query in line:
-                    print(f"{fpath.relative_to(root)}:{lineno}:{line}")
-    return 0
+
+__all__ = [
+    "DOCTREE_ENV",
+    "DoctreeResult",
+    "call_doctree",
+    "doctree_bin",
+    "practice_backfill",
+    "practice_check",
+    "run_snippets",
+]

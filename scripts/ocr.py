@@ -1,206 +1,239 @@
 #!/usr/bin/env python3
-"""고성능 PDF OCR 및 원문 탐색 CLI (scripts/ocr.py).
-
-사용법:
-    ./scripts/ocr.py extract <도서명> [--start N] [--end M] [--mode ocr|auto|text] [--force]
-    ./scripts/ocr.py vlm <도서명> [--start N] [--end M] [--method B|A|only] [--model gemini-2.5-pro]
-    ./scripts/ocr.py search <도서명> <검색어> [--context N]
-    ./scripts/ocr.py status [<도서명>]
-    ./scripts/ocr.py export <도서명> [--out <경로>]
-    ./scripts/ocr.py toc <도서명>
-
-예시:
-    # 1. 200제 도서 30~50페이지 추출 (Apple Vision OCR)
-    ./scripts/ocr.py extract 초보자를-위한-파이썬-200제 --start 30 --end 50
-
-    # 2. 추출된 페이지에서 특정 키워드(예: listdata) 검색 -> 페이지 및 줄 번호 확인
-    ./scripts/ocr.py search 초보자를-위한-파이썬-200제 "listdata"
-
-    # 3. 검색된 위치(38페이지 14번째 줄)로 즉시 실습 예제 생성
-    ./scripts/new_content.py 초보자를-위한-파이썬-200제 38 14 --title "리스트 원소 확인"
-"""
+# ---
+# title: scripts.ocr
+# description: 고성능 PDF OCR·VLM·원문 탐색 CLI 진입점 (handcrafted.cli.pipeline_cmds 위임 · 통합 SIGINT/오류 매핑 · PEP 562)
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-04'
+# updated_date: '2026-12-12'
+# ---
+# [왜] scripts/ocr.py와 handcrafted.cli 간의 OCR/VLM 기본값·서브파서 중복(EC-26/EC-36),
+#   hc 전용 extract_root_args 사용으로 인한 search 키워드 `--root` 가로채기(CWE-88),
+#   미처리 KeyboardInterrupt/OSError/ValueError Traceback 누출, PEP 562 __dir__/__all__ 누락을 제거한다.
+#   참고: 마틴 파울러 『리팩터링 2판』(Remove Duplicate Code), PEP 562 (https://peps.python.org/pep-0562/),
+#   데이비드 토머스·앤드류 헌트 『실용주의 프로그래머』(SSOT), 스티브 맥코넬 『Code Complete 2』(루틴 길이 ≤65줄),
+#   MITRE CWE-88, NIST SP 800-218 SSDF PW.7,
+#   POSIX.1-2024 XBD 12.2 Guideline 10 / clig.dev (Position-Independent Flags / Version / Errors / Signals).
+# [동작] extract, vlm(공용 register_vlm_subparser), search, status, export, toc 하위 명령을 경계 검증된 파서로 받아
+#   handcrafted.cli.pipeline_cmds 핸들러에 위임하며 SIGINT(130)·사전조건(2)·일시장애(3) 종료코드를 일관 매핑한다.
+# [확인] scripts/tests/test_scenarios.py 및 scripts/tests/test_advanced_quality.py 통과.
+# [한계] 기존 호출자 호환을 위해 `ocr.py vlm` 기본 모델·방식도 통합 상수(A/gemini-3.8-flash)를 사용한다.
+"""고성능 PDF OCR 및 원문 탐색 CLI (`scripts/ocr.py`)."""
 
 from __future__ import annotations
 
 import argparse
+import importlib
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-# scripts/ 를 sys.path에 추가
+if TYPE_CHECKING:
+    from handcrafted.cli.pipeline_cmds import (
+        handle_ocr_export as cmd_export,
+    )
+    from handcrafted.cli.pipeline_cmds import (
+        handle_ocr_extract as cmd_extract,
+    )
+    from handcrafted.cli.pipeline_cmds import (
+        handle_ocr_search as cmd_search,
+    )
+    from handcrafted.cli.pipeline_cmds import (
+        handle_ocr_status as cmd_status,
+    )
+    from handcrafted.cli.pipeline_cmds import (
+        handle_ocr_toc as cmd_toc,
+    )
+    from handcrafted.cli.pipeline_cmds import (
+        handle_vlm as cmd_vlm,
+    )
+
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
+sys.dont_write_bytecode = True
 
-from handcrafted import ingest  # noqa: E402
-from handcrafted.paths import Layout  # noqa: E402
+from handcrafted.atomic import EXIT_INTERRUPTED, run_with_clean_sigpipe  # noqa: E402
+from handcrafted.cli.common import (  # noqa: E402
+    CLI_VERSION,
+    classify_cli_error,
+    non_empty_root_path,
+    non_negative_int,
+    positive_float,
+    positive_int,
+    register_vlm_subparser,
+)
 
+_OCR_COMMANDS = frozenset({"extract", "vlm", "search", "status", "export", "toc"})
+_OCR_VALUE_OPTIONS = frozenset({
+    "--start",
+    "--end",
+    "--mode",
+    "--scale",
+    "--workers",
+    "--method",
+    "--provider",
+    "--model",
+    "--context",
+    "--out",
+})
 
-def cmd_extract(layout: Layout, args: argparse.Namespace) -> int:
-    try:
-        out_dir = ingest.ocr_book(
-            layout,
-            args.book,
-            start=args.start,
-            end=args.end,
-            mode=args.mode,
-            force=args.force,
-            scale=args.scale,
-            workers=args.workers,
-        )
-        print(f"\n[+] OCR 결과 디렉토리: {layout.rel(out_dir)}/")
-        return 0
-    except ingest.OcrError as exc:
-        print(f"[-] {exc}", file=sys.stderr)
-        return 1
+_LAZY_CMDS: dict[str, str] = {
+    "cmd_extract": "handle_ocr_extract",
+    "cmd_vlm": "handle_vlm",
+    "cmd_search": "handle_ocr_search",
+    "cmd_status": "handle_ocr_status",
+    "cmd_export": "handle_ocr_export",
+    "cmd_toc": "handle_ocr_toc",
+}
 
-
-def cmd_search(layout: Layout, args: argparse.Namespace) -> int:
-    try:
-        results = ingest.search_ocr(
-            layout,
-            args.book,
-            args.keyword,
-            case_sensitive=args.case_sensitive,
-            context=args.context,
-        )
-        if not results:
-            print(f"[i] '{args.keyword}' 검색 결과가 없습니다.")
-            return 0
-
-        print(f"🔍 '{args.keyword}' 검색 결과 ({len(results)}건 발견):\n")
-        for r in results:
-            print(r.card())
-            print(f"    👉 실습 생성 명령: ./scripts/new_content.py {args.book} {r.page} {r.line}\n")
-        return 0
-    except ingest.OcrError as exc:
-        print(f"[-] {exc}", file=sys.stderr)
-        return 1
-
-
-def cmd_status(layout: Layout, args: argparse.Namespace) -> int:
-    statuses = ingest.ocr_status(layout, args.book)
-    if not statuses:
-        print("[i] contents/ 에 PDF가 없습니다.")
-        return 0
-
-    print("📊 도서별 OCR 처리 현황:\n")
-    print("| 도서 | PDF 파일명 | 처리 완료 페이지 | 목차(TOC) | 결과 위치 |")
-    print("|:---|:---|:---:|:---:|:---|")
-    for s in statuses:
-        toc_mark = "✓" if s.has_toc else "-"
-        pages_str = f"{s.extracted_pages}p" if s.extracted_pages > 0 else "-"
-        print(f"| {s.book_rel} | {s.pdf_name} | {pages_str} | {toc_mark} | {layout.rel(s.ocr_dir)} |")
-    return 0
+__all__ = [
+    "build_parser",
+    "cmd_export",
+    "cmd_extract",
+    "cmd_search",
+    "cmd_status",
+    "cmd_toc",
+    "cmd_vlm",
+    "main",
+]
 
 
-def cmd_export(layout: Layout, args: argparse.Namespace) -> int:
-    try:
-        out_file = Path(args.out) if args.out else None
-        target = ingest.export_markdown(layout, args.book, out_file)
-        print(f"[+] 마크다운 내보내기 완료: {layout.rel(target)}")
-        return 0
-    except ingest.OcrError as exc:
-        print(f"[-] {exc}", file=sys.stderr)
-        return 1
+def __getattr__(name: str) -> Any:
+    target = _LAZY_CMDS.get(name)
+    if target is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    return getattr(importlib.import_module("handcrafted.cli.pipeline_cmds"), target)
 
 
-def cmd_toc(layout: Layout, args: argparse.Namespace) -> int:
-    try:
-        rel, pdf = ingest.resolve_book_pdf(layout, args.book)
-        out_dir = ingest.ocr_output_dir(layout, rel, pdf)
-        toc_md = out_dir / "TOC.md"
-        if not toc_md.is_file():
-            print(f"[!] 목차(TOC) 파일이 없습니다 ({layout.rel(toc_md)}). PDF에 내장 북마크가 없거나 OCR 미수행.")
-            return 1
-        print(toc_md.read_text(encoding="utf-8"))
-        return 0
-    except ingest.OcrError as exc:
-        print(f"[-] {exc}", file=sys.stderr)
-        return 1
+def __dir__() -> list[str]:
+    """PEP 562에 따라 지연 명령 핸들러와 공개 진입점만 정렬해 노출한다."""
+    return sorted(__all__)
 
 
-def cmd_vlm(layout: Layout, args: argparse.Namespace) -> int:
-    """실험에서 검증된 VLM 전사(기본: 방식 B 대조형) + 9대 무인 자동 판정 + 1회 자기교정 + 불합격 격리(Quarantine)를 수행한다."""
-    from handcrafted.vlm_pipeline import transcribe_book_pages
+def _lazy_cmd(attr_name: str) -> Callable[[Any, argparse.Namespace], int]:
+    def _invoke(layout: Any, args: argparse.Namespace) -> int:
+        handler = getattr(importlib.import_module("handcrafted.cli.pipeline_cmds"), attr_name)
+        return int(handler(layout, args) or 0)
 
-    return transcribe_book_pages(
-        layout,
-        args.book,
-        start=args.start,
-        end=args.end,
-        method=args.method,
-        provider=args.provider,
-        model=args.model,
-        no_self_correct=getattr(args, "no_self_correct", False),
-        force=args.force,
-    )
+    return _invoke
 
 
 def build_parser() -> argparse.ArgumentParser:
+    version_parent = argparse.ArgumentParser(add_help=False)
+    version_parent.add_argument("--version", action="version", version=f"ocr {CLI_VERSION}")
+
     parser = argparse.ArgumentParser(
         prog="ocr",
         description="handcrafted 고성능 PDF OCR 및 원문 탐색 도구",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=__doc__,
+        parents=[version_parent],
     )
-    parser.add_argument("--root", type=Path, default=None, help="프로젝트 루트 (기본: scripts/ 상위)")
+    parser.add_argument("--root", type=non_empty_root_path, default=None, help="프로젝트 루트 (기본: scripts/ 상위)")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    # extract
-    p = sub.add_parser("extract", help="PDF 페이지 OCR 및 텍스트 추출")
-    p.add_argument("book", help="도서명 또는 PDF 파일명")
-    p.add_argument("--start", type=int, default=None, help="시작 페이지 (1-based)")
-    p.add_argument("--end", type=int, default=None, help="종료 페이지 (1-based)")
-    p.add_argument("--mode", choices=["auto", "ocr", "text"], default="ocr", help="추출 모드 (기본: ocr)")
-    p.add_argument("--scale", type=float, default=2.5, help="Vision OCR 렌더링 배율 (기본: 2.5)")
-    p.add_argument("--workers", type=int, default=None, help="병렬 작업 스레드 수")
-    p.add_argument("--force", action="store_true", help="기존 추출된 페이지도 다시 덮어씀")
-    p.set_defaults(func=cmd_extract)
+    extract_p = sub.add_parser("extract", help="PDF 페이지 OCR 및 텍스트 추출", parents=[version_parent])
+    extract_p.add_argument("book", help="도서명 또는 PDF 파일명")
+    extract_p.add_argument("--start", type=positive_int, default=None, help="시작 페이지 (1-based)")
+    extract_p.add_argument("--end", type=positive_int, default=None, help="종료 페이지 (1-based)")
+    extract_p.add_argument("--mode", choices=["auto", "ocr", "text"], default="ocr", help="추출 모드")
+    extract_p.add_argument("--scale", type=positive_float, default=2.5, help="Vision OCR 렌더링 배율")
+    extract_p.add_argument("--workers", type=positive_int, default=None, help="병렬 작업 스레드 수")
+    extract_p.add_argument("--force", action="store_true", help="기존 추출된 페이지도 다시 덮어씀")
+    extract_p.set_defaults(func=_lazy_cmd("handle_ocr_extract"))
 
-    # vlm
-    p = sub.add_parser("vlm", help="VLM 대조형 정밀 전사 + 9대 무인 규칙 자동 검증 + 1회 자기교정 + 불합격 격리")
-    p.add_argument("book", help="도서명 또는 PDF 파일명")
-    p.add_argument("--start", type=int, default=None, help="시작 페이지 (1-based)")
-    p.add_argument("--end", type=int, default=None, help="종료 페이지 (1-based)")
-    p.add_argument("--method", choices=["B", "A", "only"], default="B", help="전사 방식 (기본: B 대조형)")
-    p.add_argument("--provider", choices=["gemini", "vllm"], default="gemini")
-    p.add_argument("--model", default="gemini-2.5-pro", help="VLM 모델명 (기본: gemini-2.5-pro)")
-    p.add_argument("--no-self-correct", action="store_true", help="9대 규칙 불합격 시 1회 자기교정 없이 즉시 격리")
-    p.add_argument("--force", action="store_true")
-    p.set_defaults(func=cmd_vlm)
+    register_vlm_subparser(
+        sub,
+        version_parent,
+        _lazy_cmd("handle_vlm"),
+        help_text="2단 분리 VLM 정밀 전사 + Gate1/2 + 격리",
+    )
 
-    # search
-    p = sub.add_parser("search", help="추출된 텍스트 전수 검색 (페이지/줄 번호 확인)")
-    p.add_argument("book", help="도서명 또는 PDF 파일명")
-    p.add_argument("keyword", help="검색할 키워드 또는 코드 문자열")
-    p.add_argument("--context", type=int, default=2, help="앞뒤 전후 문맥 줄 수 (기본: 2)")
-    p.add_argument("--case-sensitive", action="store_true", help="대소문자 엄격 구분")
-    p.set_defaults(func=cmd_search)
+    search_p = sub.add_parser("search", help="추출된 텍스트 전수 검색", parents=[version_parent])
+    search_p.add_argument("book", help="도서명 또는 PDF 파일명")
+    search_p.add_argument("keyword", help="검색할 키워드 또는 코드 문자열")
+    search_p.add_argument("--context", type=non_negative_int, default=2, help="앞뒤 전후 문맥 줄 수")
+    search_p.add_argument("--case-sensitive", action="store_true", help="대소문자 엄격 구분")
+    search_p.set_defaults(func=_lazy_cmd("handle_ocr_search"))
 
-    # status
-    p = sub.add_parser("status", help="도서별 OCR 진행 현황")
-    p.add_argument("book", nargs="?", default=None, help="도서명 필터 (생략 시 전체)")
-    p.set_defaults(func=cmd_status)
+    status_p = sub.add_parser("status", help="도서별 OCR 진행 현황", parents=[version_parent])
+    status_p.add_argument("book", nargs="?", default=None, help="도서명 필터 (생략 시 전체)")
+    status_p.set_defaults(func=_lazy_cmd("handle_ocr_status"))
 
-    # export
-    p = sub.add_parser("export", help="전체 페이지를 통합 마크다운 문서로 내보내기")
-    p.add_argument("book", help="도서명")
-    p.add_argument("--out", default=None, help="출력 파일 경로 (기본: contents/<도서>/<도서>_FULL.md)")
-    p.set_defaults(func=cmd_export)
+    export_p = sub.add_parser("export", help="전체 페이지를 통합 마크다운 문서로 내보내기", parents=[version_parent])
+    export_p.add_argument("book", help="도서명")
+    export_p.add_argument("--out", default=None, help="출력 파일 경로")
+    export_p.set_defaults(func=_lazy_cmd("handle_ocr_export"))
 
-    # toc
-    p = sub.add_parser("toc", help="PDF 목차(Table of Contents) 출력")
-    p.add_argument("book", help="도서명")
-    p.set_defaults(func=cmd_toc)
-
+    toc_p = sub.add_parser("toc", help="PDF 목차(Table of Contents) 출력", parents=[version_parent])
+    toc_p.add_argument("book", help="도서명")
+    toc_p.set_defaults(func=_lazy_cmd("handle_ocr_toc"))
     return parser
 
 
+def _extract_ocr_root_args(raw_argv: list[str]) -> tuple[list[str], list[str]]:
+    """OCR 하위 명령 문법과 위치 인자 경계를 준수하며 `--root` 인자만 안전하게 추출한다 (CWE-88)."""
+    root_args: list[str] = []
+    remaining_args: list[str] = []
+    command_seen: str | None = None
+    positional_started = False
+    token_index = 0
+
+    while token_index < len(raw_argv):
+        token = raw_argv[token_index]
+        if token == "--" or positional_started:
+            remaining_args.extend(raw_argv[token_index:])
+            break
+        if token in _OCR_VALUE_OPTIONS and token_index + 1 < len(raw_argv):
+            remaining_args.extend(raw_argv[token_index : token_index + 2])
+            token_index += 2
+            continue
+        if token == "--root" and token_index + 1 < len(raw_argv):
+            root_args = [f"--root={raw_argv[token_index + 1]}"]
+            token_index += 2
+            continue
+        if token.startswith("--root="):
+            root_args = [token]
+            token_index += 1
+            continue
+        if command_seen is None and not token.startswith("-") and token in _OCR_COMMANDS:
+            command_seen = token
+        elif command_seen is not None and not token.startswith("-"):
+            positional_started = True
+        remaining_args.append(token)
+        token_index += 1
+
+    return root_args, remaining_args
+
+
+def _dispatch_ocr(raw_argv: list[str]) -> int:
+    root_args, remaining_args = _extract_ocr_root_args(raw_argv)
+    try:
+        args = build_parser().parse_args([*root_args, *remaining_args])
+        from handcrafted.paths import Layout
+
+        layout = Layout.resolve(args.root)
+        return int(args.func(layout, args) or 0)
+    except KeyboardInterrupt:
+        print("\n[!] 사용자 중단(SIGINT) 감지: 안전하게 종료합니다.", file=sys.stderr)
+        return EXIT_INTERRUPTED
+    except BrokenPipeError:
+        raise
+    except Exception as exc:
+        classified = classify_cli_error(exc)
+        if classified is None:
+            raise
+        exit_code, message = classified
+        print(message, file=sys.stderr)
+        return exit_code
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
-    args = parser.parse_args(argv)
-    layout = Layout.resolve(args.root)
-    return int(args.func(layout, args) or 0)
+    """`scripts/ocr.py` CLI 진입점 (SIGPIPE·SIGINT·오류 종료코드 통합 처리)."""
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    return run_with_clean_sigpipe(lambda: _dispatch_ocr(raw_argv))
 
 
 if __name__ == "__main__":

@@ -1,3 +1,21 @@
+# ---
+# title: handcrafted.locate
+# description: practice/ 실습 경로 역색인·키워드 검색·도서/장 목차 트리 생성 모듈
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-12-11'
+# updated_date: '2026-12-12'
+# ---
+# [왜] practice/ 경로에서 도서·장·항목 메타데이터를 README 정규식 추정이 아닌 원천 content_data ITEMS로부터
+#   정확히 역색인하고, 키워드 검색과 전체 도서/장 생성 현황 트리를 제공한다.
+#   참고: 데이비드 토머스·앤드류 헌트 『실용주의 프로그래머』 Ch.2 (SSOT),
+#   Unicode UAX #15 (https://www.unicode.org/reports/tr15/), source-header decision-1.
+# [동작] locate_path()로 경로의 Location 카드를, search()로 NFC 정규화 키워드 검색을,
+#   tree()로 도서·장별 생성 현황 목차 문자열을 반환한다.
+# [확인] 2026-12-12 기준 scripts/tests/test_handcrafted.py(LocateAuditTest),
+#   test_reliability_pbt.py(search 경계·결정론 PBT) 및 source-header lint --strict 통과.
+# [한계] 대량 도서 검색 시 content_data 모듈을 순차 로드하므로 매 호출마다 디스크 파싱 비용이 든다.
 """실습 위치 색인 (handcrafted-cpp locate.py 대응).
 
 cpp 버전은 트랙별 하드코딩(TRACK_TITLES)과 README 정규식으로 장·절·페이지를 추정했다.

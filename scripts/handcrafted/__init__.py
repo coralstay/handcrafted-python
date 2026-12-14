@@ -1,3 +1,18 @@
+# ---
+# title: handcrafted
+# description: handcrafted-python 실습 파이프라인·품질 검증 최상위 패키지 및 형제 doctree 경로 부트스트랩
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-12-11'
+# updated_date: '2026-12-12'
+# ---
+# [왜] handcrafted-python 5대 도메인 계층 패키지를 진입점으로 제공하고,
+#   doctree가 site-packages에 미설치된 순수 stdlib 환경에서도 형제 저장소 `../doctree/src`를 자동 연결한다.
+#   참고: dev-toolchain decision-26 (Python 3.9+ stdlib 호환), source-header decision-1.
+# [동작] 패키지 임포트 시 `doctree` 스펙이 없으면 형제 `../doctree/src`를 sys.path에 1회 추가한다.
+# [확인] 2026-12-12 기준 scripts/tests/ 전수 단위·시나리오·고급 품질 테스트 및 source-header lint --strict 통과.
+# [한계] 형제 디렉터리 `../doctree/src`가 없는 독립 배포 환경에서는 별도 PYTHONPATH 또는 패키지 설치가 필요하다.
 """handcrafted-python 실험 검증 및 손코딩 실습 파이프라인 공통 패키지.
 
 전체 패키지는 사람이 읽고 유지보수하기 쉽도록 **5개 도메인 계층**으로 모듈화되어 있습니다.

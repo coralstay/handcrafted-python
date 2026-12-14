@@ -1,35 +1,36 @@
 #!/usr/bin/env python3
-"""외부 라이브러리 및 오픈소스 색인 생성 CLI (handcrafted-cpp generate_external_libs_index.py 대응).
-
-사용법:
-    ./scripts/generate_external_libs_index.py
-"""
+# ---
+# title: scripts.generate_external_libs_index
+# description: 외부 라이브러리 소스 색인 생성 얇은 진입점 (handcrafted.cli extlibs 위임)
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-04'
+# updated_date: '2026-12-12'
+# ---
+# [왜] 중복 진입점(EC-37)을 제거하고 handcrafted.cli extlibs로 실행 규약을 일원화한다.
+#   참고: 데이비드 토머스·앤드류 헌트 『실용주의 프로그래머』(DRY/SSOT).
+# [동작] 전달 인자를 `hc extlibs` 명령으로 위임한다.
+# [확인] scripts/tests/test_advanced_quality.py 및 CLI 실행 확인 통과.
+# [한계] 색인 파싱 및 마커 병합 로직은 handcrafted.extlibs 모듈이 담당한다.
+"""외부 라이브러리 색인 생성 얇은 진입점 (`hc extlibs` 위임)."""
 
 from __future__ import annotations
 
-import argparse
 import sys
 from pathlib import Path
 
-# scripts/ 를 sys.path에 추가
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 sys.dont_write_bytecode = True
 
-from handcrafted.extlibs import write_index  # noqa: E402
-from handcrafted.paths import Layout  # noqa: E402
+from handcrafted.cli import main as hc_main  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="외부 라이브러리 및 오픈소스 색인 생성 도구")
-    parser.add_argument("--root", type=Path, default=None, help="프로젝트 루트 (기본: HANDCRAFTED_ROOT 또는 scripts/ 상위)")
-    args = parser.parse_args(argv)
-    layout = Layout.resolve(args.root)
-    print("[*] 외부 라이브러리 및 소스 색인 분석 중...")
-    path, refs = write_index(layout)
-    print(f"[+] 색인 생성 완료 ({len(refs)}개 모듈): {layout.rel(path)}")
-    return 0
+    raw = list(sys.argv[1:] if argv is None else argv)
+    return hc_main(["extlibs", *raw])
 
 
 if __name__ == "__main__":

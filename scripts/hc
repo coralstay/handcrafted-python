@@ -1,5 +1,21 @@
 #!/usr/bin/env python3
-"""handcrafted-python 실습 파이프라인 CLI (구현: scripts/handcrafted/). 사용법: scripts/hc --help"""
+# ---
+# title: scripts.hc
+# description: handcrafted-python 통합 CLI 실행 진입점 (handcrafted.cli.main 위임)
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-04'
+# updated_date: '2026-12-12'
+# ---
+# [왜] dev-toolchain decision-26 및 POSIX.1-2024 CLI 규약에 맞춰
+#   통합 진입점에 엄격 source-header와 바이트코드 무생성 실행 환경을 보장한다.
+#   참고: 마틴 파울러 『리팩터링 2판』 Ch.6 (Thin Entrypoint), clig.dev (https://clig.dev/).
+# [동작] scripts/ 디렉토리를 sys.path에 추가한 뒤 handcrafted.cli.main()을 호출한다.
+# [확인] scripts/hc --version, scripts/hc help 2회 연속 실행 및 SIGPIPE 테스트 통과.
+# [한계] 실제 명령 구현과 인자 검증은 scripts/handcrafted/cli/ 패키지에서 담당한다.
+"""handcrafted-python 실습 파이프라인 통합 CLI 진입점."""
+
 import sys
 from pathlib import Path
 
