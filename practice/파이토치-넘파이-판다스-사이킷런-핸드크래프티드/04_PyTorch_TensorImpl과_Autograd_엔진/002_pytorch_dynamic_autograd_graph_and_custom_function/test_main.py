@@ -34,6 +34,7 @@ def load_main():
     if spec is None or spec.loader is None:
         raise ImportError("main.py를 로드할 수 없습니다.")
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
