@@ -87,6 +87,13 @@ def run_validate_books(layout: Layout, *, book_query: str | None = None, run_cod
     return 1 if total_issues else EXIT_OK
 
 
+def _run_doctree_backfill(book: Book) -> int:
+    result = doctree_cli.practice_backfill(book.practice_dir)
+    output_stream = sys.stdout if result.ok else sys.stderr
+    print(f"{'🛠️' if result.ok else '❌'} doctree practice (PITFALLS.md · .skeleton/): {result.output}", file=output_stream)
+    return EXIT_OK if result.ok else 1
+
+
 def run_generate_books(
     layout: Layout,
     *,
@@ -110,12 +117,8 @@ def run_generate_books(
             continue
         generation_stats = generate_book(book, report.items, root=layout.root, force=force)
         print(f"✨ {book.rel} → {layout.rel(book.practice_dir)}/ ({generation_stats.summary()})")
-        if not run_doctree:
-            continue
-        result = doctree_cli.practice_backfill(book.practice_dir)
-        output_stream = sys.stdout if result.ok else sys.stderr
-        print(f"{'🛠️' if result.ok else '❌'} doctree practice (PITFALLS.md · .skeleton/): {result.output}", file=output_stream)
-        status = status or (EXIT_OK if result.ok else 1)
+        if run_doctree and report.items:
+            status = status or _run_doctree_backfill(book)
     return status
 
 

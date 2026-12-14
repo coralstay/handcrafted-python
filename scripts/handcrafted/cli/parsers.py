@@ -5,7 +5,7 @@
 # license: AGPL-3.0-only
 # status: draft
 # created_date: '2026-12-12'
-# updated_date: '2026-12-12'
+# updated_date: '2026-12-15'
 # ---
 # [왜] 파서 정의(build_parser)를 cli.common의 인트로스펙션과 cli/__init__.py 디스패처 사이에
 #   비순환(ADP) 계층으로 분리해 수동 명령·옵션 테이블 복제와 지연 순환 임포트를 모두 제거하고,
@@ -205,6 +205,31 @@ def _register_misc_parsers(
     subparsers.add_parser("help", help="빠른 명령어 가이드 치트시트 출력", parents=[version_parent]).set_defaults(
         func=_lazy_handler("handcrafted.cli.docs_cmds", "handle_help")
     )
+
+    curate_parser = subparsers.add_parser(
+        "curate",
+        help="중복 폴백 현황·무손실 격리(prune)·Stage 3 LLM 합성(synthesize)",
+        parents=[version_parent],
+    )
+    curate_sub = curate_parser.add_subparsers(dest="curate_command", required=True)
+    curate_status = curate_sub.add_parser("status", help="도서별 고유 원문/중복 폴백/보류 현황")
+    curate_status.add_argument("book", nargs="?", default=None)
+    curate_status.set_defaults(func=_lazy_handler("handcrafted.cli.curate_cmds", "handle_curate"))
+
+    curate_prune = curate_sub.add_parser("prune", help="규칙 폴백 중복을 content_data_pending/로 무손실 이동")
+    curate_prune.add_argument("book", nargs="?", default=None)
+    curate_prune.add_argument("--all", action="store_true")
+    curate_prune.add_argument("--generate", action="store_true", help="정리 직후 practice/ 재생성")
+    curate_prune.set_defaults(func=_lazy_handler("handcrafted.cli.curate_cmds", "handle_curate"))
+
+    curate_synth = curate_sub.add_parser("synthesize", help="보류 항목을 LLM 4계층 게이트로 고유 실습 합성")
+    curate_synth.add_argument("book")
+    curate_synth.add_argument("--limit", type=int, default=15, help="최대 합성 항목 수 (기본 15)")
+    curate_synth.add_argument("--provider", choices=["gemini", "vllm"], default="gemini")
+    curate_synth.add_argument("--model", default=None, help="사용 모델 (기본 gemini-2.5-flash)")
+    curate_synth.add_argument("--workers", type=int, default=4, help="병렬 워커 수")
+    curate_synth.add_argument("--generate", action="store_true", help="승격 직후 practice/ 갱신")
+    curate_synth.set_defaults(func=_lazy_handler("handcrafted.cli.curate_cmds", "handle_curate"))
 
 
 def build_parser() -> argparse.ArgumentParser:
