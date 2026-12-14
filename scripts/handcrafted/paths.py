@@ -5,7 +5,7 @@
 # license: AGPL-3.0-only
 # status: draft
 # created_date: '2026-11-06'
-# updated_date: '2026-12-12'
+# updated_date: '2026-12-15'
 # ---
 # [왜] 기존 Layout.practice_target이 practice/ 밖 절대경로·상위순회(..)·심링크 탈출을 허용했고(EC-02),
 #   공백 HANDCRAFTED_ROOT, book_name 경로 순회, 음수 page/line 파일명 생성을 허용했다(EC-30).
@@ -106,8 +106,10 @@ class Layout:
 
         for candidate in candidates:
             if candidate.is_file() and os.access(candidate, os.X_OK):
-                return candidate.resolve()
-        return Path(sys.executable).resolve()
+                # PEP 405 가상환경 심링크(.venv/bin/python)를 역참조하면 pyvenv.cfg 탐색이 깨지므로 부모 디렉터리만 정규화한다.
+                return candidate.parent.resolve() / candidate.name
+        exe = Path(sys.executable)
+        return exe.parent.resolve() / exe.name
 
     def find_pytest(self, book_name: str | None = None) -> Path | None:
         """pytest 실행 파일을 계층적으로 탐색한다."""

@@ -1046,6 +1046,21 @@ class BenchmarkScoringTest(unittest.TestCase):
             )
         )
 
+    def test_find_python_preserves_venv_symlink_for_pep405(self) -> None:
+        """Layout.find_python()은 PEP 405 pyvenv.cfg 활성화를 위해 .venv/bin/python 심링크 자체를 역참조하지 않는다."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            real_py = root / "base_bin" / "python3.13"
+            real_py.parent.mkdir(parents=True)
+            real_py.write_text("#!/bin/sh\n", encoding="utf-8")
+            real_py.chmod(0o755)
+            venv_py = root / ".venv" / "bin" / "python"
+            venv_py.parent.mkdir(parents=True)
+            venv_py.symlink_to(real_py)
+            found = Layout(root).find_python()
+            self.assertEqual(found, venv_py)
+            self.assertNotEqual(found, real_py)
+
 
 if __name__ == "__main__":
     unittest.main()
