@@ -226,10 +226,59 @@ def _register_misc_parsers(
     curate_synth.add_argument("book")
     curate_synth.add_argument("--limit", type=int, default=15, help="최대 합성 항목 수 (기본 15)")
     curate_synth.add_argument("--provider", choices=["gemini", "vllm"], default="gemini")
-    curate_synth.add_argument("--model", default=None, help="사용 모델 (기본 gemini-2.5-flash)")
+    curate_synth.add_argument("--model", default=None, help="사용 모델 (기본 gemini-3.8-flash)")
     curate_synth.add_argument("--workers", type=int, default=4, help="병렬 워커 수")
     curate_synth.add_argument("--generate", action="store_true", help="승격 직후 practice/ 갱신")
     curate_synth.set_defaults(func=_lazy_handler("handcrafted.cli.curate_cmds", "handle_curate"))
+
+
+def _register_golden_parser(
+    subparsers: argparse._SubParsersAction, version_parent: argparse.ArgumentParser
+) -> None:
+    golden_handler = _lazy_handler("handcrafted.cli.golden_cmds", "handle_golden")
+    golden_parser = subparsers.add_parser(
+        "golden",
+        help="Gate 4 변이 실측 · Gate 5 사람 승인 · golden_pack.v1.json 표준 계약 공급",
+        parents=[version_parent],
+    )
+    golden_sub = golden_parser.add_subparsers(dest="golden_command", required=True)
+
+    mutate_parser = golden_sub.add_parser("mutate", help="활성 항목 Gate 4 AST 변이 살해율 실측")
+    mutate_parser.add_argument("book", nargs="?", default=None)
+    mutate_parser.add_argument("--all", action="store_true")
+    mutate_parser.add_argument("--min-score", type=float, default=80.0)
+    mutate_parser.add_argument("--max-mutants", type=int, default=25)
+    mutate_parser.add_argument("--workers", type=int, default=4)
+    mutate_parser.add_argument("--limit-per-book", type=int, default=0)
+    mutate_parser.set_defaults(func=golden_handler)
+
+    status_parser = golden_sub.add_parser("status", help="정답지 레지스트리 상태 및 변이 점수 현황")
+    status_parser.add_argument("book", nargs="?", default=None)
+    status_parser.set_defaults(func=golden_handler)
+
+    sheet_parser = golden_sub.add_parser("review-sheet", help="Gate 5 사람 검토용 마크다운 리뷰 시트 생성")
+    sheet_parser.add_argument("book", nargs="?", default=None)
+    sheet_parser.add_argument("--output", default=None)
+    sheet_parser.set_defaults(func=golden_handler)
+
+    approve_parser = golden_sub.add_parser("approve", help="Gate 5 사람 최종 승인 및 VERIFIED 잠금")
+    approve_parser.add_argument("entry_id", nargs="?", default=None)
+    approve_parser.add_argument("--all-passing", action="store_true")
+    approve_parser.add_argument("--reviewer", required=True)
+    approve_parser.add_argument("--min-score", type=float, default=80.0)
+    approve_parser.set_defaults(func=golden_handler)
+
+    export_parser = golden_sub.add_parser("export", help="외부 소비자용 golden_pack.v1.json 내보내기")
+    export_parser.add_argument("--output", default="exports/golden_pack.v1.json")
+    export_parser.add_argument("--book", default=None)
+    export_parser.add_argument("--min-score", type=float, default=80.0)
+    export_parser.add_argument("--negative-control", action="store_true")
+    export_parser.add_argument("--max-control", type=int, default=30)
+    export_parser.set_defaults(func=golden_handler)
+
+    verify_parser = golden_sub.add_parser("verify-pack", help="golden_pack.v1.json 스키마·해시 무결성 검증")
+    verify_parser.add_argument("pack_path")
+    verify_parser.set_defaults(func=golden_handler)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -246,6 +295,7 @@ def build_parser() -> argparse.ArgumentParser:
     _register_practice_parsers(subparsers, version_parent)
     _register_pipeline_parsers(subparsers, version_parent)
     _register_misc_parsers(subparsers, version_parent)
+    _register_golden_parser(subparsers, version_parent)
     return parser
 
 

@@ -36,11 +36,11 @@ from handcrafted.exercises.dedup import (
 )
 
 _FORBIDDEN_RUNTIME_RE = re.compile(
-    r"\b(?:input|open|urllib|requests|httpx|subprocess|os\.system|os\.popen|"
-    r"datetime\.now|datetime\.today|time\.time|time\.sleep|uuid4)\b"
+    r"\b(?:input|open|eval|exec|urllib|requests|httpx|subprocess|os\.system|os\.popen|"
+    r"pickle\.loads|datetime\.now|datetime\.today|time\.time|time\.sleep|uuid4)\b|shell\s*=\s*True"
 )
 
-_HARNESS_HEADER = (
+TEST_HARNESS_HEADER = (
     "from __future__ import annotations\n"
     "import importlib.util\n"
     "import pathlib\n"
@@ -173,7 +173,7 @@ def verify_candidate_runtime(
         with tempfile.TemporaryDirectory(prefix="hc_llm_gate_") as sandbox_str:
             sandbox = Path(sandbox_str)
             (sandbox / "main.py").write_text(target_code + "\n", encoding="utf-8")
-            (sandbox / "test_main.py").write_text(_HARNESS_HEADER + test_code + "\n", encoding="utf-8")
+            (sandbox / "test_main.py").write_text(TEST_HARNESS_HEADER + test_code + "\n", encoding="utf-8")
             run_process = subprocess.run(
                 [str(python_executable), "main.py"],
                 cwd=sandbox,
@@ -207,6 +207,7 @@ def verify_candidate_runtime(
 
 
 __all__ = [
+    "TEST_HARNESS_HEADER",
     "SynthCandidate",
     "parse_synth_candidate",
     "verify_candidate_runtime",
