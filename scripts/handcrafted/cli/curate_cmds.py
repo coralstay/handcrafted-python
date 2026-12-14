@@ -74,10 +74,12 @@ def handle_curate_synthesize(layout: Layout, args: argparse.Namespace) -> int:
         model=str(args.model or DEFAULT_SYNTH_MODEL),
         workers=int(args.workers),
     )
+    cost_note = f" · 추정 ${summary.estimated_usd:.4f}" if summary.estimated_usd > 0 else ""
     print(
         f"\n✨ [{summary.book_name}] Stage 3 LLM 합성 완료 ({summary.model}): "
         f"시도 {summary.attempted} · 승격 {summary.promoted} · 모델 스킵 {summary.skipped_by_model} · "
-        f"게이트 탈락 {summary.rejected_by_gate} · 노이즈 제외 {summary.skipped_noise} · 총 {summary.total_tokens:,} tok"
+        f"게이트 탈락 {summary.rejected_by_gate} · 노이즈 제외 {summary.skipped_noise} · "
+        f"총 {summary.total_tokens:,} tok (입력 {summary.prompt_tokens:,} / 출력+사고 {summary.output_tokens:,}{cost_note})"
     )
     if getattr(args, "generate", False) and summary.promoted > 0:
         return run_generate_books(layout, book_query=summary.book_name, force=False)

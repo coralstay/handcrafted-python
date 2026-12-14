@@ -162,6 +162,10 @@ def extract_defined_symbols(code: str) -> frozenset[str]:
 _GENERIC_HELPER_SYMBOLS: frozenset[str] = frozenset({"ListNode"})
 
 
+def _executable_lines(code: str) -> list[str]:
+    return [line.strip() for line in code.splitlines() if line.strip() and not line.strip().startswith("#")]
+
+
 def is_boilerplate_code(code: str) -> bool:
     """정의된 최상위 심볼이 알려진 규칙 폴백 템플릿에 속하는지 판별한다."""
     strict_symbols = BOILERPLATE_SYMBOLS - _GENERIC_HELPER_SYMBOLS
@@ -171,6 +175,33 @@ def is_boilerplate_code(code: str) -> bool:
             return True
         return bool(defined & strict_symbols)
     return any(f"def {symbol}(" in code or f"class {symbol}" in code for symbol in strict_symbols)
+
+
+def _is_title_echo_output(expected: str, title_body: str) -> bool:
+    if not expected or not title_body or len(expected) < 4:
+        return False
+    return expected == title_body or expected in title_body or title_body in expected
+
+
+def is_low_quality_stub(item: dict[str, object]) -> bool:
+    """제목 메아리 출력·가짜 capsys 테스트·4줄 이하 빈 껍데기 구(舊) 스텁 여부를 판별한다."""
+    code = str(item.get("target_code") or "")
+    test_code = str(item.get("test_code") or "")
+    expected = str(item.get("expected_output") or "").strip()
+    title_body = str(item.get("title") or "").lstrip("0123456789. ").strip()
+    if len(_executable_lines(code)) <= 4:
+        return True
+    if "test_execution(capsys)" in test_code or "def test_" not in test_code:
+        return True
+    return _is_title_echo_output(expected, title_body)
+
+
+def has_extracted_book_code(item: dict[str, object]) -> bool:
+    """보류 항목이 규칙 폴백이 아닌 실제 원서 발췌 파이썬 코드(5줄 이상)를 담고 있는지 판별한다."""
+    code = str(item.get("target_code") or "")
+    if not code.strip() or is_boilerplate_code(code):
+        return False
+    return len(_executable_lines(code)) >= 5
 
 
 def is_non_coding_noise(title: str, concept: str, *, has_media: bool = False) -> bool:
@@ -225,19 +256,20 @@ def _select_book_names(all_names: list[str], book_query: str | None) -> list[str
     return matched
 
 
+def _needs_curation(item: dict[str, object], fingerprint: str, counts: collections.Counter[str], min_dup_count: int) -> bool:
+    code = str(item.get("target_code") or "")
+    return is_boilerplate_code(code) or counts[fingerprint] >= min_dup_count or is_low_quality_stub(item)
+
+
 def _count_book_boilerplate(
     entries: list[tuple[Path, dict[str, object], str]],
     counts: collections.Counter[str],
     min_dup_count: int,
 ) -> int:
-    return sum(
-        1
-        for _, item, fingerprint in entries
-        if is_boilerplate_code(str(item.get("target_code") or "")) or counts[fingerprint] >= min_dup_count
-    )
+    return sum(1 for _, item, fingerprint in entries if _needs_curation(item, fingerprint, counts, min_dup_count))
 
 
-def curate_status_all(layout: Layout, book_query: str | None = None, *, min_dup_count: int = 3) -> list[BookCurateStatus]:
+def curate_status_all(layout: Layout, book_query: str | None = None, *, min_dup_count: int = 2) -> list[BookCurateStatus]:
     """전 도서(또는 지정 도서)의 원문 고유 항목·중복 폴백·보류 항목 현황을 집계한다."""
     counts, by_book = _scan_corpus_fingerprints(layout)
     pend_root = pending_root(layout)
@@ -264,15 +296,14 @@ def curate_status_all(layout: Layout, book_query: str | None = None, *, min_dup_
 
 
 def _classify_prune_reason(item: dict[str, object], fingerprint: str, counts: collections.Counter[str], min_dup_count: int) -> str:
-    code = str(item.get("target_code") or "")
+    if not _needs_curation(item, fingerprint, counts, min_dup_count):
+        return "keep"
     title = str(item.get("title") or "")
     concept = str(item.get("concept") or "")
     has_media = bool(item.get("formulas") or item.get("tables") or item.get("figures") or item.get("r_code"))
-    if is_non_coding_noise(title, concept, has_media=has_media) and (is_boilerplate_code(code) or counts[fingerprint] >= min_dup_count):
+    if is_non_coding_noise(title, concept, has_media=has_media):
         return "noise"
-    if is_boilerplate_code(code) or counts[fingerprint] >= min_dup_count:
-        return "boilerplate"
-    return "keep"
+    return "boilerplate"
 
 
 def _prune_single_book(
@@ -309,7 +340,7 @@ def prune_boilerplate_books(
     *,
     book_query: str | None = None,
     all_books: bool = False,
-    min_dup_count: int = 3,
+    min_dup_count: int = 2,
     clean_practice: bool = True,
 ) -> list[PruneBookSummary]:
     """규칙 폴백·중복 항목을 content_data_pending/<도서>/로 무손실 이동하고 잔여 practice/를 정리한다."""
@@ -338,7 +369,9 @@ __all__ = [
     "ast_structural_fingerprint",
     "curate_status_all",
     "extract_defined_symbols",
+    "has_extracted_book_code",
     "is_boilerplate_code",
+    "is_low_quality_stub",
     "is_non_coding_noise",
     "pending_root",
     "prune_boilerplate_books",

@@ -31,12 +31,19 @@ from handcrafted.cli import main as hc_main
 from handcrafted.exercises.dedup import (
     ast_structural_fingerprint,
     curate_status_all,
+    has_extracted_book_code,
     is_boilerplate_code,
+    is_low_quality_stub,
     is_non_coding_noise,
     pending_root,
     prune_boilerplate_books,
 )
-from handcrafted.exercises.llm_synthesizer import synthesize_pending_book
+from handcrafted.exercises.llm_synthesizer import (
+    _build_synthesis_prompt,
+    _select_pending_files,
+    estimate_cost_usd,
+    synthesize_pending_book,
+)
 from handcrafted.exercises.synth_gate import (
     SynthCandidate,
     parse_synth_candidate,
@@ -139,6 +146,36 @@ class DedupAndPruneTests(unittest.TestCase):
         self.assertTrue(is_non_coding_noise("짧음", "짧은 설명", has_media=False))
         self.assertFalse(is_non_coding_noise("수식", "짧음", has_media=True))
 
+    def test_low_quality_stub_and_extracted_book_code_detection(self) -> None:
+        good_item = {"title": "001. 빈도표", "target_code": _REAL_CODE, "expected_output": "{'data': 1}", "test_code": _REAL_TEST}
+        self.assertFalse(is_low_quality_stub(good_item))
+        self.assertTrue(has_extracted_book_code(good_item))
+
+        echo_item = {"title": "001. 매개변수 x는 int", "target_code": _REAL_CODE, "expected_output": "매개변수 x는 int", "test_code": _REAL_TEST}
+        self.assertTrue(is_low_quality_stub(echo_item))
+
+        capsys_item = {"title": "001. 빈도표", "target_code": _REAL_CODE, "expected_output": "42", "test_code": "def test_execution(capsys):\n    pass\n"}
+        self.assertTrue(is_low_quality_stub(capsys_item))
+        self.assertTrue(has_extracted_book_code(capsys_item))
+
+        tiny_item = {"title": "001. R 코드", "target_code": "import math\n# comment\nprint('R 코드')", "expected_output": "1", "test_code": _REAL_TEST}
+        self.assertTrue(is_low_quality_stub(tiny_item))
+        self.assertFalse(has_extracted_book_code(tiny_item))
+        self.assertFalse(has_extracted_book_code({"target_code": _BOILERPLATE_V1}))
+
+    def test_book_code_priority_and_cost_estimation(self) -> None:
+        self.assertAlmostEqual(estimate_cost_usd("gemini-3.1-flash-lite", 1_000_000, 1_000_000), 1.75)
+        self.assertAlmostEqual(estimate_cost_usd("gemini-3.8-flash", 1_000_000, 1_000_000), 4.50)
+        with tempfile.TemporaryDirectory() as tmp:
+            pend = Path(tmp)
+            _write_item_txt(pend, "001_concept.txt", num="001", title="001. 개념", concept="충분한 개념 설명 " * 15, code=_BOILERPLATE_V1)
+            _write_item_txt(pend, "002_bookcode.txt", num="002", title="002. 원서코드", concept="원서 코드 개념 " * 15, code=_REAL_CODE)
+            selected, _ = _select_pending_files(pend, limit=1)
+            self.assertEqual(len(selected), 1)
+            self.assertEqual(selected[0][0].name, "002_bookcode.txt")
+            prompt = _build_synthesis_prompt("demo", selected[0][1])
+            self.assertIn("[원서 발췌 파이썬 코드]", prompt)
+
     def test_prune_protects_original_tracks_and_moves_boilerplate_losslessly(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -200,6 +237,9 @@ class SynthGateAndOrchestratorTests(unittest.TestCase):
         )
         io_candidate = SynthCandidate(False, "", "t", "p", io_code, _REAL_TEST, (), ())
         self.assertIn("비결정적", verify_candidate_static(io_candidate, set()) or "")
+        redef_test = "def load_main():\n    pass\n\ndef test_x():\n    assert load_main()\n"
+        redef_candidate = SynthCandidate(False, "", "t", "p", _REAL_CODE, redef_test, (), ())
+        self.assertIn("재정의", verify_candidate_static(redef_candidate, set()) or "")
         self.assertIsNone(parse_synth_candidate("not json at all"))
 
     def test_runtime_gate_captures_stdout_and_rejects_failures(self) -> None:

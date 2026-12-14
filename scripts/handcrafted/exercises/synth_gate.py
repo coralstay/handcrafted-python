@@ -133,6 +133,16 @@ def _check_syntax_and_length(candidate: SynthCandidate) -> str | None:
     return None
 
 
+def _check_test_contract(test_code: str) -> str | None:
+    if "def test_" not in test_code or "load_main()" not in test_code:
+        return "test_code는 반드시 def test_* 함수와 load_main() 호출을 포함해야 합니다."
+    if "def load_main(" in test_code or "from main import" in test_code:
+        return "load_main() 재정의 및 from main import는 금지됩니다(주입된 load_main()을 사용하세요)."
+    if "test_execution(capsys)" in test_code:
+        return "단순 stdout 문자열 비교(test_execution(capsys)) 대신 실제 함수 호출 단위 테스트를 작성하세요."
+    return None
+
+
 def verify_candidate_static(candidate: SynthCandidate, seen_fingerprints: set[str]) -> str | None:
     """Gate 1(AST·반보일러플레이트·결정성)과 Gate 2(AST 구조 중복)를 검증한다."""
     basic_error = _check_syntax_and_length(candidate)
@@ -144,8 +154,9 @@ def verify_candidate_static(candidate: SynthCandidate, seen_fingerprints: set[st
         return "금지된 규칙 폴백 보일러플레이트 심볼이 포함되어 있습니다."
     if _FORBIDDEN_RUNTIME_RE.search(candidate.target_code):
         return "비결정적·외부 I/O 호출(input/open/network/datetime.now 등)은 허용되지 않습니다."
-    if "def test_" not in candidate.test_code or "load_main()" not in candidate.test_code:
-        return "test_code는 반드시 def test_* 함수와 load_main() 호출을 포함해야 합니다."
+    test_error = _check_test_contract(candidate.test_code)
+    if test_error is not None:
+        return test_error
     if ast_structural_fingerprint(candidate.target_code) in seen_fingerprints:
         return "기존 도서 항목과 AST 구조가 동일한 중복 코드입니다."
     return None
