@@ -34,6 +34,11 @@
     "scripts/파이썬-한권으로-끝내기-ADP-빅분기-실기대비/**",
     "scripts/파이토치-넘파이-판다스-사이킷런-핸드크래프티드/**",
     "scripts/*.legacy",
-    "scripts/handcrafted/*.legacy"
+    "scripts/handcrafted/*.legacy",
+    "docs/docsync/facts.v1.json",
+    "docs/docsync/evidence.v1.json",
+    "docs/.legacy/**",
+    "**/.legacy/**",
+    "**/*.legacy"
   ]
 }
