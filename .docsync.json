@@ -1,22 +1,25 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "repository": "coralstay/handcrafted-python",
-  "mode": "archive",
-  "facts_output": "docs/docsync/facts.v1.json",
-  "evidence_output": "docs/docsync/evidence.v1.json",
-  "verification_doc": "docs/docsync/VERIFICATION.md",
-  "legacy_dir": "docs/.legacy",
-  "claim_lint": {
+  "project_type": "learning_track",
+  "documents": {
+    "mirror_spec": "docs/MASTER_REFERENCE_AND_EXPERIMENTS.md",
+    "docs_index": "docs/",
+    "references": "실험방법참고.md",
+    "verification": "docs/docsync/VERIFICATION.md"
+  },
+  "readme_format": {
     "files": [
       "README.md"
     ],
+    "check_summary_card": true,
+    "check_sections": true,
+    "forbid_heading_emoji": true,
     "check_relative_links": true,
-    "check_make_targets": false,
-    "check_format_spec": true
+    "check_tables": true
   },
-  "live_code": {
-    "pyproject_files": [
-      "pyproject.toml"
-    ]
-  }
+  "facts_output": "docs/docsync/facts.v1.json",
+  "evidence_output": "docs/docsync/evidence.v1.json",
+  "verification_doc": "docs/docsync/VERIFICATION.md",
+  "legacy_dir": "docs/.legacy"
 }
